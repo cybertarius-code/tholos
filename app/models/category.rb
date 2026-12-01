@@ -22,6 +22,7 @@ class Category < ApplicationRecord
   has_many :children, class_name: "Category", foreign_key: :parent_id, inverse_of: :parent,
     dependent: :restrict_with_error
   has_many :transactions, dependent: :restrict_with_error
+  has_many :recurring_payments, dependent: :restrict_with_error
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :report_group, REPORT_GROUPS.index_with(&:itself), prefix: true, validate: { allow_nil: true }
@@ -148,7 +149,7 @@ class Category < ApplicationRecord
     end
 
     def kind_is_fixed
-      errors.add(:kind, :locked) if movements? || children.exists?
+      errors.add(:kind, :locked) if movements? || children.exists? || recurring_payments.exists?
     end
 
     def ensure_no_movements

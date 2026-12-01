@@ -1,0 +1,98 @@
+---
+es:
+  activerecord:
+    attributes:
+      recurring_payment:
+        account_id: Cuenta
+        amount: Importe
+        category_id: Categoría
+        currency: Moneda
+        ends_on: Fin
+        flow: Tipo
+        frequency: Frecuencia
+        interval_count: Cada cuántas
+        interval_unit: Unidad
+        kind: Factura o suscripción
+        name: Nombre
+        next_due_on: Próximo vencimiento
+        notes: Notas
+        priority: Prioridad
+        starts_on: Primer vencimiento
+        to_account_id: Cuenta destino
+    errors:
+      models:
+        recurring_payment:
+          attributes:
+            account_id:
+              closed: está cerrada
+            amount:
+              must_be_positive: debe ser mayor que cero
+            category_id:
+              archived: está archivada
+              kind_mismatch: no es del mismo tipo que el pago
+              present: no se usa en las transferencias
+            currency:
+              mismatch: no es la de la cuenta
+            ends_on:
+              before_start: debe ser posterior al primer vencimiento
+            kind:
+              present: solo se usa en los gastos
+            to_account_id:
+              closed: está cerrada
+              currency_mismatch: tiene otra moneda; las transferencias entre monedas llegarán más adelante
+              same_as_from: debe ser distinta de la de origen
+    models:
+      recurring_payment:
+        one: Pago recurrente
+        other: Pagos recurrentes
+  recurring_payments:
+    create:
+      success: Pago recurrente creado.
+    edit:
+      intro: Los movimientos ya generados no cambian.
+      title: Editar pago recurrente
+    flows:
+      expense: Gasto
+      income: Ingreso
+      transfer: Transferencia
+    form:
+      amount_help: En positivo; el tipo decide si sale o entra.
+      cancel: Cancelar
+      choose_account: Elige una cuenta
+      ends_on_help: Opcional. Déjalo vacío si no tiene fin.
+      no_category: Sin categoría
+      no_kind: Ninguno
+      no_priority: Sin prioridad
+      starts_on_help: El primer día que vence. Si es el 31, en los meses cortos vence el último día.
+      submit: Guardar pago recurrente
+      to_account_help: Para pagar la tarjeta, elige la tarjeta como destino.
+    frequencies:
+      biweekly: Cada 2 semanas
+      monthly: Cada mes
+      quarterly: Cada 3 meses
+      weekly: Cada semana
+      yearly: Cada año
+    index:
+      empty: Todavía no tienes pagos recurrentes. Da de alta tus facturas, suscripciones, la nómina y las transferencias periódicas.
+      new: Nuevo pago recurrente
+      next_due: Vence el %{date}
+      title: Pagos recurrentes
+      transfer_to: "%{from} → %{to}"
+    kinds:
+      bill: Factura
+      subscription: Suscripción
+    new:
+      intro: Facturas, suscripciones, la nómina o una transferencia que se repite.
+      title: Nuevo pago recurrente
+    priorities:
+      cancel_now: Cancelar ya
+      cancel_soon: Cancelar pronto
+      essential: Imprescindible
+      replaceable: Reemplazable
+      trial: Periodo de prueba
+    statuses:
+      active: Activo
+      cancelled: Cancelado
+      paused: Pausado
+    update:
+      success: Pago recurrente actualizado.

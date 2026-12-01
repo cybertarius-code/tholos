@@ -23,6 +23,7 @@ es:
     primary: Principal
     quick_movement: "+ Movimiento"
     quick_movement_shortcut: 'Atajo: n'
+    recurring_payments: Recurrentes
     settings: Ajustes
   quick_movement:
     close: Cerrar

@@ -1,0 +1,41 @@
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+    <%= render ButtonComponent.new(href: new_recurring_payment_path) do %><%= t(".new") %><% end %>
+  </div>
+
+  <% if @recurring_payments.any? %>
+    <ul class="mt-6 divide-y divide-line">
+      <% @recurring_payments.each do |payment| %>
+        <li id="<%= dom_id(payment) %>" class="flex flex-col gap-x-4 gap-y-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0">
+            <%= link_to payment.name, edit_recurring_payment_path(payment),
+                  class: "font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink dark:text-slate-100" %>
+            <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+              <%= t("recurring_payments.flows.#{payment.flow}") %>
+              <% if payment.kind %>· <%= t("recurring_payments.kinds.#{payment.kind}") %><% end %>
+              · <%= recurring_payment_frequency_label(payment) %>
+              · <%= recurring_payment_accounts_label(payment) %>
+              <% if payment.category %>· <%= payment.category.emoji %> <%= payment.category.name %><% end %>
+            </p>
+          </div>
+          <div class="sm:text-right">
+            <p class="font-medium tabular-nums">
+              <% if payment.transfer? %>
+                <span class="text-ink dark:text-slate-100"><%= MoneyComponent.new(cents: payment.amount_cents, currency: payment.currency).formatted_amount %></span>
+              <% else %>
+                <%= render MoneyComponent.new(cents: payment.signed_amount_cents, currency: payment.currency) %>
+              <% end %>
+            </p>
+            <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".next_due", date: l(payment.next_due_on)) %></p>
+            <% unless payment.active? %>
+              <%= render BadgeComponent.new(variant: :warning) do %><%= t("recurring_payments.statuses.#{payment.status}") %><% end %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-6 text-sm text-slate-600 dark:text-slate-400"><%= t(".empty") %></p>
+  <% end %>
+</section>

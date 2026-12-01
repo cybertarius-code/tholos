@@ -7,9 +7,15 @@ class Account < ApplicationRecord
   belongs_to :household
   has_many :transactions, dependent: :restrict_with_error
   has_many :imports, dependent: :delete_all
+  # Una cuenta con pagos recurrentes (de origen o de destino) no se borra
+  has_many :recurring_payments, dependent: :restrict_with_error
+  has_many :incoming_recurring_payments, class_name: "RecurringPayment", foreign_key: :to_account_id,
+    inverse_of: :to_account, dependent: :restrict_with_error
 
   # La BD rechaza cambiar la moneda si hay movimientos (FK compuesta de transactions)
   constraint_error "transactions_account_currency_fk", :currency, :locked
+  constraint_error "recurring_payments_account_currency_fk", :currency, :locked
+  constraint_error "recurring_payments_to_account_currency_fk", :currency, :locked
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :status, { open: "open", closed: "closed" }, default: :open, validate: true

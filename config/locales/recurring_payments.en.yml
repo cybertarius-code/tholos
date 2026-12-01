@@ -1,0 +1,98 @@
+---
+en:
+  activerecord:
+    attributes:
+      recurring_payment:
+        account_id: Account
+        amount: Amount
+        category_id: Category
+        currency: Currency
+        ends_on: End
+        flow: Type
+        frequency: Frequency
+        interval_count: Every
+        interval_unit: Unit
+        kind: Bill or subscription
+        name: Name
+        next_due_on: Next due date
+        notes: Notes
+        priority: Priority
+        starts_on: First due date
+        to_account_id: Destination account
+    errors:
+      models:
+        recurring_payment:
+          attributes:
+            account_id:
+              closed: is closed
+            amount:
+              must_be_positive: must be greater than zero
+            category_id:
+              archived: is archived
+              kind_mismatch: is not the same type as the payment
+              present: is not used in transfers
+            currency:
+              mismatch: is not the account's currency
+            ends_on:
+              before_start: must be after the first due date
+            kind:
+              present: is only used in expenses
+            to_account_id:
+              closed: is closed
+              currency_mismatch: has a different currency; transfers between currencies will come later
+              same_as_from: must be different from the source account
+    models:
+      recurring_payment:
+        one: Recurring payment
+        other: Recurring payments
+  recurring_payments:
+    create:
+      success: Recurring payment created.
+    edit:
+      intro: Movements already generated do not change.
+      title: Edit recurring payment
+    flows:
+      expense: Expense
+      income: Income
+      transfer: Transfer
+    form:
+      amount_help: Positive; the type decides whether it goes out or comes in.
+      cancel: Cancel
+      choose_account: Choose an account
+      ends_on_help: Optional. Leave it empty if it has no end.
+      no_category: No category
+      no_kind: None
+      no_priority: No priority
+      starts_on_help: The first day it is due. If it is the 31st, short months use their last day.
+      submit: Save recurring payment
+      to_account_help: To pay the credit card, choose the card as the destination.
+    frequencies:
+      biweekly: Every 2 weeks
+      monthly: Every month
+      quarterly: Every 3 months
+      weekly: Every week
+      yearly: Every year
+    index:
+      empty: You have no recurring payments yet. Add your bills, subscriptions, salary and periodic transfers.
+      new: New recurring payment
+      next_due: Due on %{date}
+      title: Recurring payments
+      transfer_to: "%{from} → %{to}"
+    kinds:
+      bill: Bill
+      subscription: Subscription
+    new:
+      intro: Bills, subscriptions, your salary or a transfer that repeats.
+      title: New recurring payment
+    priorities:
+      cancel_now: Cancel now
+      cancel_soon: Cancel soon
+      essential: Essential
+      replaceable: Replaceable
+      trial: Trial period
+    statuses:
+      active: Active
+      cancelled: Cancelled
+      paused: Paused
+    update:
+      success: Recurring payment updated.

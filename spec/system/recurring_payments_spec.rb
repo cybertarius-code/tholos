@@ -1,0 +1,97 @@
+require "rails_helper"
+
+RSpec.describe "Recurring payments", type: :system do
+  let(:password) { "password1234" }
+  let(:user) { User.create_with_household!(email: "recurring@example.com", password: password) }
+  let(:household) { Household.joins(:memberships).find_by!(memberships: { user_id: user.id }) }
+  let!(:checking) { create(:account, household: household, name: "Corriente Sabadell") }
+  let!(:savings) { create(:account, household: household, name: "Ahorro", kind: "savings") }
+  let!(:visa) { create(:account, :credit_card, household: household, name: "Visa") }
+  # Categorías por defecto del hogar
+  let(:salary) { household.categories.find_by!(name: "Nómina") }
+
+  def sign_in
+    visit new_session_path
+    fill_in "email_address", with: user.email_address
+    fill_in "password", with: password
+    click_button I18n.t("sessions.new.submit")
+    expect(page).to have_current_path(dashboard_path)
+  end
+
+  def open_form
+    sign_in
+    within("aside") { click_link I18n.t("navigation.recurring_payments") }
+    click_link I18n.t("recurring_payments.index.new")
+  end
+
+  it "da de alta una suscripción mensual (US-0201)" do
+    open_form
+    choose "Gasto", allow_label_click: true
+    fill_in "Nombre", with: "Netflix"
+    fill_in "Importe", with: "13,99"
+    select "Cada mes", from: "Frecuencia"
+    select "Visa (EUR)", from: "Cuenta"
+    select "Suscripciones (general)", from: "Categoría"
+    select "Suscripción", from: "Factura o suscripción"
+    fill_in "Primer vencimiento", with: Date.new(2026, 12, 5)
+    click_button I18n.t("recurring_payments.form.submit")
+
+    expect(page).to have_content(I18n.t("recurring_payments.create.success"))
+    within("#" + ActionView::RecordIdentifier.dom_id(RecurringPayment.last)) do
+      expect(page).to have_content("Netflix")
+      expect(page).to have_content("−13,99 €")
+      expect(page).to have_content("Vence el 5/12/2026")
+    end
+  end
+
+  it "da de alta la nómina: solo ofrece categorías de ingreso" do
+    open_form
+    choose "Ingreso", allow_label_click: true
+    category = find_field("Categoría")
+    expect(category).to have_css("optgroup[label='Nómina']:not([hidden])", visible: :all)
+    expect(category).to have_no_css("optgroup[label='Suscripciones']:not([hidden])", visible: :all)
+    expect(page).to have_no_field("Factura o suscripción")
+    fill_in "Nombre", with: "Nómina"
+    fill_in "Importe", with: "2.500"
+    select "Corriente Sabadell (EUR)", from: "Cuenta"
+    select "Nómina (general)", from: "Categoría"
+    fill_in "Primer vencimiento", with: Date.new(2026, 12, 27)
+    click_button I18n.t("recurring_payments.form.submit")
+
+    expect(page).to have_content(I18n.t("recurring_payments.create.success"))
+    expect(page).to have_content("2.500,00 €")
+    expect(RecurringPayment.last).to have_attributes(flow: "income", category_id: salary.id, next_due_on: Date.new(2026, 12, 27))
+  end
+
+  it "da de alta una transferencia: no pide categoría y no deja la misma cuenta en los dos lados" do
+    open_form
+    choose "Transferencia", allow_label_click: true
+    expect(page).to have_no_field("Categoría")
+    expect(page).to have_no_field("Factura o suscripción")
+    fill_in "Nombre", with: "Ahorro mensual"
+    fill_in "Importe", with: "300"
+    select "Corriente Sabadell (EUR)", from: "Cuenta"
+    select "Corriente Sabadell (EUR)", from: "Cuenta destino"
+    click_button I18n.t("recurring_payments.form.submit")
+
+    expect(page).to have_content("debe ser distinta de la de origen")
+    select "Ahorro (EUR)", from: "Cuenta destino"
+    click_button I18n.t("recurring_payments.form.submit")
+
+    expect(page).to have_content(I18n.t("recurring_payments.create.success"))
+    expect(page).to have_content("Corriente Sabadell → Ahorro")
+  end
+
+  it "edita el importe de un pago" do
+    payment = create(:recurring_payment, household: household, account: checking, name: "Spotify")
+    sign_in
+    visit recurring_payments_path
+
+    click_link "Spotify"
+    fill_in "Importe", with: "11,99"
+    click_button I18n.t("recurring_payments.form.submit")
+
+    expect(page).to have_content(I18n.t("recurring_payments.update.success"))
+    expect(payment.reload.amount_cents).to eq(1_199)
+  end
+end
