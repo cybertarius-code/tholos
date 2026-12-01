@@ -34,7 +34,7 @@ end
 
 group :test do
   gem "capybara", "~> 3.40"
-  gem "rubocop-rspec", "~> 3.10"
+  gem "rubocop-rspec", "~> 3.11"
   gem "selenium-webdriver", "~> 4.51"
 end
 
