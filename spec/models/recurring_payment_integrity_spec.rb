@@ -69,4 +69,16 @@ RSpec.describe RecurringPayment, "database integrity" do
     expect(payment.save).to be(false)
     expect(payment.errors.of_kind?(:to_account_id, :same_as_from)).to be(true)
   end
+
+  it "admite una sola ocurrencia por pago y fecha (transactions_una_ocurrencia_por_fecha)" do
+    payment_id = insert.rows.first.first
+    row = { household_id: household.id, account_id: checking.id, amount_cents: -1_399, currency: "EUR",
+            date: Date.new(2026, 12, 5), status: "scheduled", recurring_payment_id: payment_id,
+            created_at: Time.current, updated_at: Time.current }
+    Transaction.insert!(row)
+
+    expect { Transaction.transaction(requires_new: true) { Transaction.insert!(row) } }
+      .to raise_error(ActiveRecord::RecordNotUnique, /transactions_una_ocurrencia_por_fecha/)
+    expect { Transaction.insert!(row.merge(recurring_payment_id: nil)) }.not_to raise_error
+  end
 end

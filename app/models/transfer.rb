@@ -16,16 +16,19 @@ class Transfer < ApplicationRecord
   has_many :legs, class_name: "Transaction", inverse_of: :transfer,
     autosave: true, validate: false, dependent: :destroy
 
-  attr_writer :from_account_id, :to_account_id, :date, :notes
+  attr_writer :from_account_id, :to_account_id, :date, :notes, :status, :recurring_payment_id
 
   validate :inputs_are_valid
   validate :legs_are_valid
 
   # Crea la transferencia y sus dos lados, o nada. Lanza RecordInvalid.
-  # La usan el formulario y la importación (US-0114).
-  def self.record!(household:, from:, to:, amount_cents:, date:, notes: nil)
+  # La usan el formulario, la importación (US-0114) y los pagos recurrentes
+  # (US-0203: los dos lados programados; solo la salida lleva el pago, porque
+  # el índice único (pago, fecha) no admite los dos).
+  def self.record!(household:, from:, to:, amount_cents:, date:, notes: nil, status: :cleared, recurring_payment_id: nil)
     transfer = new(household: household, from_account_id: from&.id, to_account_id: to&.id,
-                   amount_cents: amount_cents, date: date, notes: notes)
+                   amount_cents: amount_cents, date: date, notes: notes, status: status,
+                   recurring_payment_id: recurring_payment_id)
     transfer.save!
     transfer
   end
@@ -193,7 +196,9 @@ class Transfer < ApplicationRecord
       { out_leg => [ from_account, -cents ], in_leg => [ to_account, cents ] }.each do |leg, (account, signed_cents)|
         leg.assign_attributes(household_id: household_id, account_id: account.id, currency: account.currency,
                               amount_cents: signed_cents, date: date, notes: notes, category_id: nil, payee: nil)
+        leg.status = @status if defined?(@status)
       end
+      out_leg.recurring_payment_id = @recurring_payment_id if defined?(@recurring_payment_id)
     end
 
     def money_currency

@@ -18,6 +18,7 @@ class RecurringPaymentsController < ApplicationController
     @recurring_payment = Current.household.recurring_payments.new(recurring_payment_params)
 
     if @recurring_payment.save
+      @recurring_payment.generate_scheduled!
       redirect_to recurring_payments_path, success: t(".success")
     else
       render :new, status: :unprocessable_content
@@ -29,6 +30,7 @@ class RecurringPaymentsController < ApplicationController
 
   def update
     if @recurring_payment.update(recurring_payment_params)
+      @recurring_payment.generate_scheduled!
       redirect_to recurring_payments_path, success: t(".success")
     else
       render :edit, status: :unprocessable_content

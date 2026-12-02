@@ -47,6 +47,22 @@ RSpec.describe Transfer do
       expect(checking.balance_cents(on: date)).to eq(55_000)
     end
 
+    it "programada: los dos lados quedan programados, solo la salida lleva el pago y el saldo actual no cambia" do
+      payment = create(:recurring_payment, :transfer, account: checking, to_account: savings)
+
+      transfer = record(status: :scheduled, recurring_payment_id: payment.id)
+
+      expect(transfer.legs.map(&:status)).to eq(%w[ scheduled scheduled ])
+      expect(transfer.outflow.recurring_payment_id).to eq(payment.id)
+      expect(transfer.inflow.recurring_payment_id).to be_nil
+      expect(checking.balance_cents(on: date)).to eq(100_000)
+      expect(checking.projected_balance_cents).to eq(70_000)
+    end
+
+    it "por defecto deja los dos lados conciliados" do
+      expect(record.legs.map(&:status)).to eq(%w[ cleared cleared ])
+    end
+
     it "lanza RecordInvalid y no guarda nada si los datos no valen" do
       expect { record(to: checking) }.to raise_error(ActiveRecord::RecordInvalid)
       expect_nothing_saved

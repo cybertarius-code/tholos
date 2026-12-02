@@ -17,6 +17,8 @@ class Transaction < ApplicationRecord
   belongs_to :account
   belongs_to :category, optional: true
   belongs_to :transfer, optional: true, inverse_of: :legs
+  # El pago recurrente que lo generó (US-0203)
+  belongs_to :recurring_payment, optional: true
 
   has_one_attached :receipt do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 200, 200 ]

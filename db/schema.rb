@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,6 +89,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
     t.string "base_currency", limit: 3, default: "EUR", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "recurring_lead_days", default: 7, null: false
+    t.check_constraint "recurring_lead_days >= 0 AND recurring_lead_days <= 60", name: "households_antelacion_valida"
   end
 
   create_table "import_rows", force: :cascade do |t|
@@ -202,11 +204,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "import_ref"
+    t.bigint "recurring_payment_id"
     t.index "transfer_id, ((amount_cents > 0))", name: "transactions_un_lado_por_signo", unique: true, where: "(transfer_id IS NOT NULL)"
     t.index ["account_id", "date"], name: "index_transactions_on_account_id_and_date"
     t.index ["category_id", "date"], name: "index_transactions_on_category_id_and_date"
     t.index ["household_id", "date"], name: "index_transactions_on_household_id_and_date"
     t.index ["import_ref"], name: "index_transactions_on_import_ref", unique: true
+    t.index ["recurring_payment_id", "date"], name: "transactions_una_ocurrencia_por_fecha", unique: true, where: "(recurring_payment_id IS NOT NULL)"
     t.check_constraint "amount_cents <> 0", name: "transactions_importe_no_cero"
     t.check_constraint "num_nonnulls(transfer_id, NULLIF(adjustment, false), category_id) <= 1", name: "transactions_un_solo_tipo"
     t.check_constraint "status::text = ANY (ARRAY['scheduled'::character varying, 'pending'::character varying, 'cleared'::character varying]::text[])", name: "transactions_status_check"
@@ -251,6 +255,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_100000) do
   add_foreign_key "transactions", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "transactions_account_household_fk", on_delete: :restrict
   add_foreign_key "transactions", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "transactions_category_household_fk", on_delete: :restrict
   add_foreign_key "transactions", "households"
+  add_foreign_key "transactions", "recurring_payments", on_delete: :restrict
   add_foreign_key "transactions", "transfers", on_delete: :restrict
   add_foreign_key "transfers", "households"
 end

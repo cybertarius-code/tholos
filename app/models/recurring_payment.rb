@@ -24,6 +24,9 @@ class RecurringPayment < ApplicationRecord
     "quarterly" => [ "month", 3 ],
     "yearly" => [ "year", 1 ]
   }.freeze
+  # Al generar, las ocurrencias más antiguas que esto se saltan: un alta con
+  # inicio en el pasado no llena la lista de atrasados (decisión del 02/12)
+  MAX_OVERDUE_DAYS = 31
 
   belongs_to :household
   belongs_to :account
@@ -112,6 +115,35 @@ class RecurringPayment < ApplicationRecord
     expense? ? -amount_cents : amount_cents
   end
 
+  # --- Generación (US-0203) ---
+
+  # Crea como programados los movimientos desde next_due_on hasta `through`
+  # (hoy + la antelación del hogar), también los atrasados, y avanza
+  # next_due_on. Cada ocurrencia va en su transacción; si el índice único
+  # (pago, fecha) la rechaza es que ya estaba generada (dos jobs a la vez).
+  # Si un movimiento no es válido (cuenta cerrada, categoría archivada) se
+  # informa y se para: next_due_on se queda en esa fecha y se reintenta mañana.
+  def generate_scheduled!(through: Date.current + household.recurring_lead_days)
+    return unless active?
+
+    skipped, days = occurrences_between(next_due_on, through)
+      .partition { |day| day < Date.current - MAX_OVERDUE_DAYS }
+    update_column(:next_due_on, calendar.occurrence_after(skipped.last)) if skipped.any?
+
+    days.each do |day|
+      transaction(requires_new: true) do
+        begin
+          create_scheduled!(day)
+        rescue ActiveRecord::RecordNotUnique
+          # Ya generada
+        end
+        update_column(:next_due_on, calendar.occurrence_after(day))
+      end
+    end
+  rescue ActiveRecord::RecordInvalid => error
+    Rails.error.report(error, handled: true, context: { recurring_payment_id: id })
+  end
+
   # --- Formulario ---
 
   # Frecuencia del formulario ("monthly"…), o nil si no es una de las de la lista
@@ -148,6 +180,23 @@ class RecurringPayment < ApplicationRecord
 
         yield day
         index += 1
+      end
+    end
+
+    # El calendario sin ends_on: tras la última ocurrencia, next_due_on pasa de
+    # ends_on y occurrences_between ya no devuelve nada
+    def calendar
+      self.class.new(starts_on: starts_on, interval_unit: interval_unit, interval_count: interval_count)
+    end
+
+    def create_scheduled!(day)
+      if transfer?
+        Transfer.record!(household: household, from: account_record, to: to_account_record, amount_cents: amount_cents,
+                         date: day, notes: notes, status: :scheduled, recurring_payment_id: id)
+      else
+        Transaction.create!(household_id: household_id, account_id: account_id, category_id: category_id,
+                            amount_cents: signed_amount_cents, date: day, status: :scheduled, payee: name,
+                            notes: notes, recurring_payment_id: id)
       end
     end
 

@@ -7,6 +7,8 @@ RSpec.describe "Recurring payments", type: :request do
   let!(:savings) { create(:account, household: household, name: "Ahorro", kind: "savings") }
   let!(:subscriptions) { create(:category, household: household, name: "Suscripciones") }
 
+  before { travel_to Date.new(2026, 12, 1) }
+
   def payment_params(**overrides)
     { recurring_payment: { name: "Netflix", flow: "expense", kind: "subscription", amount_input: "13,99",
                            account_id: checking.id, category_id: subscriptions.id, frequency: "monthly",
@@ -55,8 +57,17 @@ RSpec.describe "Recurring payments", type: :request do
       expect(response).to redirect_to(recurring_payments_path)
       expect(RecurringPayment.last).to have_attributes(
         household_id: household.id, amount_cents: 1_399, kind: "subscription", interval_unit: "month",
-        interval_count: 1, next_due_on: Date.new(2026, 12, 5), category_id: subscriptions.id
+        interval_count: 1, category_id: subscriptions.id
       )
+    end
+
+    it "POST genera ya el movimiento programado que cae dentro de la antelación (US-0203)" do
+      post recurring_payments_path, params: payment_params
+
+      payment = RecurringPayment.last
+      expect(Transaction.where(recurring_payment_id: payment.id).sole)
+        .to have_attributes(amount_cents: -1_399, date: Date.new(2026, 12, 5), status: "scheduled")
+      expect(payment.next_due_on).to eq(Date.new(2027, 1, 5))
     end
 
     it "POST de una transferencia la guarda sin categoría ni tipo factura/suscripción" do
@@ -90,7 +101,10 @@ RSpec.describe "Recurring payments", type: :request do
       patch recurring_payment_path(payment), params: payment_params(amount_input: "15,99", frequency: "yearly")
 
       expect(response).to redirect_to(recurring_payments_path)
-      expect(payment.reload).to have_attributes(amount_cents: 1_599, interval_unit: "year", next_due_on: Date.new(2026, 12, 5))
+      # El 05/12 cae dentro de la antelación: se genera al guardar y el vencimiento pasa al año siguiente
+      expect(payment.reload).to have_attributes(amount_cents: 1_599, interval_unit: "year", next_due_on: Date.new(2027, 12, 5))
+      expect(Transaction.where(recurring_payment_id: payment.id).pluck(:date, :amount_cents))
+        .to eq([ [ Date.new(2026, 12, 5), -1_599 ] ])
     end
 
     it "PATCH inválido vuelve a mostrar el formulario" do
