@@ -91,6 +91,34 @@ class Transaction < ApplicationRecord
     freeze
   end
 
+  # Registrar pago (US-0204): concilia un movimiento programado con el importe
+  # y la fecha reales; en una transferencia, los dos lados a la vez. El
+  # bloqueo evita el doble registro (doble clic): la segunda petición ya lo
+  # encuentra conciliado y no hace nada. El pago recurrente no cambia: el mes
+  # siguiente se genera con el importe estimado. Devuelve true o false.
+  def record_payment(amount_input:, date:)
+    attributes = { amount_input: amount_input, date: date, status: "cleared" }
+    self.class.transaction do
+      saved = if transfer?
+        # Se bloquea la transferencia, no el lado: cada lado tiene su enlace en la lista
+        transfer = Transfer.lock.includes(:legs).find(transfer_id)
+        next true unless transfer.outflow.scheduled?
+
+        transfer.update(attributes).tap { |ok| errors.merge!(transfer.errors) unless ok }
+      else
+        lock!
+        next true unless scheduled?
+
+        update(attributes)
+      end
+      saved || raise(ActiveRecord::Rollback)
+    end || false
+  rescue ActiveRecord::RecordNotUnique
+    # Otra ocurrencia del mismo pago recurrente ya tiene esa fecha
+    errors.add(:date, :occurrence_taken)
+    false
+  end
+
   # Pestaña del formulario: el signo del importe
   def direction
     @direction || (amount_cents.to_i.positive? ? "income" : "expense")

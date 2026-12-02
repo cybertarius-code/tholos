@@ -70,4 +70,26 @@ RSpec.describe "Mobile layout", type: :system do
     expect_no_horizontal_scroll
     page.save_screenshot(Rails.root.join("tmp/capybara/recurring_form_390.png").to_s) if ENV["SCREENSHOTS"]
   end
+
+  it "registra un pago programado desde la lista sin scroll horizontal (US-0204)" do
+    household = Household.joins(:memberships).find_by!(memberships: { user_id: user.id })
+    visa = create(:account, :credit_card, household: household, name: "Visa")
+    create(:transaction, :scheduled, account: visa, payee: "Netflix", amount_cents: -1_399, date: Date.current)
+    visit new_session_path
+    fill_in "email_address", with: user.email_address
+    fill_in "password", with: password
+    click_button I18n.t("sessions.new.submit")
+    expect(page).to have_current_path(dashboard_path)
+
+    visit transactions_path
+    click_link I18n.t("transactions.payments.new.title")
+    expect(page).to have_field("Importe", with: "13,99")
+    expect_no_horizontal_scroll
+    page.save_screenshot(Rails.root.join("tmp/capybara/record_payment_390.png").to_s) if ENV["SCREENSHOTS"]
+
+    click_button I18n.t("transactions.payments.new.submit")
+    expect(page).to have_content(I18n.t("transactions.payments.create.success"))
+    expect(page).to have_no_link(I18n.t("transactions.payments.new.title"))
+    expect_no_horizontal_scroll
+  end
 end

@@ -27,6 +27,8 @@ en:
               archived: is archived
             currency:
               mismatch: must be the account's currency
+            date:
+              occurrence_taken: another movement of this recurring payment already has that date
             receipt:
               content_type: must be a photo (JPEG, PNG or HEIC) or a PDF
               too_large: cannot be larger than %{size} MB
@@ -105,6 +107,15 @@ en:
       transfer: Transfer
     new:
       title: New movement
+    payments:
+      create:
+        success: Payment recorded.
+      new:
+        amount_help: The real amount from the bank; the recurring payment keeps its estimate.
+        cancel: Cancel
+        scheduled: 'Scheduled: %{payee}, %{date}.'
+        submit: Record payment
+        title: Record payment
     receipt:
       thumbnail_alt: Receipt thumbnail
       view: View receipt
