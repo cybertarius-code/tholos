@@ -80,6 +80,19 @@ RSpec.describe Imports::Commit do
       expect(rows_of(stage(savings, "sabadell_ahorro.txt")).map(&:proposal)).to eq([ "duplicate" ])
     end
 
+    it "una transferencia programada que llega en el extracto queda conciliada en sus dos lados (US-0204)" do
+      transfer = Transfer.record!(household: household, from: checking, to: savings, amount_cents: 30_000,
+                                  date: Date.new(2026, 1, 9), status: :scheduled)
+      import = stage(checking, "sabadell_traspaso.txt")
+      transfer_row, purchase = rows_of(import)
+      transfer_row.update!(decision: "recorded:#{transfer.outflow.id}")
+      purchase.update!(decision: "skip")
+
+      expect(described_class.call(import)).to have_attributes(linked: 1, failed_line: nil)
+      expect(Transaction.where(transfer_id: transfer.id).pluck(:status)).to eq(%w[ cleared cleared ])
+      expect(checking.balance_cents(on: Date.new(2026, 1, 20))).to eq(70_000)
+    end
+
     it "dos filas que apuntan al mismo movimiento: falla y no se crea ni se enlaza nada" do
       existing = create(:transaction, account: checking, amount_cents: -30_000, date: Date.new(2026, 1, 10))
       import = stage(checking, "sabadell_traspaso.txt")

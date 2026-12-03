@@ -15,9 +15,12 @@ Rails.application.routes.draw do
     path_names: { new: "nuevo", edit: "editar" } do
     resource :receipt, only: [ :show, :destroy ], path: "recibo", module: :transactions
     resource :duplicate, only: :new, path: "duplicar", path_names: { new: "nuevo" }, module: :transactions
+    resource :payment, only: %i[ new create ], path: "pago", path_names: { new: "registrar" }, module: :transactions
   end
   resources :transfers, path: "transferencias", only: %i[ new create edit update destroy ],
     path_names: { new: "nueva", edit: "editar" }
+  resources :recurring_payments, path: "recurrentes", only: %i[ index new create edit update ],
+    path_names: { new: "nuevo", edit: "editar" }
   resources :import_rows, only: :update, path: "filas-importadas"
   resources :imports, only: [] do
     resource :commit, only: :create, path: "confirmar", module: :imports

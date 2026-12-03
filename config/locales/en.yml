@@ -23,6 +23,7 @@ en:
     primary: Main
     quick_movement: "+ Movement"
     quick_movement_shortcut: 'Shortcut: n'
+    recurring_payments: Recurring
     settings: Settings
   quick_movement:
     close: Close

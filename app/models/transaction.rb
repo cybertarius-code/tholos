@@ -17,6 +17,8 @@ class Transaction < ApplicationRecord
   belongs_to :account
   belongs_to :category, optional: true
   belongs_to :transfer, optional: true, inverse_of: :legs
+  # El pago recurrente que lo generó (US-0203)
+  belongs_to :recurring_payment, optional: true
 
   has_one_attached :receipt do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 200, 200 ]
@@ -87,6 +89,34 @@ class Transaction < ApplicationRecord
 
     @destroyed = true
     freeze
+  end
+
+  # Registrar pago (US-0204): concilia un movimiento programado con el importe
+  # y la fecha reales; en una transferencia, los dos lados a la vez. El
+  # bloqueo evita el doble registro (doble clic): la segunda petición ya lo
+  # encuentra conciliado y no hace nada. El pago recurrente no cambia: el mes
+  # siguiente se genera con el importe estimado. Devuelve true o false.
+  def record_payment(amount_input:, date:)
+    attributes = { amount_input: amount_input, date: date, status: "cleared" }
+    self.class.transaction do
+      saved = if transfer?
+        # Se bloquea la transferencia, no el lado: cada lado tiene su enlace en la lista
+        transfer = Transfer.lock.includes(:legs).find(transfer_id)
+        next true unless transfer.outflow.scheduled?
+
+        transfer.update(attributes).tap { |ok| errors.merge!(transfer.errors) unless ok }
+      else
+        lock!
+        next true unless scheduled?
+
+        update(attributes)
+      end
+      saved || raise(ActiveRecord::Rollback)
+    end || false
+  rescue ActiveRecord::RecordNotUnique
+    # Otra ocurrencia del mismo pago recurrente ya tiene esa fecha
+    errors.add(:date, :occurrence_taken)
+    false
   end
 
   # Pestaña del formulario: el signo del importe

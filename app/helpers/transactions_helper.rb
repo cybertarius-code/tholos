@@ -74,6 +74,14 @@ module TransactionsHelper
       title: t("transactions.duplicate"), class: "ml-1 inline-flex min-h-6 min-w-6 items-center justify-center text-slate-600 no-underline hover:text-ink dark:text-slate-400"
   end
 
+  # "Registrar pago" (US-0204): solo en los programados
+  def record_payment_link(transaction)
+    return unless transaction.scheduled?
+
+    render ButtonComponent.new(variant: :secondary, size: :small, href: new_transaction_payment_path(transaction),
+                               data: { turbo_frame: "modal" }).with_content(t("transactions.payments.new.title"))
+  end
+
   # Enlace a la edición: un lado de una transferencia se edita en la transferencia
   def edit_movement_path(transaction)
     transaction.transfer? ? edit_transfer_path(transaction.transfer_id) : edit_transaction_path(transaction)

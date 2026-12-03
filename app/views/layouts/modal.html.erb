@@ -6,7 +6,7 @@
           class="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-ink backdrop:bg-slate-950/50
                  dark:bg-slate-900 sm:m-auto sm:h-auto sm:max-h-[90dvh] sm:max-w-xl sm:rounded-xl sm:border sm:border-line sm:p-6">
     <div class="mb-4 flex items-center justify-between gap-4">
-      <h2 id="modal_title" class="text-xl font-semibold text-ink dark:text-slate-100"><%= t("quick_movement.title") %></h2>
+      <h2 id="modal_title" class="text-xl font-semibold text-ink dark:text-slate-100"><%= content_for?(:modal_title) ? yield(:modal_title) : t("quick_movement.title") %></h2>
       <button type="button" data-action="modal#close" aria-label="<%= t("quick_movement.close") %>"
               class="-m-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink/70 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink">
         <svg class="size-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -16,7 +16,10 @@
       </button>
     </div>
 
-    <%= render "shared/movement_tabs", active: @transfer ? "transfer" : @transaction.direction %>
+    <%# Un formulario con título propio (Registrar pago) no es un alta: sin pestañas %>
+    <% unless content_for?(:modal_title) %>
+      <%= render "shared/movement_tabs", active: @transfer ? "transfer" : @transaction.direction %>
+    <% end %>
 
     <%= yield %>
   </dialog>

@@ -1,0 +1,108 @@
+<%= form_with model: recurring_payment, class: "max-w-xl", data: { controller: "recurring-payment-form" } do |form| %>
+  <% if recurring_payment.errors[:base].any? %>
+    <p class="mb-4 text-sm text-error" role="alert"><%= recurring_payment.errors[:base].to_sentence %></p>
+  <% end %>
+
+  <fieldset class="my-5">
+    <legend class="sr-only"><%= t("activerecord.attributes.recurring_payment.flow") %></legend>
+    <div class="grid grid-cols-3 gap-1 rounded-lg border border-line p-1">
+      <% RecurringPayment::FLOWS.each do |flow| %>
+        <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-1 text-center text-sm font-medium text-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent dark:has-[:checked]:bg-slate-100 dark:has-[:checked]:text-slate-900">
+          <%= form.radio_button :flow, flow, class: "sr-only",
+                data: { recurring_payment_form_target: "flow", action: "recurring-payment-form#update" } %>
+          <%= t("recurring_payments.flows.#{flow}") %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :name, label: t("activerecord.attributes.recurring_payment.name"),
+    error: recurring_payment.errors[:name].first,
+    input_options: { required: true, maxlength: 100, autocomplete: "off", autofocus: recurring_payment.new_record? }
+  ) %>
+
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :amount_input, label: t("activerecord.attributes.recurring_payment.amount"),
+      help_text: t("recurring_payments.form.amount_help"),
+      error: recurring_payment.errors[:amount].first || recurring_payment.errors[:currency].first,
+      input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+    ) %>
+
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :frequency, label: t("activerecord.attributes.recurring_payment.frequency"),
+      input_type: :select, choices: recurring_payment_frequency_options,
+      error: recurring_payment.errors[:interval_unit].first || recurring_payment.errors[:interval_count].first,
+      input_options: { required: true }
+    ) %>
+  </div>
+
+  <% accounts = recurring_payment_account_options(recurring_payment) %>
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :account_id, label: t("activerecord.attributes.recurring_payment.account_id"),
+      input_type: :select, choices: accounts, error: recurring_payment.errors[:account_id].first,
+      input_options: { required: true }
+    ) %>
+
+    <div data-recurring-payment-form-target="section" data-flows="transfer">
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :to_account_id, label: t("activerecord.attributes.recurring_payment.to_account_id"),
+        input_type: :select, choices: accounts, error: recurring_payment.errors[:to_account_id].first,
+        help_text: t("recurring_payments.form.to_account_help")
+      ) %>
+    </div>
+  </div>
+
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <div data-recurring-payment-form-target="section" data-flows="expense income">
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :category_id, label: t("activerecord.attributes.recurring_payment.category_id"),
+        input_type: :select, choices: recurring_payment_category_options(recurring_payment),
+        error: recurring_payment.errors[:category_id].first,
+        input_options: { data: { recurring_payment_form_target: "category" } }
+      ) %>
+    </div>
+
+    <div data-recurring-payment-form-target="section" data-flows="expense">
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :kind, label: t("activerecord.attributes.recurring_payment.kind"),
+        input_type: :select, choices: recurring_payment_kind_options,
+        error: recurring_payment.errors[:kind].first
+      ) %>
+    </div>
+  </div>
+
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :starts_on, label: t("activerecord.attributes.recurring_payment.starts_on"),
+      input_type: :date, help_text: t("recurring_payments.form.starts_on_help"),
+      error: recurring_payment.errors[:starts_on].first, input_options: { required: true }
+    ) %>
+
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :ends_on, label: t("activerecord.attributes.recurring_payment.ends_on"),
+      input_type: :date, help_text: t("recurring_payments.form.ends_on_help"),
+      error: recurring_payment.errors[:ends_on].first
+    ) %>
+  </div>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :priority, label: t("activerecord.attributes.recurring_payment.priority"),
+    input_type: :select, choices: recurring_payment_priority_options,
+    error: recurring_payment.errors[:priority].first
+  ) %>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :notes, label: t("activerecord.attributes.recurring_payment.notes"),
+    input_type: :text_area, input_options: { rows: 3 }
+  ) %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("recurring_payments.form.submit") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, href: recurring_payments_path) do %>
+      <%= t("recurring_payments.form.cancel") %>
+    <% end %>
+  </div>
+<% end %>

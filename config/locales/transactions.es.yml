@@ -27,6 +27,8 @@ es:
               archived: está archivada
             currency:
               mismatch: debe ser la de la cuenta
+            date:
+              occurrence_taken: ya hay otro movimiento de este pago recurrente en esa fecha
             receipt:
               content_type: debe ser una foto (JPEG, PNG o HEIC) o un PDF
               too_large: no puede pasar de %{size} MB
@@ -105,6 +107,15 @@ es:
       transfer: Transferencia
     new:
       title: Nuevo movimiento
+    payments:
+      create:
+        success: Pago registrado.
+      new:
+        amount_help: El importe real del banco; el pago recurrente conserva el estimado.
+        cancel: Cancelar
+        scheduled: 'Programado: %{payee}, %{date}.'
+        submit: Registrar pago
+        title: Registrar pago
     receipt:
       thumbnail_alt: Miniatura del recibo
       view: Ver recibo

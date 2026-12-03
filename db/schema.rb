@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_171256) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,6 +89,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_171256) do
     t.string "base_currency", limit: 3, default: "EUR", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "recurring_lead_days", default: 7, null: false
+    t.check_constraint "recurring_lead_days >= 0 AND recurring_lead_days <= 60", name: "households_antelacion_valida"
   end
 
   create_table "import_rows", force: :cascade do |t|
@@ -139,6 +141,45 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_171256) do
     t.index ["user_id"], name: "index_memberships_on_user_id"
   end
 
+  create_table "recurring_payments", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "to_account_id"
+    t.bigint "category_id"
+    t.string "flow", null: false
+    t.string "name", null: false
+    t.string "kind"
+    t.bigint "amount_cents", null: false
+    t.string "currency", limit: 3, null: false
+    t.string "interval_unit", null: false
+    t.integer "interval_count", default: 1, null: false
+    t.date "starts_on", null: false
+    t.date "ends_on"
+    t.date "next_due_on", null: false
+    t.string "status", default: "active", null: false
+    t.string "priority"
+    t.date "trial_ends_on"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_recurring_payments_on_account_id"
+    t.index ["category_id"], name: "index_recurring_payments_on_category_id"
+    t.index ["household_id", "status", "next_due_on"], name: "idx_on_household_id_status_next_due_on_2597a74dbb"
+    t.index ["to_account_id"], name: "index_recurring_payments_on_to_account_id"
+    t.check_constraint "(flow::text = 'transfer'::text) = (to_account_id IS NOT NULL)", name: "recurring_payments_transferencia_con_destino"
+    t.check_constraint "amount_cents > 0", name: "recurring_payments_importe_positivo"
+    t.check_constraint "ends_on IS NULL OR ends_on >= starts_on", name: "recurring_payments_fin_tras_inicio"
+    t.check_constraint "flow::text <> 'transfer'::text OR category_id IS NULL", name: "recurring_payments_transferencia_sin_categoria"
+    t.check_constraint "flow::text = 'expense'::text OR kind IS NULL", name: "recurring_payments_kind_solo_en_gastos"
+    t.check_constraint "flow::text = ANY (ARRAY['expense'::character varying, 'income'::character varying, 'transfer'::character varying]::text[])", name: "recurring_payments_flow_check"
+    t.check_constraint "interval_count > 0", name: "recurring_payments_intervalo_positivo"
+    t.check_constraint "interval_unit::text = ANY (ARRAY['week'::character varying, 'month'::character varying, 'year'::character varying]::text[])", name: "recurring_payments_interval_unit_check"
+    t.check_constraint "kind IS NULL OR (kind::text = ANY (ARRAY['bill'::character varying, 'subscription'::character varying]::text[]))", name: "recurring_payments_kind_check"
+    t.check_constraint "priority IS NULL OR (priority::text = ANY (ARRAY['essential'::character varying, 'replaceable'::character varying, 'cancel_soon'::character varying, 'cancel_now'::character varying, 'trial'::character varying]::text[]))", name: "recurring_payments_priority_check"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'paused'::character varying, 'cancelled'::character varying]::text[])", name: "recurring_payments_status_check"
+    t.check_constraint "to_account_id IS NULL OR to_account_id <> account_id", name: "recurring_payments_destino_distinto"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -163,11 +204,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_171256) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "import_ref"
+    t.bigint "recurring_payment_id"
     t.index "transfer_id, ((amount_cents > 0))", name: "transactions_un_lado_por_signo", unique: true, where: "(transfer_id IS NOT NULL)"
     t.index ["account_id", "date"], name: "index_transactions_on_account_id_and_date"
     t.index ["category_id", "date"], name: "index_transactions_on_category_id_and_date"
     t.index ["household_id", "date"], name: "index_transactions_on_household_id_and_date"
     t.index ["import_ref"], name: "index_transactions_on_import_ref", unique: true
+    t.index ["recurring_payment_id", "date"], name: "transactions_una_ocurrencia_por_fecha", unique: true, where: "(recurring_payment_id IS NOT NULL)"
     t.check_constraint "amount_cents <> 0", name: "transactions_importe_no_cero"
     t.check_constraint "num_nonnulls(transfer_id, NULLIF(adjustment, false), category_id) <= 1", name: "transactions_un_solo_tipo"
     t.check_constraint "status::text = ANY (ARRAY['scheduled'::character varying, 'pending'::character varying, 'cleared'::character varying]::text[])", name: "transactions_status_check"
@@ -201,11 +244,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_171256) do
   add_foreign_key "imports", "households"
   add_foreign_key "memberships", "households"
   add_foreign_key "memberships", "users"
+  add_foreign_key "recurring_payments", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_account_currency_fk", on_delete: :restrict
+  add_foreign_key "recurring_payments", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_account_household_fk", on_delete: :restrict
+  add_foreign_key "recurring_payments", "accounts", column: ["to_account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_to_account_currency_fk", on_delete: :restrict
+  add_foreign_key "recurring_payments", "accounts", column: ["to_account_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_to_account_household_fk", on_delete: :restrict
+  add_foreign_key "recurring_payments", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_category_household_fk", on_delete: :restrict
+  add_foreign_key "recurring_payments", "households"
   add_foreign_key "sessions", "users"
   add_foreign_key "transactions", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "transactions_account_currency_fk", on_delete: :restrict
   add_foreign_key "transactions", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "transactions_account_household_fk", on_delete: :restrict
   add_foreign_key "transactions", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "transactions_category_household_fk", on_delete: :restrict
   add_foreign_key "transactions", "households"
+  add_foreign_key "transactions", "recurring_payments", on_delete: :restrict
   add_foreign_key "transactions", "transfers", on_delete: :restrict
   add_foreign_key "transfers", "households"
 end

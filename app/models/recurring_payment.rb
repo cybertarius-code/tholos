@@ -1,0 +1,328 @@
+# Pago recurrente (PRD-F2 §5, US-0201): un gasto, un ingreso o una
+# transferencia que se repite cada N semanas, meses o años desde `starts_on`.
+#
+# El importe se guarda siempre en positivo: el signo lo pone `flow` al generar
+# el movimiento (US-0203). La moneda es la de la cuenta; en las transferencias,
+# las dos cuentas tienen la misma (ADR-0014 C, como Transfer).
+#
+# Las fechas se calculan desde `starts_on` con `advance` de ActiveSupport, nunca
+# encadenando la anterior: un pago el 31/01 vence el 28/02 (29/02 en bisiesto)
+# y vuelve al 31/03, sin quedarse en el 28.
+class RecurringPayment < ApplicationRecord
+  include ConstraintViolationErrors
+
+  FLOWS = %w[ expense income transfer ].freeze
+  KINDS = %w[ bill subscription ].freeze
+  INTERVAL_UNITS = %w[ week month year ].freeze
+  STATUSES = %w[ active paused cancelled ].freeze
+  PRIORITIES = %w[ essential replaceable cancel_soon cancel_now trial ].freeze
+  # Las frecuencias del formulario (las de Notion): [unidad, cada cuántas]
+  FREQUENCIES = {
+    "weekly" => [ "week", 1 ],
+    "biweekly" => [ "week", 2 ],
+    "monthly" => [ "month", 1 ],
+    "quarterly" => [ "month", 3 ],
+    "yearly" => [ "year", 1 ]
+  }.freeze
+  # Al generar, las ocurrencias más antiguas que esto se saltan: un alta con
+  # inicio en el pasado no llena la lista de atrasados (decisión del 02/12)
+  MAX_OVERDUE_DAYS = 31
+
+  belongs_to :household
+  belongs_to :account
+  belongs_to :to_account, class_name: "Account", optional: true
+  belongs_to :category, optional: true
+
+  enum :flow, FLOWS.index_with(&:itself), validate: true
+  enum :kind, KINDS.index_with(&:itself), validate: { allow_nil: true }
+  enum :interval_unit, INTERVAL_UNITS.index_with(&:itself), prefix: :every, validate: true
+  enum :status, STATUSES.index_with(&:itself), default: :active, validate: true
+  enum :priority, PRIORITIES.index_with(&:itself), prefix: true, validate: { allow_nil: true }
+
+  monetize :amount_cents, with_model_currency: :currency
+
+  constraint_error "recurring_payments_importe_positivo", :amount, :must_be_positive
+  constraint_error "recurring_payments_intervalo_positivo", :interval_count, :greater_than
+  constraint_error "recurring_payments_fin_tras_inicio", :ends_on, :before_start
+  constraint_error "recurring_payments_transferencia_con_destino", :to_account_id, :blank
+  constraint_error "recurring_payments_transferencia_sin_categoria", :category_id, :present
+  constraint_error "recurring_payments_destino_distinto", :to_account_id, :same_as_from
+  constraint_error "recurring_payments_kind_solo_en_gastos", :kind, :present
+  constraint_error "recurring_payments_account_household_fk", :account_id, :invalid
+  constraint_error "recurring_payments_account_currency_fk", :currency, :mismatch
+  constraint_error "recurring_payments_to_account_household_fk", :to_account_id, :invalid
+  constraint_error "recurring_payments_to_account_currency_fk", :to_account_id, :currency_mismatch
+  constraint_error "recurring_payments_category_household_fk", :category_id, :invalid
+
+  normalizes :name, with: ->(name) { name.squish }
+  normalizes :notes, with: ->(notes) { notes.strip.presence }
+
+  validates :name, presence: true, length: { maximum: 100 }
+  validates :interval_count, numericality: { only_integer: true, greater_than: 0 }
+  validates :starts_on, presence: true
+  validate :amount_is_valid
+  validate :ends_after_start
+  validate :account_is_valid
+  validate :transfer_is_valid
+  validate :category_is_valid
+
+  before_validation :drop_fields_of_other_flows
+  before_validation :copy_currency_from_account
+  before_validation :apply_amount_input
+  before_validation :recalculate_next_due_on
+  after_save :forget_inputs
+
+  scope :by_next_due, -> { order(:next_due_on, :name, :id) }
+
+  # --- Fechas ---
+
+  # La n-ésima fecha del calendario (0 = starts_on), sin tener en cuenta ends_on
+  def occurrence(index)
+    starts_on.advance(interval_unit.pluralize.to_sym => interval_count * index)
+  end
+
+  # La primera fecha estrictamente posterior a `date`, o nil si ya pasó ends_on
+  def occurrence_after(date)
+    each_occurrence { |day| return day if day > date }
+    nil
+  end
+
+  # Las fechas entre `from` y `to`, ambas incluidas, sin pasar de ends_on
+  def occurrences_between(from, to)
+    days = []
+    each_occurrence do |day|
+      break if day > to
+
+      days << day if day >= from
+    end
+    days
+  end
+
+  # La fecha del calendario anterior a `date` (nil si `date` es la primera)
+  def occurrence_before(date)
+    previous = nil
+    each_occurrence do |day|
+      break if day >= date
+
+      previous = day
+    end
+    previous
+  end
+
+  # Coste o cobro en sentido: el gasto en negativo, el ingreso en positivo y la
+  # transferencia en positivo (sale de una cuenta y entra en otra)
+  def signed_amount_cents
+    expense? ? -amount_cents : amount_cents
+  end
+
+  # --- Generación (US-0203) ---
+
+  # Crea como programados los movimientos desde next_due_on hasta `through`
+  # (hoy + la antelación del hogar), también los atrasados, y avanza
+  # next_due_on. Cada ocurrencia va en su transacción; si el índice único
+  # (pago, fecha) la rechaza es que ya estaba generada (dos jobs a la vez).
+  # Si un movimiento no es válido (cuenta cerrada, categoría archivada) se
+  # informa y se para: next_due_on se queda en esa fecha y se reintenta mañana.
+  def generate_scheduled!(through: Date.current + household.recurring_lead_days)
+    return unless active?
+
+    skipped, days = occurrences_between(next_due_on, through)
+      .partition { |day| day < Date.current - MAX_OVERDUE_DAYS }
+    update_column(:next_due_on, calendar.occurrence_after(skipped.last)) if skipped.any?
+
+    days.each do |day|
+      transaction(requires_new: true) do
+        begin
+          create_scheduled!(day)
+        rescue ActiveRecord::RecordNotUnique
+          # Ya generada
+        end
+        update_column(:next_due_on, calendar.occurrence_after(day))
+      end
+    end
+  rescue ActiveRecord::RecordInvalid => error
+    Rails.error.report(error, handled: true, context: { recurring_payment_id: id })
+  end
+
+  # --- Formulario ---
+
+  # Frecuencia del formulario ("monthly"…), o nil si no es una de las de la lista
+  def frequency
+    FREQUENCIES.key([ interval_unit, interval_count ])
+  end
+
+  # Una frecuencia desconocida deja la unidad vacía: no pasa la validación
+  def frequency=(value)
+    self.interval_unit, self.interval_count = FREQUENCIES.fetch(value.to_s) { [ nil, interval_count ] }
+  end
+
+  # Importe del formulario, siempre en positivo; admite coma decimal ("13,99", "1.234,56")
+  def amount_input
+    return @amount_input if defined?(@amount_input)
+    return if amount_cents.nil?
+
+    format("%.#{subunit_digits}f", amount_cents.to_d / subunit_to_unit).tr(".", ",")
+  end
+
+  def amount_input=(value)
+    @amount_input = value.to_s.strip
+  end
+
+  private
+    # Recorre el calendario hasta ends_on (o sin fin: el bloque debe cortar)
+    def each_occurrence
+      return if starts_on.nil? || interval_unit.nil? || interval_count.to_i <= 0
+
+      index = 0
+      loop do
+        day = occurrence(index)
+        break if ends_on && day > ends_on
+
+        yield day
+        index += 1
+      end
+    end
+
+    # El calendario sin ends_on: tras la última ocurrencia, next_due_on pasa de
+    # ends_on y occurrences_between ya no devuelve nada
+    def calendar
+      self.class.new(starts_on: starts_on, interval_unit: interval_unit, interval_count: interval_count)
+    end
+
+    def create_scheduled!(day)
+      if transfer?
+        Transfer.record!(household: household, from: account_record, to: to_account_record, amount_cents: amount_cents,
+                         date: day, notes: notes, status: :scheduled, recurring_payment_id: id)
+      else
+        Transaction.create!(household_id: household_id, account_id: account_id, category_id: category_id,
+                            amount_cents: signed_amount_cents, date: day, status: :scheduled, payee: name,
+                            notes: notes, recurring_payment_id: id)
+      end
+    end
+
+    # Sin pasar por las asociaciones: con strict_loading no se cargan perezosamente
+    def account_record
+      find_record(:account, Account, account_id)
+    end
+
+    def to_account_record
+      find_record(:to_account, Account, to_account_id)
+    end
+
+    def category_record
+      find_record(:category, Category, category_id)
+    end
+
+    def find_record(name, model, id)
+      return if id.nil?
+      return public_send(name) if association(name).loaded? && public_send(name)&.id == id
+
+      @records ||= {}
+      @records[[ model, id ]] ||= model.find_by(id: id)
+    end
+
+    # Lo que el tipo no admite se descarta: el formulario solo oculta los campos
+    def drop_fields_of_other_flows
+      self.to_account_id = nil unless transfer?
+      self.category_id = nil if transfer?
+      self.kind = nil unless expense?
+    end
+
+    def copy_currency_from_account
+      self.currency = account_record.currency if account_record
+    end
+
+    def apply_amount_input
+      return unless defined?(@amount_input)
+      return unless (amount = Transaction.parse_amount_input(@amount_input))
+
+      self.amount_cents = (amount.abs * subunit_to_unit).round(0, BigDecimal::ROUND_HALF_UP).to_i
+    end
+
+    # Al crear vence en starts_on. Al cambiar la frecuencia o el inicio se
+    # recalcula a partir de la última fecha ya generada o pagada (la anterior
+    # al vencimiento actual en el calendario de antes); los movimientos ya
+    # generados no cambian.
+    def recalculate_next_due_on
+      return if starts_on.nil? || interval_unit.nil? || interval_count.to_i <= 0
+      return self.next_due_on = starts_on if new_record?
+      return unless starts_on_changed? || interval_unit_changed? || interval_count_changed?
+
+      last_handled = previous_schedule.occurrence_before(next_due_on_was)
+      self.next_due_on = last_handled ? (occurrence_after(last_handled) || next_due_on) : starts_on
+    end
+
+    def previous_schedule
+      self.class.new(starts_on: starts_on_was, interval_unit: interval_unit_was,
+                     interval_count: interval_count_was)
+    end
+
+    def forget_inputs
+      remove_instance_variable(:@amount_input) if defined?(@amount_input)
+    end
+
+    def amount_is_valid
+      if defined?(@amount_input) && Transaction.parse_amount_input(@amount_input).nil?
+        errors.add(:amount, @amount_input.blank? ? :blank : :not_a_number)
+      elsif !amount_cents.to_i.positive?
+        errors.add(:amount, :must_be_positive)
+      end
+    end
+
+    def ends_after_start
+      errors.add(:ends_on, :before_start) if ends_on && starts_on && ends_on < starts_on
+    end
+
+    def account_is_valid
+      candidate = account_record
+      if candidate.nil? || candidate.household_id != household_id
+        errors.add(:account_id, account_id.nil? ? :blank : :invalid)
+      elsif candidate.closed? && (new_record? || account_id_changed?)
+        errors.add(:account_id, :closed)
+      end
+    end
+
+    # Mismas reglas que los CHECK de transferencia, más la misma moneda
+    def transfer_is_valid
+      return unless transfer?
+
+      candidate = to_account_record
+      if candidate.nil?
+        errors.add(:to_account_id, to_account_id.nil? ? :blank : :invalid)
+      elsif candidate.household_id != household_id
+        errors.add(:to_account_id, :invalid)
+      elsif to_account_id == account_id
+        errors.add(:to_account_id, :same_as_from)
+      elsif candidate.closed? && (new_record? || to_account_id_changed?)
+        errors.add(:to_account_id, :closed)
+      elsif account_record && candidate.currency != account_record.currency
+        errors.add(:to_account_id, :currency_mismatch)
+      end
+    end
+
+    # Categoría del hogar y del mismo tipo que el pago (como el formulario de movimientos)
+    def category_is_valid
+      return unless category_id?
+
+      candidate = category_record
+      if candidate.nil? || candidate.household_id != household_id
+        errors.add(:category_id, :invalid)
+      elsif !transfer? && candidate.kind != flow
+        errors.add(:category_id, :kind_mismatch)
+      elsif candidate.archived? && (new_record? || category_id_changed?)
+        errors.add(:category_id, :archived)
+      end
+    end
+
+    def money_currency
+      Money::Currency.find(currency.to_s) || Money.default_currency
+    end
+
+    def subunit_to_unit
+      money_currency.subunit_to_unit
+    end
+
+    def subunit_digits
+      Math.log10(subunit_to_unit).round
+    end
+end

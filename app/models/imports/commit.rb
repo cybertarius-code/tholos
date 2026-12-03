@@ -94,11 +94,17 @@ module Imports
         @household ||= Household.find(@import.household_id)
       end
 
-      # Solo si sigue sin huella: dos filas no pueden enlazar el mismo movimiento
+      # Solo si sigue sin huella: dos filas no pueden enlazar el mismo movimiento.
+      # Un programado que llega en el extracto queda conciliado (US-0204), con
+      # los dos lados si es una transferencia.
       def link(row)
         updated = Transaction.where(id: row.matched_transaction_id, account_id: @account.id, import_ref: nil)
           .update_all(import_ref: row.import_ref, updated_at: Time.current)
         return I18n.t("imports.commits.errors.already_linked") if updated.zero?
+
+        matched = Transaction.where(id: row.matched_transaction_id)
+        Transaction.where(id: matched.select(:id)).or(Transaction.where(transfer_id: matched.select(:transfer_id)))
+          .where(status: "scheduled").update_all(status: "cleared", updated_at: Time.current)
 
         @linked += 1
         nil
