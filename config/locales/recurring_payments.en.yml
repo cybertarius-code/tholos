@@ -93,6 +93,7 @@ en:
         paused: No paused payments.
       new: New recurring payment
       next_due: Due on %{date}
+      summary: Summary
       tab:
         active: Active
         cancelled: Cancelled
@@ -151,6 +152,24 @@ en:
         active: "“%{name}” is active again."
         cancelled: "“%{name}” cancelled."
         paused: "“%{name}” paused."
+    summaries:
+      show:
+        by_category: By category
+        by_priority: By priority
+        empty: There are no active recurring expenses yet.
+        intro: Active bills and subscriptions, normalized to a monthly cost. Income, transfers and paused or cancelled payments are not included.
+        monthly: Monthly
+        monthly_total: Monthly cost (%{currency})
+        no_category: No category
+        no_priority: No priority
+        payments:
+          one: "%{count} payment"
+          other: "%{count} payments"
+        per_month: "%{amount}/month"
+        title: Recurring costs
+        to_review: To review
+        yearly: Yearly
+        yearly_total: "%{amount} a year"
     upcoming:
       calendar: See the calendar
       days:

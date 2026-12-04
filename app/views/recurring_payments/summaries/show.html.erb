@@ -1,0 +1,49 @@
+<section class="rounded-xl border border-line bg-surface p-4 dark:bg-slate-900 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+    <%= link_to t("recurring_payments.index.title"), recurring_payments_path,
+          class: "text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink dark:text-slate-100" %>
+  </div>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".intro") %></p>
+
+  <% if @summary.any? %>
+    <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+      <% @summary.totals.each do |row| %>
+        <div class="rounded-lg border border-line p-4">
+          <dt class="text-sm text-slate-600 dark:text-slate-400"><%= t(".monthly_total", currency: row.currency) %></dt>
+          <dd class="mt-1 text-2xl font-semibold tabular-nums text-ink dark:text-slate-100"><%= MoneyComponent.new(cents: row.monthly_cents, currency: row.currency).formatted_amount %></dd>
+          <dd class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <%= t(".yearly_total", amount: MoneyComponent.new(cents: row.yearly_cents, currency: row.currency).formatted_amount) %>
+            · <%= t(".payments", count: row.count) %>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+
+    <% if @summary.to_review.any? %>
+      <section aria-labelledby="to_review_title" class="mt-6 rounded-lg border border-line bg-amber-50/60 p-4 dark:bg-slate-800">
+        <h2 id="to_review_title" class="text-base font-semibold text-ink dark:text-slate-100"><%= t(".to_review") %></h2>
+        <ul class="mt-2 divide-y divide-line">
+          <% @summary.to_review.each do |payment| %>
+            <li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+              <span class="flex items-center gap-2">
+                <%= link_to payment.name, edit_recurring_payment_path(payment), class: "font-medium text-ink underline decoration-line underline-offset-4 dark:text-slate-100" %>
+                <%= render BadgeComponent.new(variant: payment.priority_cancel_now? ? :error : :warning) do %><%= t("recurring_payments.priorities.#{payment.priority}") %><% end %>
+              </span>
+              <span class="tabular-nums"><%= t(".per_month", amount: MoneyComponent.new(cents: payment.monthly_amount.round(half: :up).to_i, currency: payment.currency).formatted_amount) %></span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <div class="mt-6 grid gap-8 lg:grid-cols-2">
+      <%= render "rows", rows: @summary.by_category, caption: t(".by_category"),
+            label: ->(row) { row.key ? "#{row.key.emoji} #{row.key.name}".strip : t("recurring_payments.summaries.show.no_category") } %>
+      <%= render "rows", rows: @summary.by_priority, caption: t(".by_priority"),
+            label: ->(row) { row.key ? t("recurring_payments.priorities.#{row.key}") : t("recurring_payments.summaries.show.no_priority") } %>
+    </div>
+  <% else %>
+    <p class="mt-6 text-sm text-slate-600 dark:text-slate-400"><%= t(".empty") %></p>
+  <% end %>
+</section>
