@@ -56,7 +56,11 @@ es:
         title: Calendario de vencimientos
     create:
       success: Pago recurrente creado.
+    destroy:
+      success: Pago recurrente eliminado.
     edit:
+      destroy: Eliminar pago recurrente
+      destroy_confirm: "¿Eliminar «%{name}»? No tiene movimientos, así que no queda rastro."
       intro: Los movimientos ya generados no cambian.
       title: Editar pago recurrente
     flows:
@@ -83,8 +87,16 @@ es:
     index:
       calendar: Calendario
       empty: Todavía no tienes pagos recurrentes. Da de alta tus facturas, suscripciones, la nómina y las transferencias periódicas.
+      empty_status:
+        cancelled: No hay pagos cancelados.
+        paused: No hay pagos pausados.
       new: Nuevo pago recurrente
       next_due: Vence el %{date}
+      tab:
+        active: Activos
+        cancelled: Cancelados
+        paused: Pausados
+      tabs: Estado de los pagos
       title: Pagos recurrentes
       transfer_to: "%{from} → %{to}"
     kinds:
@@ -102,10 +114,38 @@ es:
       essential: Imprescindible
       replaceable: Reemplazable
       trial: Periodo de prueba
+    status_actions:
+      active:
+        cancelled: Reactivar
+        paused: Reanudar
+      active_named: Reanudar %{name}
+      cancel_confirm: "¿Cancelar «%{name}»? Deja de generar movimientos; los ya pagados se conservan."
+      cancelled: Cancelar
+      cancelled_named: Cancelar %{name}
+      paused: Pausar
+      paused_named: Pausar %{name}
     statuses:
       active: Activo
       cancelled: Cancelado
+      edit:
+        back: Volver
+        delete:
+          cancelled: Borrarlos y cancelar
+          paused: Borrarlos y pausar
+        intro:
+          one: Tiene un movimiento programado sin registrar. ¿Lo borro o lo dejo en el libro mayor?
+          other: Tiene %{count} movimientos programados sin registrar. ¿Los borro o los dejo en el libro mayor?
+        keep:
+          cancelled: Dejarlos y cancelar
+          paused: Dejarlos y pausar
+        title:
+          cancelled: Cancelar «%{name}»
+          paused: Pausar «%{name}»
       paused: Pausado
+      update:
+        active: "«%{name}» vuelve a estar activo."
+        cancelled: "«%{name}» cancelado."
+        paused: "«%{name}» pausado."
     upcoming:
       calendar: Ver el calendario
       days:

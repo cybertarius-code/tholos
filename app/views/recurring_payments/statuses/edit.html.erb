@@ -1,0 +1,21 @@
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title.#{@status}", name: @recurring_payment.name) %></h1>
+  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= t(".intro", count: @pending.size) %></p>
+
+  <ul class="mt-4 divide-y divide-line rounded-lg border border-line">
+    <% @pending.each do |movement| %>
+      <li class="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+        <time datetime="<%= movement.date.iso8601 %>"><%= l(movement.date, format: :long) %></time>
+        <span class="font-medium tabular-nums"><%= MoneyComponent.new(cents: movement.amount_cents, currency: movement.currency).formatted_amount %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <div class="mt-6 flex flex-wrap gap-3">
+    <%= render "recurring_payments/status_button", payment: @recurring_payment, status: @status, scheduled: "delete",
+          label: t(".delete.#{@status}"), variant: :danger, size: :medium %>
+    <%= render "recurring_payments/status_button", payment: @recurring_payment, status: @status, scheduled: "keep",
+          label: t(".keep.#{@status}"), size: :medium %>
+    <%= render ButtonComponent.new(variant: :ghost, href: recurring_payments_path(estado: @recurring_payment.status)) do %><%= t(".back") %><% end %>
+  </div>
+</section>

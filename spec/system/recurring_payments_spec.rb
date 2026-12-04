@@ -95,4 +95,45 @@ RSpec.describe "Recurring payments", type: :system do
     expect(page).to have_content(I18n.t("recurring_payments.update.success"))
     expect(payment.reload.amount_cents).to eq(1_199)
   end
+
+  it "pausa con un programado pendiente, lo deja, y reanuda desde la lista (US-0207)" do
+    travel_to Date.new(2026, 12, 4)
+    gym = household.recurring_payments.create!(name: "Gimnasio", flow: "expense", account_id: checking.id, amount_input: "40",
+                                               frequency: "monthly", starts_on: Date.new(2026, 12, 6))
+    gym.generate_scheduled!
+
+    sign_in
+    visit recurring_payments_path
+    find("button[aria-label='#{I18n.t("recurring_payments.status_actions.paused_named", name: "Gimnasio")}']").click
+
+    expect(page).to have_content(I18n.t("recurring_payments.statuses.edit.title.paused", name: "Gimnasio"))
+    click_button I18n.t("recurring_payments.statuses.edit.keep.paused")
+
+    expect(page).to have_content(I18n.t("recurring_payments.statuses.update.paused", name: "Gimnasio"))
+    expect(page).to have_css("a[aria-current=page]", text: I18n.t("recurring_payments.index.tab.paused"))
+    expect(gym.reload).to be_paused
+    expect(gym.pending_scheduled.count).to eq(1)
+
+    find("button[aria-label='#{I18n.t("recurring_payments.status_actions.active_named", name: "Gimnasio")}']").click
+    expect(page).to have_content(I18n.t("recurring_payments.statuses.update.active", name: "Gimnasio"))
+    expect(page).to have_css("a[aria-current=page]", text: I18n.t("recurring_payments.index.tab.active"))
+    expect(gym.reload).to be_active
+  end
+
+  it "cancela tras confirmar y el pago pasa a Cancelados (US-0207)" do
+    travel_to Date.new(2026, 12, 4)
+    household.recurring_payments.create!(name: "HBO", flow: "expense", account_id: checking.id, amount_input: "9",
+                                         frequency: "monthly", starts_on: Date.new(2026, 12, 20))
+
+    sign_in
+    visit recurring_payments_path
+    accept_confirm do
+      find("button[aria-label='#{I18n.t("recurring_payments.status_actions.cancelled_named", name: "HBO")}']").click
+    end
+
+    expect(page).to have_content(I18n.t("recurring_payments.statuses.update.cancelled", name: "HBO"))
+    within("main") { expect(page).to have_content("HBO") }
+    expect(page).to have_css("a[aria-current=page]", text: I18n.t("recurring_payments.index.tab.cancelled"))
+    page.save_screenshot(Rails.root.join("tmp/capybara/recurring_cancelled.png").to_s) if ENV["SCREENSHOTS"]
+  end
 end
