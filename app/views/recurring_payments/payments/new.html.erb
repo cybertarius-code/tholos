@@ -1,0 +1,4 @@
+<%= render "transactions/payments/form",
+      transaction: @transaction, url: recurring_payment_payment_path(@recurring_payment), cancel_href: dashboard_path,
+      intro: t("transactions.payments.new.scheduled", payee: @recurring_payment.name,
+                                                      date: l(@recurring_payment.next_due_on, format: :long)) %>

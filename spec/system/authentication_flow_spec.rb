@@ -23,7 +23,7 @@ RSpec.describe "Authentication Flow", type: :system do
 
     # 4. Once logged in, the user is redirected to the dashboard
     expect(page).to have_current_path(dashboard_path)
-    expect(page).to have_content(I18n.t("dashboard.show.welcome"))
+    expect(page).to have_content(I18n.t("recurring_payments.upcoming.title"))
 
     # puts page.current_path
     # puts page.html

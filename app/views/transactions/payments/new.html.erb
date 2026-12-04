@@ -1,38 +1,4 @@
-<% content_for :modal_title, t(".title") %>
-<section class="<%= "rounded-xl border border-line bg-surface p-6 dark:bg-slate-900" unless modal_request? %>">
-  <% unless modal_request? %>
-    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
-  <% end %>
-  <p class="text-sm text-slate-600 dark:text-slate-400">
-    <%= t(".scheduled", payee: @transaction.payee.presence || t("transactions.index.transfer"),
-                        date: l(@transaction.date_in_database, format: :long)) %>
-  </p>
-
-  <%= form_with model: @transaction, url: transaction_payment_path(@transaction), method: :post, class: "mt-4 max-w-xl" do |form| %>
-    <% if @transaction.errors[:base].any? %>
-      <p class="mb-4 text-sm text-error" role="alert"><%= @transaction.errors[:base].to_sentence %></p>
-    <% end %>
-
-    <div class="grid gap-x-4 sm:grid-cols-2">
-      <%= render FormFieldComponent.new(
-        form: form, attribute: :amount_input, label: t("activerecord.attributes.transaction.amount"),
-        help_text: t(".amount_help"), error: @transaction.errors[:amount].first,
-        input_options: { required: true, inputmode: "decimal", autocomplete: "off", autofocus: true }
-      ) %>
-
-      <%= render FormFieldComponent.new(
-        form: form, attribute: :date, label: t("activerecord.attributes.transaction.date"),
-        input_type: :date, error: @transaction.errors[:date].first, input_options: { required: true }
-      ) %>
-    </div>
-
-    <div class="flex flex-wrap gap-3">
-      <%= render ButtonComponent.new(type: "submit") do %><%= t(".submit") %><% end %>
-      <% if modal_request? %>
-        <%= render ButtonComponent.new(variant: :secondary, data: { action: "modal#close" }) do %><%= t(".cancel") %><% end %>
-      <% else %>
-        <%= render ButtonComponent.new(variant: :secondary, href: account_path(@transaction.account_id)) do %><%= t(".cancel") %><% end %>
-      <% end %>
-    </div>
-  <% end %>
-</section>
+<%= render "transactions/payments/form",
+      transaction: @transaction, url: transaction_payment_path(@transaction), cancel_href: account_path(@transaction.account_id),
+      intro: t("transactions.payments.new.scheduled", payee: @transaction.payee.presence || t("transactions.index.transfer"),
+                                                      date: l(@transaction.date_in_database, format: :long)) %>

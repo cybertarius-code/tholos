@@ -46,6 +46,14 @@ en:
         one: Recurring payment
         other: Recurring payments
   recurring_payments:
+    calendars:
+      show:
+        current: This month
+        empty: Nothing due this month.
+        navigation: Change month
+        next: Next
+        previous: Previous
+        title: Due dates calendar
     create:
       success: Recurring payment created.
     edit:
@@ -73,6 +81,7 @@ en:
       weekly: Every week
       yearly: Every year
     index:
+      calendar: Calendar
       empty: You have no recurring payments yet. Add your bills, subscriptions, salary and periodic transfers.
       new: New recurring payment
       next_due: Due on %{date}
@@ -84,6 +93,9 @@ en:
     new:
       intro: Bills, subscriptions, your salary or a transfer that repeats.
       title: New recurring payment
+    payments:
+      create:
+        already_generated: This due date already has its scheduled movement; record it from the list.
     priorities:
       cancel_now: Cancel now
       cancel_soon: Cancel soon
@@ -94,5 +106,30 @@ en:
       active: Active
       cancelled: Cancelled
       paused: Paused
+    upcoming:
+      calendar: See the calendar
+      days:
+        one: "%{count} day"
+        other: "%{count} days"
+      due:
+        future:
+          one: due in %{count} day
+          other: due in %{count} days
+        overdue:
+          one: overdue since yesterday
+          other: overdue by %{count} days
+        today: due today
+        tomorrow: due tomorrow
+      empty:
+        one: Nothing due in the next day.
+        other: Nothing due in the next %{count} days.
+      overdue: Overdue
+      pay_named: Record the payment for %{name}
+      range: Period
+      title: Upcoming payments
+      totals:
+        incoming: In
+        outgoing: Out
+        transfers: Between accounts
     update:
       success: Recurring payment updated.
