@@ -65,6 +65,6 @@ class RecurringPaymentsController < ApplicationController
 
     def recurring_payment_params
       params.expect(recurring_payment: %i[ name flow kind amount_input account_id to_account_id category_id
-                                           frequency starts_on ends_on priority notes ])
+                                           frequency starts_on ends_on priority trial_ends_on notes ])
     end
 end

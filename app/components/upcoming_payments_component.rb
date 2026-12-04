@@ -18,6 +18,17 @@ class UpcomingPaymentsComponent < ViewComponent::Base
     @upcoming.totals
   end
 
+  def trials_ending
+    @upcoming.trials_ending
+  end
+
+  # "La prueba de Disney+ acaba en 3 días" (hoy, mañana)
+  def trial_message(payment)
+    days = (payment.trial_ends_on - @upcoming.today).to_i
+    key = { 0 => "today", 1 => "tomorrow" }.fetch(days, "future")
+    t("recurring_payments.upcoming.trial_ending.#{key}", name: payment.name, count: days)
+  end
+
   # Las partes del total que no son cero, en orden: sale, entra, entre cuentas
   def total_parts(amounts)
     %i[ outgoing incoming transfers ].filter_map do |key|

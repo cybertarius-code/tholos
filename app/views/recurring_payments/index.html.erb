@@ -45,6 +45,9 @@
             <% if payment.active? %>
               <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".next_due", date: l(payment.next_due_on)) %></p>
             <% end %>
+            <% if payment.priority_trial? && payment.trial_ends_on %>
+              <%= render BadgeComponent.new(variant: :warning) do %><%= t(".trial_until", date: l(payment.trial_ends_on, format: :day_month)) %><% end %>
+            <% end %>
             <div class="mt-2 flex flex-wrap gap-2 sm:justify-end">
               <% if payment.active? %>
                 <%= render "status_button", payment: payment, status: "paused", label: t("recurring_payments.status_actions.paused"), named: true %>

@@ -19,6 +19,7 @@ en:
         priority: Priority
         starts_on: First due date
         to_account_id: Destination account
+        trial_ends_on: Trial end
     errors:
       models:
         recurring_payment:
@@ -79,6 +80,7 @@ en:
       starts_on_help: The first day it is due. If it is the 31st, short months use their last day.
       submit: Save recurring payment
       to_account_help: To pay the credit card, choose the card as the destination.
+      trial_ends_on_help: No charge is generated until that day; the dashboard warns 3 days before.
     frequencies:
       biweekly: Every 2 weeks
       monthly: Every month
@@ -101,6 +103,7 @@ en:
       tabs: Payment status
       title: Recurring payments
       transfer_to: "%{from} → %{to}"
+      trial_until: Trial until %{date}
     kinds:
       bill: Bill
       subscription: Subscription
@@ -198,5 +201,10 @@ en:
         incoming: In
         outgoing: Out
         transfers: Between accounts
+      trial_ending:
+        future: The %{name} trial ends in %{count} days
+        today: The %{name} trial ends today
+        tomorrow: The %{name} trial ends tomorrow
+      trials: Trials ending soon
     update:
       success: Recurring payment updated.

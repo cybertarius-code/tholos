@@ -65,4 +65,13 @@ RSpec.describe UpcomingPaymentsComponent, type: :component do
     expect(page).to have_content(I18n.t("recurring_payments.upcoming.empty", count: 7))
     expect(page).to have_link(I18n.t("recurring_payments.index.new"))
   end
+
+  it "avisa del fin de un periodo de prueba (US-0208)" do
+    create_payment(name: "Disney+", priority: "trial", trial_ends_on: today + 3)
+    create_payment(name: "Max", priority: "trial", trial_ends_on: today)
+
+    render_card
+    expect(page).to have_css("[role=status]", text: "La prueba de Disney+ acaba en 3 días")
+    expect(page).to have_css("[role=status]", text: "La prueba de Max acaba hoy")
+  end
 end

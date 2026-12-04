@@ -19,6 +19,7 @@ es:
         priority: Prioridad
         starts_on: Primer vencimiento
         to_account_id: Cuenta destino
+        trial_ends_on: Fin del periodo de prueba
     errors:
       models:
         recurring_payment:
@@ -79,6 +80,7 @@ es:
       starts_on_help: El primer día que vence. Si es el 31, en los meses cortos vence el último día.
       submit: Guardar pago recurrente
       to_account_help: Para pagar la tarjeta, elige la tarjeta como destino.
+      trial_ends_on_help: Hasta ese día no se genera ningún cargo; el dashboard avisa 3 días antes.
     frequencies:
       biweekly: Cada 2 semanas
       monthly: Cada mes
@@ -101,6 +103,7 @@ es:
       tabs: Estado de los pagos
       title: Pagos recurrentes
       transfer_to: "%{from} → %{to}"
+      trial_until: Prueba hasta el %{date}
     kinds:
       bill: Factura
       subscription: Suscripción
@@ -198,5 +201,10 @@ es:
         incoming: Entra
         outgoing: Sale
         transfers: Entre cuentas
+      trial_ending:
+        future: La prueba de %{name} acaba en %{count} días
+        today: La prueba de %{name} acaba hoy
+        tomorrow: La prueba de %{name} acaba mañana
+      trials: Periodos de prueba que acaban pronto
     update:
       success: Pago recurrente actualizado.
