@@ -9,7 +9,7 @@ RSpec.describe "Navigation", type: :request do
     get dashboard_path
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include(I18n.t("dashboard.show.empty"))
+    expect(response.body).to include(I18n.t("recurring_payments.upcoming.title"))
   end
 
   %i[ budget goals net_worth settings ].each do |section|

@@ -15,6 +15,18 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
 
   before do
     PerformanceSeed.new(total: 1_500, today: today, password: "password1234").call
+    # Vencimientos (US-0202): de los tres tipos, con y sin movimiento generado
+    savings = Account.create!(household: household, name: "Ahorro vencimientos", kind: "savings", currency: "EUR",
+                              opening_balance_cents: 0, opening_date: today)
+    salary = Category.find_by!(household_id: household.id, kind: "income", parent_id: nil)
+    [ { flow: "expense", category_id: food.id }, { flow: "income", category_id: salary.id },
+      { flow: "transfer", to_account_id: savings.id } ].each_with_index do |attributes, index|
+      2.times do |copy|
+        household.recurring_payments.create!(name: "Recurrente #{index}-#{copy}", account_id: account.id, amount_input: "10",
+                                             frequency: "weekly", starts_on: today + index + copy, **attributes)
+          .generate_scheduled!
+      end
+    end
     sign_in_as(User.find_by!(email_address: "perf@tholos.local"))
   end
 
@@ -35,7 +47,9 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
       ->(spec) { transactions_path(account_id: spec.account.id, category_id: spec.food.id, status: "cleared", q: "mercadona") },
     "Movimientos de un mes con transferencias, página 2" => ->(_) { transactions_path(month: "2026-10", page: 2) },
     "Cuentas" => ->(_) { accounts_path },
-    "Detalle de una cuenta" => ->(spec) { account_path(spec.account) }
+    "Detalle de una cuenta" => ->(spec) { account_path(spec.account) },
+    "Dashboard con los vencimientos de 30 días (US-0202)" => ->(_) { dashboard_path(dias: 30) },
+    "Calendario de vencimientos (US-0202)" => ->(_) { recurring_payments_calendar_path }
   }.each do |page, path|
     it "#{page}: menos de #{MAX_QUERIES} consultas" do
       queries = queries_for(instance_exec(self, &path))

@@ -33,10 +33,10 @@ class ApplicationController < ActionController::Base
   # Cierra el modal, muestra el aviso y refresca la página de debajo (morphing).
   # El aviso va en esta respuesta y es permanente para que el morph no lo quite.
   # Sin request_id: Turbo ignora los refresh que llevan el id de una petición suya reciente.
-  def close_modal_and_refresh(message)
+  def close_modal_and_refresh(message, variant: :success)
     render turbo_stream: [
       turbo_stream.update("modal"),
-      turbo_stream.append("flash", partial: "shared/flash_message", locals: { variant: :success, message: message, permanent: true }),
+      turbo_stream.append("flash", partial: "shared/flash_message", locals: { variant: variant, message: message, permanent: true }),
       turbo_stream.refresh(request_id: nil)
     ]
   end

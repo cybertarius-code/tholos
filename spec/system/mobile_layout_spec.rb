@@ -43,7 +43,7 @@ RSpec.describe "Mobile layout", type: :system do
     fill_in "password", with: password
     click_button I18n.t("sessions.new.submit")
     expect(page).to have_current_path(dashboard_path)
-    expect(page).to have_content(I18n.t("dashboard.show.welcome"))
+    expect(page).to have_content(I18n.t("recurring_payments.upcoming.title"))
     expect_no_horizontal_scroll
 
     find("nav summary", text: I18n.t("navigation.more")).click

@@ -46,6 +46,14 @@ es:
         one: Pago recurrente
         other: Pagos recurrentes
   recurring_payments:
+    calendars:
+      show:
+        current: Este mes
+        empty: Sin vencimientos este mes.
+        navigation: Cambiar de mes
+        next: Siguiente
+        previous: Anterior
+        title: Calendario de vencimientos
     create:
       success: Pago recurrente creado.
     edit:
@@ -73,6 +81,7 @@ es:
       weekly: Cada semana
       yearly: Cada año
     index:
+      calendar: Calendario
       empty: Todavía no tienes pagos recurrentes. Da de alta tus facturas, suscripciones, la nómina y las transferencias periódicas.
       new: Nuevo pago recurrente
       next_due: Vence el %{date}
@@ -84,6 +93,9 @@ es:
     new:
       intro: Facturas, suscripciones, la nómina o una transferencia que se repite.
       title: Nuevo pago recurrente
+    payments:
+      create:
+        already_generated: Este vencimiento ya tiene su movimiento programado; regístralo desde la lista.
     priorities:
       cancel_now: Cancelar ya
       cancel_soon: Cancelar pronto
@@ -94,5 +106,30 @@ es:
       active: Activo
       cancelled: Cancelado
       paused: Pausado
+    upcoming:
+      calendar: Ver el calendario
+      days:
+        one: "%{count} día"
+        other: "%{count} días"
+      due:
+        future:
+          one: vence en %{count} día
+          other: vence en %{count} días
+        overdue:
+          one: vencido ayer
+          other: vencido hace %{count} días
+        today: vence hoy
+        tomorrow: vence mañana
+      empty:
+        one: Nada vence en el próximo día.
+        other: Nada vence en los próximos %{count} días.
+      overdue: Vencido
+      pay_named: Registrar el pago de %{name}
+      range: Periodo
+      title: Próximos vencimientos
+      totals:
+        incoming: Entra
+        outgoing: Sale
+        transfers: Entre cuentas
     update:
       success: Pago recurrente actualizado.

@@ -144,6 +144,36 @@ class RecurringPayment < ApplicationRecord
     Rails.error.report(error, handled: true, context: { recurring_payment_id: id })
   end
 
+  # --- Generar y registrar (US-0202) ---
+
+  # La ocurrencia de next_due_on aún no tiene movimiento y se puede registrar
+  # (activo y sin pasar de ends_on). Solo esa: las siguientes, cuando llegue su
+  # turno, para que el job no las vuelva a generar con otra fecha.
+  def next_occurrence_pending?
+    active? && next_due_on.present? && occurrences_between(next_due_on, next_due_on).any?
+  end
+
+  # Genera la ocurrencia de next_due_on, como el job, y la registra con el
+  # importe y la fecha reales en un solo paso. Devuelve el movimiento (el lado
+  # de salida en una transferencia): conciliado y sin errores, o con los errores
+  # y todo deshecho. Si el job ya la generó, ActiveRecord::RecordNotUnique.
+  def record_next_payment(amount_input:, date:)
+    payment = nil
+    transaction do
+      lock!
+      raise ActiveRecord::RecordNotFound unless next_occurrence_pending?
+
+      day = next_due_on
+      generated = create_scheduled!(day)
+      payment = generated.is_a?(Transfer) ? generated.outflow : generated
+      update_column(:next_due_on, calendar.occurrence_after(day))
+      payment.record_payment(amount_input: amount_input, date: date) || raise(ActiveRecord::Rollback)
+    end
+    # Deshecho: next_due_on vuelve a la ocurrencia que no se registró
+    reload if payment.errors.any?
+    payment
+  end
+
   # --- Formulario ---
 
   # Frecuencia del formulario ("monthly"…), o nil si no es una de las de la lista
