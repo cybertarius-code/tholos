@@ -1,0 +1,9 @@
+<%# Cambia el estado de un pago (US-0207). Locals: payment, status, label y, opcionales, variant, size, scheduled, confirm y named
+    (named: aria-label con el nombre del pago, para las listas) %>
+<%= form_with url: recurring_payment_status_path(payment), method: :patch, class: "contents",
+      data: (local_assigns[:confirm] ? { turbo_confirm: confirm } : {}) do %>
+  <%= hidden_field_tag :status, status, id: nil %>
+  <% if local_assigns[:scheduled] %><%= hidden_field_tag :scheduled, scheduled, id: nil %><% end %>
+  <%= render ButtonComponent.new(type: "submit", variant: local_assigns.fetch(:variant, :secondary), size: local_assigns.fetch(:size, :small),
+                                 aria: (local_assigns[:named] ? { label: t("recurring_payments.status_actions.#{status}_named", name: payment.name) } : {})) do %><%= label %><% end %>
+<% end %>

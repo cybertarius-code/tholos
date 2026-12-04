@@ -1,9 +1,11 @@
 class RecurringPaymentsController < ApplicationController
-  before_action :set_recurring_payment, only: %i[ edit update ]
+  before_action :set_recurring_payment, only: %i[ edit update destroy ]
 
-  # Lista provisional por próximo vencimiento; las pestañas llegan con US-0207
+  # Pestañas Activos / Pausados / Cancelados (US-0207), por próximo vencimiento
   def index
-    @recurring_payments = Current.household.recurring_payments
+    @status = params[:estado].presence_in(RecurringPayment::STATUSES) || "active"
+    @counts = Current.household.recurring_payments.group(:status).count
+    @recurring_payments = Current.household.recurring_payments.where(status: @status)
       .includes(:account, :to_account, :category).by_next_due
   end
 
@@ -34,6 +36,15 @@ class RecurringPaymentsController < ApplicationController
       redirect_to recurring_payments_path, success: t(".success")
     else
       render :edit, status: :unprocessable_content
+    end
+  end
+
+  # Solo sin movimientos: con movimientos se cancela, para conservar el histórico (US-0207)
+  def destroy
+    if @recurring_payment.destroy
+      redirect_to recurring_payments_path(estado: @recurring_payment.status), success: t(".success")
+    else
+      redirect_to edit_recurring_payment_path(@recurring_payment), error: @recurring_payment.errors.full_messages.to_sentence
     end
   end
 

@@ -49,6 +49,10 @@ ignore_unused:
   # Claves dinámicas: t("recurring_payments.flows.#{flow}"), etc.
   - "recurring_payments.{flows,frequencies,kinds,priorities,statuses}.*"
   - "recurring_payments.upcoming.totals.*"
+  - "recurring_payments.index.{tab,empty_status}.*"
+  - "recurring_payments.status_actions.*"
+  - "recurring_payments.statuses.edit.{title,delete,keep}.*"
+  - "recurring_payments.statuses.update.*"
   # Claves dinámicas: t("imports.new.problems.#{problem}"), t("imports.row.kinds.#{kind}")
   - "imports.new.problems.*"
   - "imports.row.kinds.*"

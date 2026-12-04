@@ -32,6 +32,8 @@ class RecurringPayment < ApplicationRecord
   belongs_to :account
   belongs_to :to_account, class_name: "Account", optional: true
   belongs_to :category, optional: true
+  # Los movimientos que generó: un pago con movimientos no se borra (US-0207)
+  has_many :transactions, dependent: :restrict_with_error
 
   enum :flow, FLOWS.index_with(&:itself), validate: true
   enum :kind, KINDS.index_with(&:itself), validate: { allow_nil: true }
@@ -144,6 +146,32 @@ class RecurringPayment < ApplicationRecord
     Rails.error.report(error, handled: true, context: { recurring_payment_id: id })
   end
 
+  # --- Pausar, reanudar y cancelar (US-0207) ---
+
+  # Los movimientos programados que generó y siguen sin registrar
+  def pending_scheduled
+    Transaction.scheduled.where(recurring_payment_id: id)
+  end
+
+  # Pausa o cancela: el job deja de generar. Los programados pendientes se
+  # borran si se pide (en las transferencias, la transferencia entera); los
+  # conciliados no se tocan nunca.
+  def stop!(new_status, drop_scheduled:)
+    raise ArgumentError, "Estado no válido: #{new_status}" unless new_status.to_s.in?(%w[ paused cancelled ])
+
+    transaction do
+      destroy_pending_scheduled! if drop_scheduled
+      update!(status: new_status)
+    end
+  end
+
+  # Vuelve a activo con el próximo vencimiento en o después de hoy: lo que
+  # cayó mientras estaba pausado no se genera
+  def resume!(today: Date.current)
+    update!(status: "active", next_due_on: calendar.occurrence_after(today - 1))
+    generate_scheduled!
+  end
+
   # --- Generar y registrar (US-0202) ---
 
   # La ocurrencia de next_due_on aún no tiene movimiento y se puede registrar
@@ -217,6 +245,12 @@ class RecurringPayment < ApplicationRecord
     # ends_on y occurrences_between ya no devuelve nada
     def calendar
       self.class.new(starts_on: starts_on, interval_unit: interval_unit, interval_count: interval_count)
+    end
+
+    def destroy_pending_scheduled!
+      scheduled = pending_scheduled.to_a
+      Transfer.includes(:legs).where(id: scheduled.filter_map(&:transfer_id)).find_each(&:destroy!)
+      scheduled.reject(&:transfer_id).each(&:destroy!)
     end
 
     def create_scheduled!(day)

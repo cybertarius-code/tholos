@@ -56,7 +56,11 @@ en:
         title: Due dates calendar
     create:
       success: Recurring payment created.
+    destroy:
+      success: Recurring payment deleted.
     edit:
+      destroy: Delete recurring payment
+      destroy_confirm: Delete “%{name}”? It has no movements, so nothing will remain.
       intro: Movements already generated do not change.
       title: Edit recurring payment
     flows:
@@ -83,8 +87,16 @@ en:
     index:
       calendar: Calendar
       empty: You have no recurring payments yet. Add your bills, subscriptions, salary and periodic transfers.
+      empty_status:
+        cancelled: No cancelled payments.
+        paused: No paused payments.
       new: New recurring payment
       next_due: Due on %{date}
+      tab:
+        active: Active
+        cancelled: Cancelled
+        paused: Paused
+      tabs: Payment status
       title: Recurring payments
       transfer_to: "%{from} → %{to}"
     kinds:
@@ -102,10 +114,38 @@ en:
       essential: Essential
       replaceable: Replaceable
       trial: Trial period
+    status_actions:
+      active:
+        cancelled: Reactivate
+        paused: Resume
+      active_named: Resume %{name}
+      cancel_confirm: Cancel “%{name}”? It stops generating movements; paid ones are kept.
+      cancelled: Cancel
+      cancelled_named: Cancel %{name}
+      paused: Pause
+      paused_named: Pause %{name}
     statuses:
       active: Active
       cancelled: Cancelled
+      edit:
+        back: Back
+        delete:
+          cancelled: Delete them and cancel
+          paused: Delete them and pause
+        intro:
+          one: It has one unrecorded scheduled movement. Delete it or keep it in the ledger?
+          other: It has %{count} unrecorded scheduled movements. Delete them or keep them in the ledger?
+        keep:
+          cancelled: Keep them and cancel
+          paused: Keep them and pause
+        title:
+          cancelled: Cancel “%{name}”
+          paused: Pause “%{name}”
       paused: Paused
+      update:
+        active: "“%{name}” is active again."
+        cancelled: "“%{name}” cancelled."
+        paused: "“%{name}” paused."
     upcoming:
       calendar: See the calendar
       days:
