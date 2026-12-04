@@ -12,7 +12,8 @@ class User < ApplicationRecord
     transaction do
       user = create!(email_address: email, password: password)
       # shortcut: users no tiene columna de nombre; se usa la parte local del email hasta que exista
-      household = Household.create!(name: household_name.presence || "#{I18n.t('households.new.title')} #{user.email_address.split('@').first.capitalize}")
+      default_name = I18n.t("households.new.title", name: user.email_address.split("@").first.capitalize)
+      household = Household.create!(name: household_name.presence || default_name)
       Membership.create!(user: user, household: household, role: :owner)
       household.seed_default_categories!
       user

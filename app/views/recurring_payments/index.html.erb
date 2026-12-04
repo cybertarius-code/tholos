@@ -43,7 +43,7 @@
               <% end %>
             </p>
             <% if payment.active? %>
-              <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".next_due", date: l(payment.next_due_on)) %></p>
+              <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".next_due", date: l(payment.next_due_on, format: :short)) %></p>
             <% end %>
             <% if payment.priority_trial? && payment.trial_ends_on %>
               <%= render BadgeComponent.new(variant: :warning) do %><%= t(".trial_until", date: l(payment.trial_ends_on, format: :day_month)) %><% end %>
