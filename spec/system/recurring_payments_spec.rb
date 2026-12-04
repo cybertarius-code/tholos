@@ -41,7 +41,7 @@ RSpec.describe "Recurring payments", type: :system do
       expect(page).to have_content("Netflix")
       expect(page).to have_content("−13,99 €")
       # El 05/12 cae en la antelación: se genera al guardar y vence el mes siguiente (US-0203)
-      expect(page).to have_content("Vence el 5/1/2027")
+      expect(page).to have_content("Vence el 5 ene 2027")
     end
   end
 
