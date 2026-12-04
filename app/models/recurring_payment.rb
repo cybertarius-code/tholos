@@ -119,6 +119,17 @@ class RecurringPayment < ApplicationRecord
     expense? ? -amount_cents : amount_cents
   end
 
+  # Coste mensual normalizado en céntimos, sin redondear (US-0206): semanal ×
+  # 52 / 12, quincenal × 26 / 12, trimestral / 3, anual / 12. Se redondea al
+  # céntimo al final, al sumar, no por partida.
+  def monthly_amount
+    case interval_unit
+    when "week" then Rational(amount_cents * 52, 12 * interval_count)
+    when "month" then Rational(amount_cents, interval_count)
+    when "year" then Rational(amount_cents, 12 * interval_count)
+    end
+  end
+
   # --- Generación (US-0203) ---
 
   # Crea como programados los movimientos desde next_due_on hasta `through`

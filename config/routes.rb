@@ -20,6 +20,7 @@ Rails.application.routes.draw do
   resources :transfers, path: "transferencias", only: %i[ new create edit update destroy ],
     path_names: { new: "nueva", edit: "editar" }
   get "recurrentes/calendario", to: "recurring_payments/calendars#show", as: :recurring_payments_calendar
+  get "recurrentes/resumen", to: "recurring_payments/summaries#show", as: :recurring_payments_summary
   resources :recurring_payments, path: "recurrentes", only: %i[ index new create edit update destroy ],
     path_names: { new: "nuevo", edit: "editar" } do
     resource :payment, only: %i[ new create ], path: "pago", path_names: { new: "registrar" }, module: :recurring_payments

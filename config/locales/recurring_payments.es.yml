@@ -93,6 +93,7 @@ es:
         paused: No hay pagos pausados.
       new: Nuevo pago recurrente
       next_due: Vence el %{date}
+      summary: Resumen
       tab:
         active: Activos
         cancelled: Cancelados
@@ -151,6 +152,24 @@ es:
         active: "«%{name}» vuelve a estar activo."
         cancelled: "«%{name}» cancelado."
         paused: "«%{name}» pausado."
+    summaries:
+      show:
+        by_category: Por categoría
+        by_priority: Por prioridad
+        empty: Todavía no hay gastos recurrentes activos.
+        intro: Facturas y suscripciones activas, normalizadas a coste mensual. No suman la nómina, las transferencias ni los pagos pausados o cancelados.
+        monthly: Al mes
+        monthly_total: Coste mensual (%{currency})
+        no_category: Sin categoría
+        no_priority: Sin prioridad
+        payments:
+          one: "%{count} pago"
+          other: "%{count} pagos"
+        per_month: "%{amount}/mes"
+        title: Coste de los recurrentes
+        to_review: Para revisar
+        yearly: Al año
+        yearly_total: "%{amount} al año"
     upcoming:
       calendar: Ver el calendario
       days:
