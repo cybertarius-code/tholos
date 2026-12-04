@@ -34,6 +34,8 @@ class RecurringPayment < ApplicationRecord
   belongs_to :category, optional: true
   # Los movimientos que generó: un pago con movimientos no se borra (US-0207)
   has_many :transactions, dependent: :restrict_with_error
+  # Ocurrencias saltadas (US-0205); la FK las borra con el pago
+  has_many :skips, class_name: "RecurringPaymentSkip"
 
   enum :flow, FLOWS.index_with(&:itself), validate: true
   enum :kind, KINDS.index_with(&:itself), validate: { allow_nil: true }
@@ -135,7 +137,7 @@ class RecurringPayment < ApplicationRecord
     days.each do |day|
       transaction(requires_new: true) do
         begin
-          create_scheduled!(day)
+          create_scheduled!(day) unless skipped?(day)
         rescue ActiveRecord::RecordNotUnique
           # Ya generada
         end
@@ -144,6 +146,38 @@ class RecurringPayment < ApplicationRecord
     end
   rescue ActiveRecord::RecordInvalid => error
     Rails.error.report(error, handled: true, context: { recurring_payment_id: id })
+  end
+
+  # --- Saltar una ocurrencia (US-0205) ---
+
+  def skipped?(day)
+    skipped_dates.include?(day)
+  end
+
+  # Se puede saltar una ocurrencia con su movimiento aún programado, o una que
+  # todavía no se ha generado (desde next_due_on, en un pago activo). Nunca una
+  # ya registrada.
+  def skippable?(day)
+    movement = Transaction.find_by(recurring_payment_id: id, date: day)
+    return movement.scheduled? if movement
+
+    active? && day >= next_due_on && !skipped?(day) && occurrences_between(day, day).any?
+  end
+
+  # Salta la ocurrencia de `day`: borra su programado si existe (la
+  # transferencia entera), la apunta para que el job no la genere y, si era
+  # la próxima, avanza next_due_on a la siguiente sin saltar.
+  def skip!(day)
+    day = day.to_date
+    transaction do
+      lock!
+      raise ArgumentError, "No se puede saltar el #{day}" unless skippable?(day)
+
+      destroy_scheduled!(Transaction.where(recurring_payment_id: id, date: day).to_a)
+      RecurringPaymentSkip.find_or_create_by!(recurring_payment_id: id, date: day)
+      @skipped_dates = nil
+      advance_past_skipped! if day == next_due_on
+    end
   end
 
   # --- Pausar, reanudar y cancelar (US-0207) ---
@@ -248,9 +282,28 @@ class RecurringPayment < ApplicationRecord
     end
 
     def destroy_pending_scheduled!
-      scheduled = pending_scheduled.to_a
-      Transfer.includes(:legs).where(id: scheduled.filter_map(&:transfer_id)).find_each(&:destroy!)
-      scheduled.reject(&:transfer_id).each(&:destroy!)
+      destroy_scheduled!(pending_scheduled.to_a)
+    end
+
+    # En una transferencia se borra la transferencia entera (los dos lados)
+    def destroy_scheduled!(movements)
+      Transfer.includes(:legs).where(id: movements.filter_map(&:transfer_id)).find_each(&:destroy!)
+      movements.reject(&:transfer_id).each(&:destroy!)
+    end
+
+    # Con las saltadas precargadas (vencimientos) no hace consulta
+    def skipped_dates
+      @skipped_dates ||= if association(:skips).loaded?
+        skips.map(&:date).to_set
+      else
+        RecurringPaymentSkip.where(recurring_payment_id: id).pluck(:date).to_set
+      end
+    end
+
+    def advance_past_skipped!
+      day = next_due_on
+      day = calendar.occurrence_after(day) while skipped?(day)
+      update_column(:next_due_on, day)
     end
 
     def create_scheduled!(day)

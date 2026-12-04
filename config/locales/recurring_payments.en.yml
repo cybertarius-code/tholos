@@ -63,6 +63,7 @@ en:
       destroy_confirm: Delete “%{name}”? It has no movements, so nothing will remain.
       intro: Movements already generated do not change.
       title: Edit recurring payment
+      upcoming: Upcoming payments
     flows:
       expense: Expense
       income: Income
@@ -114,6 +115,10 @@ en:
       essential: Essential
       replaceable: Replaceable
       trial: Trial period
+    skips:
+      create:
+        not_skippable: That occurrence can no longer be skipped (it is recorded or does not exist).
+        success: Skipped “%{name}” on %{date}.
     status_actions:
       active:
         cancelled: Reactivate
@@ -166,6 +171,9 @@ en:
       overdue: Overdue
       pay_named: Record the payment for %{name}
       range: Period
+      skip: Skip
+      skip_confirm: Skip “%{name}” on %{date}? That movement will not be generated.
+      skip_named: Skip %{name} on %{date}
       title: Upcoming payments
       totals:
         incoming: In

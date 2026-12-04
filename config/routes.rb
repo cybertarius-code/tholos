@@ -24,6 +24,7 @@ Rails.application.routes.draw do
     path_names: { new: "nuevo", edit: "editar" } do
     resource :payment, only: %i[ new create ], path: "pago", path_names: { new: "registrar" }, module: :recurring_payments
     resource :status, only: %i[ edit update ], path: "estado", path_names: { edit: "cambiar" }, module: :recurring_payments
+    resources :skips, only: :create, path: "saltos", module: :recurring_payments
   end
   resources :import_rows, only: :update, path: "filas-importadas"
   resources :imports, only: [] do

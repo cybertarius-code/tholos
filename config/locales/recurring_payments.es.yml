@@ -63,6 +63,7 @@ es:
       destroy_confirm: "¿Eliminar «%{name}»? No tiene movimientos, así que no queda rastro."
       intro: Los movimientos ya generados no cambian.
       title: Editar pago recurrente
+      upcoming: Próximos vencimientos
     flows:
       expense: Gasto
       income: Ingreso
@@ -114,6 +115,10 @@ es:
       essential: Imprescindible
       replaceable: Reemplazable
       trial: Periodo de prueba
+    skips:
+      create:
+        not_skippable: Esa ocurrencia ya no se puede saltar (está registrada o no existe).
+        success: Saltado «%{name}» del %{date}.
     status_actions:
       active:
         cancelled: Reactivar
@@ -166,6 +171,9 @@ es:
       overdue: Vencido
       pay_named: Registrar el pago de %{name}
       range: Periodo
+      skip: Saltar
+      skip_confirm: "¿Saltar «%{name}» del %{date}? No se generará ese movimiento."
+      skip_named: Saltar %{name} del %{date}
       title: Próximos vencimientos
       totals:
         incoming: Entra

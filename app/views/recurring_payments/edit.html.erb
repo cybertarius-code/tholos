@@ -1,6 +1,26 @@
 <section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
   <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
   <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".intro") %></p>
+  <% if @upcoming.items.any? %>
+    <section aria-labelledby="payment_upcoming_title" class="mt-6 rounded-lg border border-line p-4">
+      <h2 id="payment_upcoming_title" class="text-sm font-semibold text-ink dark:text-slate-100"><%= t(".upcoming") %></h2>
+      <ul class="mt-2 divide-y divide-line">
+        <% @upcoming.items.each do |item| %>
+          <li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+            <span>
+              <time datetime="<%= item.date.iso8601 %>"><%= l(item.date, format: :long) %></time>
+              <span class="text-slate-600 dark:text-slate-400">· <%= upcoming_due_label(item) %></span>
+            </span>
+            <span class="flex items-center gap-1">
+              <%= upcoming_skip_button(item) %>
+              <%= upcoming_payment_link(item) %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
   <%= render "form", recurring_payment: @recurring_payment %>
 
   <%# Borrar solo sin movimientos; con movimientos se cancela (US-0207) %>

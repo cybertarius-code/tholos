@@ -55,6 +55,18 @@ RSpec.describe "Upcoming payments", type: :system do
     expect(checking.balance_cents).to eq(100_000 - 28_990)
   end
 
+  it "salta el Netflix de este mes desde la tarjeta (US-0205)" do
+    sign_in
+
+    accept_confirm do
+      find("button[aria-label='#{I18n.t("recurring_payments.upcoming.skip_named", name: "Netflix", date: "7 dic 2026")}']").click
+    end
+
+    expect(page).to have_content(I18n.t("recurring_payments.skips.create.success", name: "Netflix", date: "7 de diciembre de 2026"))
+    within("#upcoming_payments") { expect(page).to have_no_content("Netflix") }
+    expect(household.recurring_payments.find_by!(name: "Netflix").next_due_on).to eq(Date.new(2027, 1, 7))
+  end
+
   context "en móvil (390 px)" do
     before do
       page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844,

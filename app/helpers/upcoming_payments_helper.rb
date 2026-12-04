@@ -39,4 +39,17 @@ module UpcomingPaymentsHelper
                                aria: { label: t("recurring_payments.upcoming.pay_named", name: item.name) })
       .with_content(t("transactions.payments.new.title"))
   end
+
+  # "Saltar" (US-0205), con confirmación: borra el programado si lo hay
+  def upcoming_skip_button(item)
+    form_with url: recurring_payment_skips_path(item.recurring_payment), method: :post, class: "contents",
+              data: { turbo_confirm: t("recurring_payments.upcoming.skip_confirm", name: item.name, date: l(item.date, format: :long)) } do
+      safe_join([
+        hidden_field_tag(:date, item.date.iso8601, id: nil),
+        render(ButtonComponent.new(type: "submit", variant: :ghost, size: :small,
+                                   aria: { label: t("recurring_payments.upcoming.skip_named", name: item.name, date: l(item.date, format: :short)) })
+          .with_content(t("recurring_payments.upcoming.skip")))
+      ])
+    end
+  end
 end
