@@ -27,6 +27,8 @@ class RecurringPayment < ApplicationRecord
   # Al generar, las ocurrencias más antiguas que esto se saltan: un alta con
   # inicio en el pasado no llena la lista de atrasados (decisión del 02/12)
   MAX_OVERDUE_DAYS = 31
+  # El dashboard avisa del fin de un periodo de prueba con estos días (US-0208)
+  TRIAL_WARNING_DAYS = 3
 
   belongs_to :household
   belongs_to :account
@@ -69,6 +71,7 @@ class RecurringPayment < ApplicationRecord
   validate :account_is_valid
   validate :transfer_is_valid
   validate :category_is_valid
+  validates :trial_ends_on, presence: true, if: :priority_trial?
 
   before_validation :drop_fields_of_other_flows
   before_validation :copy_currency_from_account
@@ -77,6 +80,10 @@ class RecurringPayment < ApplicationRecord
   after_save :forget_inputs
 
   scope :by_next_due, -> { order(:next_due_on, :name, :id) }
+  # Pruebas que acaban entre hoy y dentro de TRIAL_WARNING_DAYS (US-0208)
+  scope :trials_ending, ->(today = Date.current) {
+    active.priority_trial.where(trial_ends_on: today..(today + TRIAL_WARNING_DAYS)).order(:trial_ends_on, :name)
+  }
 
   # --- Fechas ---
 
@@ -148,7 +155,7 @@ class RecurringPayment < ApplicationRecord
     days.each do |day|
       transaction(requires_new: true) do
         begin
-          create_scheduled!(day) unless skipped?(day)
+          create_scheduled!(day) unless skipped?(day) || in_trial?(day)
         rescue ActiveRecord::RecordNotUnique
           # Ya generada
         end
@@ -157,6 +164,20 @@ class RecurringPayment < ApplicationRecord
     end
   rescue ActiveRecord::RecordInvalid => error
     Rails.error.report(error, handled: true, context: { recurring_payment_id: id })
+  end
+
+  # --- Periodo de prueba (US-0208) ---
+
+  # Mientras dura la prueba no se genera nada: la primera ocurrencia que se
+  # paga es la siguiente a trial_ends_on
+  def in_trial?(day)
+    priority_trial? && trial_ends_on.present? && day <= trial_ends_on
+  end
+
+  # Al pasar el fin de la prueba, la prioridad deja de ser "Periodo de prueba"
+  # (en el job diario, después de generar)
+  def self.end_trials!(today = Date.current)
+    priority_trial.where(trial_ends_on: ...today).update_all(priority: nil, updated_at: Time.current)
   end
 
   # --- Saltar una ocurrencia (US-0205) ---
@@ -172,7 +193,7 @@ class RecurringPayment < ApplicationRecord
     movement = Transaction.find_by(recurring_payment_id: id, date: day)
     return movement.scheduled? if movement
 
-    active? && day >= next_due_on && !skipped?(day) && occurrences_between(day, day).any?
+    active? && day >= next_due_on && !skipped?(day) && !in_trial?(day) && occurrences_between(day, day).any?
   end
 
   # Salta la ocurrencia de `day`: borra su programado si existe (la
@@ -223,7 +244,7 @@ class RecurringPayment < ApplicationRecord
   # (activo y sin pasar de ends_on). Solo esa: las siguientes, cuando llegue su
   # turno, para que el job no las vuelva a generar con otra fecha.
   def next_occurrence_pending?
-    active? && next_due_on.present? && occurrences_between(next_due_on, next_due_on).any?
+    active? && next_due_on.present? && !in_trial?(next_due_on) && occurrences_between(next_due_on, next_due_on).any?
   end
 
   # Genera la ocurrencia de next_due_on, como el job, y la registra con el
@@ -354,6 +375,7 @@ class RecurringPayment < ApplicationRecord
       self.to_account_id = nil unless transfer?
       self.category_id = nil if transfer?
       self.kind = nil unless expense?
+      self.trial_ends_on = nil unless priority_trial?
     end
 
     def copy_currency_from_account

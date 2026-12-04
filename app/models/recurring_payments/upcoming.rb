@@ -62,6 +62,11 @@ module RecurringPayments
       items.group_by(&:date)
     end
 
+    # Periodos de prueba que acaban pronto (US-0208)
+    def trials_ending
+      @trials_ending ||= @household.recurring_payments.trials_ending(today).to_a
+    end
+
     # { "EUR" => { outgoing: -1399, incoming: 250000, transfers: 30000 } }: lo
     # que sale, lo que entra y lo que se mueve entre cuentas (ni gasto ni ingreso)
     def totals
@@ -89,7 +94,7 @@ module RecurringPayments
         payments.flat_map do |payment|
           # Como el job: lo de hace más de MAX_OVERDUE_DAYS no se genera, ni lo saltado
           start = [ payment.next_due_on, from, today - RecurringPayment::MAX_OVERDUE_DAYS ].compact.max
-          payment.occurrences_between(start, to).reject { |day| payment.skipped?(day) }.map do |day|
+          payment.occurrences_between(start, to).reject { |day| payment.skipped?(day) || payment.in_trial?(day) }.map do |day|
             Item.new(date: day, recurring_payment: payment, transaction: nil, today: today)
           end
         end

@@ -136,4 +136,22 @@ RSpec.describe "Recurring payments", type: :system do
     expect(page).to have_css("a[aria-current=page]", text: I18n.t("recurring_payments.index.tab.cancelled"))
     page.save_screenshot(Rails.root.join("tmp/capybara/recurring_cancelled.png").to_s) if ENV["SCREENSHOTS"]
   end
+
+  it "el fin de la prueba solo se pide con la prioridad de prueba y el dashboard avisa (US-0208)" do
+    travel_to Date.new(2026, 12, 7)
+    open_form
+    choose "Gasto", allow_label_click: true
+    fill_in "Nombre", with: "Disney+"
+    fill_in "Importe", with: "8,99"
+    select "Visa", from: "Cuenta"
+    expect(page).to have_no_field(I18n.t("activerecord.attributes.recurring_payment.trial_ends_on"))
+
+    select I18n.t("recurring_payments.priorities.trial"), from: I18n.t("activerecord.attributes.recurring_payment.priority")
+    fill_in I18n.t("activerecord.attributes.recurring_payment.trial_ends_on"), with: Date.new(2026, 12, 10)
+    click_button I18n.t("recurring_payments.form.submit")
+
+    expect(page).to have_content("Prueba hasta el 10/12")
+    visit dashboard_path
+    expect(page).to have_content("La prueba de Disney+ acaba en 3 días")
+  end
 end

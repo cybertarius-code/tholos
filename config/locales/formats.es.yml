@@ -3,6 +3,7 @@ es:
   date:
     formats:
       day: "%A, %-d de %B de %Y"
+      day_month: "%d/%m"
       short: "%-d %b %Y"
   number:
     precision:

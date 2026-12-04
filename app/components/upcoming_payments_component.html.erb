@@ -11,6 +11,17 @@
       </nav>
     </div>
 
+    <% if trials_ending.any? %>
+      <ul class="mt-4 space-y-2" aria-label="<%= t("recurring_payments.upcoming.trials") %>">
+        <% trials_ending.each do |payment| %>
+          <li role="status" class="flex items-center gap-2 rounded-lg border border-line bg-amber-50 px-3 py-2 text-sm text-ink dark:bg-slate-800 dark:text-slate-100">
+            <span aria-hidden="true" class="text-warning">⚠</span>
+            <%= link_to trial_message(payment), helpers.edit_recurring_payment_path(payment), class: "underline decoration-line underline-offset-4 hover:decoration-ink" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
     <% if items.any? %>
       <ul class="mt-4 divide-y divide-line">
         <% items.each do |item| %>
