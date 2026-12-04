@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -141,6 +141,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
     t.index ["user_id"], name: "index_memberships_on_user_id"
   end
 
+  create_table "recurring_payment_skips", force: :cascade do |t|
+    t.bigint "recurring_payment_id", null: false
+    t.date "date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["recurring_payment_id", "date"], name: "index_recurring_payment_skips_on_recurring_payment_id_and_date", unique: true
+  end
+
   create_table "recurring_payments", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.bigint "account_id", null: false
@@ -244,6 +252,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_100000) do
   add_foreign_key "imports", "households"
   add_foreign_key "memberships", "households"
   add_foreign_key "memberships", "users"
+  add_foreign_key "recurring_payment_skips", "recurring_payments", on_delete: :cascade
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_account_currency_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_account_household_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "accounts", column: ["to_account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_to_account_currency_fk", on_delete: :restrict

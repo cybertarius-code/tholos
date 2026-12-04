@@ -1,4 +1,7 @@
 class RecurringPaymentsController < ApplicationController
+  # Vencimientos que enseña la ficha del pago, para saltarlos (US-0205)
+  EDIT_UPCOMING_DAYS = 60
+
   before_action :set_recurring_payment, only: %i[ edit update destroy ]
 
   # Pestañas Activos / Pausados / Cancelados (US-0207), por próximo vencimiento
@@ -28,6 +31,7 @@ class RecurringPaymentsController < ApplicationController
   end
 
   def edit
+    load_upcoming
   end
 
   def update
@@ -35,6 +39,7 @@ class RecurringPaymentsController < ApplicationController
       @recurring_payment.generate_scheduled!
       redirect_to recurring_payments_path, success: t(".success")
     else
+      load_upcoming
       render :edit, status: :unprocessable_content
     end
   end
@@ -49,6 +54,11 @@ class RecurringPaymentsController < ApplicationController
   end
 
   private
+    def load_upcoming
+      @upcoming = RecurringPayments::Upcoming.new(Current.household, to: Date.current + EDIT_UPCOMING_DAYS,
+                                                  recurring_payment: @recurring_payment)
+    end
+
     def set_recurring_payment
       @recurring_payment = Current.household.recurring_payments.find(params[:id])
     end

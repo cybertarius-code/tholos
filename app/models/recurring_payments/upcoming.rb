@@ -44,8 +44,10 @@ module RecurringPayments
 
     attr_reader :from, :to, :today
 
-    def initialize(household, to:, from: nil, today: Date.current)
+    # recurring_payment: solo los de ese pago (su ficha)
+    def initialize(household, to:, from: nil, today: Date.current, recurring_payment: nil)
       @household = household
+      @recurring_payment = recurring_payment
       @from = from
       @to = to
       @today = today
@@ -74,6 +76,7 @@ module RecurringPayments
       def scheduled_items
         scheduled = @household.transactions.scheduled.where.not(recurring_payment_id: nil).where(date: from..to)
           .includes(recurring_payment: %i[ account to_account category ])
+        scheduled = scheduled.where(recurring_payment_id: @recurring_payment.id) if @recurring_payment
         scheduled.map do |transaction|
           Item.new(date: transaction.date, recurring_payment: transaction.recurring_payment,
                    transaction: transaction, today: today)
@@ -81,11 +84,12 @@ module RecurringPayments
       end
 
       def pending_items
-        payments = @household.recurring_payments.active.includes(:account, :to_account, :category)
+        payments = @household.recurring_payments.active.includes(:account, :to_account, :category, :skips)
+        payments = payments.where(id: @recurring_payment.id) if @recurring_payment
         payments.flat_map do |payment|
-          # Como el job: lo de hace más de MAX_OVERDUE_DAYS no se genera
+          # Como el job: lo de hace más de MAX_OVERDUE_DAYS no se genera, ni lo saltado
           start = [ payment.next_due_on, from, today - RecurringPayment::MAX_OVERDUE_DAYS ].compact.max
-          payment.occurrences_between(start, to).map do |day|
+          payment.occurrences_between(start, to).reject { |day| payment.skipped?(day) }.map do |day|
             Item.new(date: day, recurring_payment: payment, transaction: nil, today: today)
           end
         end
