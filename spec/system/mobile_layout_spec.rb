@@ -4,14 +4,16 @@ RSpec.describe "Mobile layout", type: :system do
   let(:password) { "password1234" }
   let(:user) { create(:user, :with_household, password: password) }
 
-  before do
+  def emulate_viewport(width)
     # headless Chrome enforce un ancho mínimo de ventana de 500 px;
     # la emulación CDP sí permite un viewport real de 390 px.
     page.driver.browser.execute_cdp(
       "Emulation.setDeviceMetricsOverride",
-      width: 390, height: 844, deviceScaleFactor: 2, mobile: true
+      width: width, height: 844, deviceScaleFactor: 2, mobile: true
     )
   end
+
+  before { emulate_viewport(390) }
 
   after do
     # La emulación sobrevive a la navegación: hay que limpiarla
@@ -91,5 +93,36 @@ RSpec.describe "Mobile layout", type: :system do
     expect(page).to have_content(I18n.t("transactions.payments.create.success"))
     expect(page).to have_no_link(I18n.t("transactions.payments.new.title"))
     expect_no_horizontal_scroll
+  end
+
+  [ 390, 360 ].each do |width|
+    it "las etiquetas de la barra inferior caben en su columna a #{width} px (IX-0010)" do
+      emulate_viewport(width)
+      visit new_session_path
+      fill_in "email_address", with: user.email_address
+      fill_in "password", with: password
+      click_button I18n.t("sessions.new.submit")
+      expect(page).to have_current_path(dashboard_path)
+      expect(page.evaluate_script("window.innerWidth")).to eq(width)
+
+      # Enlaces y "Más" de la fila (no los del desplegable), cada uno en su celda
+      overflow = page.evaluate_script(<<~JS)
+        Array.from(document.querySelectorAll("nav.fixed > div > a, nav.fixed > div > details > summary"))
+          .map(el => {
+            const cell = el.closest("nav.fixed > div > *").getBoundingClientRect();
+            const box = el.getBoundingClientRect();
+            return { label: el.textContent.trim(), scroll: el.scrollWidth, client: el.clientWidth,
+                     left: box.left - cell.left, right: cell.right - box.right };
+          })
+      JS
+      expect(overflow.size).to eq(4)
+      overflow.each do |item|
+        expect(item["scroll"]).to be <= item["client"], "#{item["label"]} desborda (#{item["scroll"]} > #{item["client"]})"
+        expect(item["left"]).to be >= 0
+        expect(item["right"]).to be >= 0
+      end
+      expect_no_horizontal_scroll
+      page.save_screenshot(Rails.root.join("tmp/capybara/bottom_nav_#{width}.png").to_s) if ENV["SCREENSHOTS"]
+    end
   end
 end
