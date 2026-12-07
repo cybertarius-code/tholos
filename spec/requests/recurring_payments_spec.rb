@@ -134,5 +134,22 @@ RSpec.describe "Recurring payments", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(RecurringPayment.count).to eq(0)
     end
+
+    it "da de alta una prueba gratuita sin generar cargos y la lista dice hasta cuándo (US-0208)" do
+      post recurring_payments_path, params: payment_params(name: "Disney+", priority: "trial", trial_ends_on: "2026-12-10",
+                                                           starts_on: "2026-12-03")
+
+      payment = household.recurring_payments.find_by!(name: "Disney+")
+      expect(Transaction.where(recurring_payment_id: payment.id)).to be_empty
+      follow_redirect!
+      expect(response.body).to include("Prueba hasta el 10/12")
+    end
+
+    it "la prioridad de prueba sin fecha de fin no se guarda (US-0208)" do
+      post recurring_payments_path, params: payment_params(priority: "trial", trial_ends_on: "")
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(household.recurring_payments).to be_empty
+    end
   end
 end

@@ -91,8 +91,18 @@
   <%= render FormFieldComponent.new(
     form: form, attribute: :priority, label: t("activerecord.attributes.recurring_payment.priority"),
     input_type: :select, choices: recurring_payment_priority_options,
-    error: recurring_payment.errors[:priority].first
+    error: recurring_payment.errors[:priority].first,
+    input_options: { data: { recurring_payment_form_target: "priority", action: "recurring-payment-form#updateTrial" } }
   ) %>
+
+  <%# Fin del periodo de prueba (US-0208): solo con la prioridad "Periodo de prueba" %>
+  <div data-recurring-payment-form-target="trial">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :trial_ends_on, label: t("activerecord.attributes.recurring_payment.trial_ends_on"),
+      input_type: :date, help_text: t("recurring_payments.form.trial_ends_on_help"),
+      error: recurring_payment.errors[:trial_ends_on].first
+    ) %>
+  </div>
 
   <%= render FormFieldComponent.new(
     form: form, attribute: :notes, label: t("activerecord.attributes.recurring_payment.notes"),

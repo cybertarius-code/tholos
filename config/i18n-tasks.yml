@@ -12,7 +12,6 @@ data:
     - ["{categories,activerecord.attributes.category,activerecord.errors.models.category,activerecord.models.category}.*", "config/locales/categories.%{locale}.yml"]
     - ["{transactions,activerecord.attributes.transaction,activerecord.errors.models.transaction,activerecord.models.transaction}.*", "config/locales/transactions.%{locale}.yml"]
     - ["{date,number}.*", "config/locales/formats.%{locale}.yml"]
-    - ["dashboard.*", "config/locales/dashboards.%{locale}.yml"]
     - ["households.*", "config/locales/household.%{locale}.yml"]
     - ["{passwords,passwords_mailer}.*", "config/locales/passwords.%{locale}.yml"]
     - ["sessions.*", "config/locales/sessions.%{locale}.yml"]
@@ -31,6 +30,9 @@ search:
     - app/assets/builds
 
 # Claves que Rails/rails-i18n consumen de forma implícita (no aparecen como t("...") en el código).
+# Nombres de días y meses: los trae rails-i18n
+ignore_missing:
+  - "date.abbr_day_names"
 ignore_unused:
   - "activerecord.*"
   - "date.*"
@@ -46,6 +48,11 @@ ignore_unused:
   - "transactions.{directions,statuses}.*"
   # Claves dinámicas: t("recurring_payments.flows.#{flow}"), etc.
   - "recurring_payments.{flows,frequencies,kinds,priorities,statuses}.*"
+  - "recurring_payments.upcoming.{totals,trial_ending}.*"
+  - "recurring_payments.index.{tab,empty_status}.*"
+  - "recurring_payments.status_actions.*"
+  - "recurring_payments.statuses.edit.{title,delete,keep}.*"
+  - "recurring_payments.statuses.update.*"
   # Claves dinámicas: t("imports.new.problems.#{problem}"), t("imports.row.kinds.#{kind}")
   - "imports.new.problems.*"
   - "imports.row.kinds.*"

@@ -41,7 +41,7 @@ RSpec.describe "Recurring payments", type: :system do
       expect(page).to have_content("Netflix")
       expect(page).to have_content("−13,99 €")
       # El 05/12 cae en la antelación: se genera al guardar y vence el mes siguiente (US-0203)
-      expect(page).to have_content("Vence el 5/1/2027")
+      expect(page).to have_content("Vence el 5 ene 2027")
     end
   end
 
@@ -94,5 +94,64 @@ RSpec.describe "Recurring payments", type: :system do
 
     expect(page).to have_content(I18n.t("recurring_payments.update.success"))
     expect(payment.reload.amount_cents).to eq(1_199)
+  end
+
+  it "pausa con un programado pendiente, lo deja, y reanuda desde la lista (US-0207)" do
+    travel_to Date.new(2026, 12, 4)
+    gym = household.recurring_payments.create!(name: "Gimnasio", flow: "expense", account_id: checking.id, amount_input: "40",
+                                               frequency: "monthly", starts_on: Date.new(2026, 12, 6))
+    gym.generate_scheduled!
+
+    sign_in
+    visit recurring_payments_path
+    find("button[aria-label='#{I18n.t("recurring_payments.status_actions.paused_named", name: "Gimnasio")}']").click
+
+    expect(page).to have_content(I18n.t("recurring_payments.statuses.edit.title.paused", name: "Gimnasio"))
+    click_button I18n.t("recurring_payments.statuses.edit.keep.paused")
+
+    expect(page).to have_content(I18n.t("recurring_payments.statuses.update.paused", name: "Gimnasio"))
+    expect(page).to have_css("a[aria-current=page]", text: I18n.t("recurring_payments.index.tab.paused"))
+    expect(gym.reload).to be_paused
+    expect(gym.pending_scheduled.count).to eq(1)
+
+    find("button[aria-label='#{I18n.t("recurring_payments.status_actions.active_named", name: "Gimnasio")}']").click
+    expect(page).to have_content(I18n.t("recurring_payments.statuses.update.active", name: "Gimnasio"))
+    expect(page).to have_css("a[aria-current=page]", text: I18n.t("recurring_payments.index.tab.active"))
+    expect(gym.reload).to be_active
+  end
+
+  it "cancela tras confirmar y el pago pasa a Cancelados (US-0207)" do
+    travel_to Date.new(2026, 12, 4)
+    household.recurring_payments.create!(name: "HBO", flow: "expense", account_id: checking.id, amount_input: "9",
+                                         frequency: "monthly", starts_on: Date.new(2026, 12, 20))
+
+    sign_in
+    visit recurring_payments_path
+    accept_confirm do
+      find("button[aria-label='#{I18n.t("recurring_payments.status_actions.cancelled_named", name: "HBO")}']").click
+    end
+
+    expect(page).to have_content(I18n.t("recurring_payments.statuses.update.cancelled", name: "HBO"))
+    within("main") { expect(page).to have_content("HBO") }
+    expect(page).to have_css("a[aria-current=page]", text: I18n.t("recurring_payments.index.tab.cancelled"))
+    page.save_screenshot(Rails.root.join("tmp/capybara/recurring_cancelled.png").to_s) if ENV["SCREENSHOTS"]
+  end
+
+  it "el fin de la prueba solo se pide con la prioridad de prueba y el dashboard avisa (US-0208)" do
+    travel_to Date.new(2026, 12, 7)
+    open_form
+    choose "Gasto", allow_label_click: true
+    fill_in "Nombre", with: "Disney+"
+    fill_in "Importe", with: "8,99"
+    select "Visa", from: "Cuenta"
+    expect(page).to have_no_field(I18n.t("activerecord.attributes.recurring_payment.trial_ends_on"))
+
+    select I18n.t("recurring_payments.priorities.trial"), from: I18n.t("activerecord.attributes.recurring_payment.priority")
+    fill_in I18n.t("activerecord.attributes.recurring_payment.trial_ends_on"), with: Date.new(2026, 12, 10)
+    click_button I18n.t("recurring_payments.form.submit")
+
+    expect(page).to have_content("Prueba hasta el 10/12")
+    visit dashboard_path
+    expect(page).to have_content("La prueba de Disney+ acaba en 3 días")
   end
 end

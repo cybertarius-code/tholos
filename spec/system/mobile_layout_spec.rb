@@ -43,7 +43,7 @@ RSpec.describe "Mobile layout", type: :system do
     fill_in "password", with: password
     click_button I18n.t("sessions.new.submit")
     expect(page).to have_current_path(dashboard_path)
-    expect(page).to have_content(I18n.t("dashboard.show.welcome"))
+    expect(page).to have_content(I18n.t("recurring_payments.upcoming.title"))
     expect_no_horizontal_scroll
 
     find("nav summary", text: I18n.t("navigation.more")).click
@@ -93,6 +93,27 @@ RSpec.describe "Mobile layout", type: :system do
     expect(page).to have_content(I18n.t("transactions.payments.create.success"))
     expect(page).to have_no_link(I18n.t("transactions.payments.new.title"))
     expect_no_horizontal_scroll
+  end
+
+  it "abre el resumen de coste desde Recurrentes y cabe sin scroll horizontal (US-0206)" do
+    household = Household.joins(:memberships).find_by!(memberships: { user_id: user.id })
+    account = create(:account, household: household, name: "Corriente Sabadell")
+    household.recurring_payments.create!(name: "Gimnasio", flow: "expense", account_id: account.id, amount_input: "10",
+                                         frequency: "weekly", starts_on: Date.current + 3, priority: "cancel_soon")
+    household.recurring_payments.create!(name: "Netflix", flow: "expense", account_id: account.id, amount_input: "13,99",
+                                         frequency: "monthly", starts_on: Date.current + 5, priority: "replaceable")
+    visit new_session_path
+    fill_in "email_address", with: user.email_address
+    fill_in "password", with: password
+    click_button I18n.t("sessions.new.submit")
+    expect(page).to have_current_path(dashboard_path)
+
+    visit recurring_payments_path
+    click_link I18n.t("recurring_payments.index.summary")
+    expect(page).to have_content("57,32 €")
+    expect(page).to have_content(I18n.t("recurring_payments.summaries.show.to_review"))
+    expect_no_horizontal_scroll
+    page.save_screenshot(Rails.root.join("tmp/capybara/recurring_summary_390.png").to_s) if ENV["SCREENSHOTS"]
   end
 
   [ 390, 360 ].each do |width|

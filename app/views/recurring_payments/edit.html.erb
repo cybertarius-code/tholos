@@ -1,5 +1,34 @@
 <section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
   <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
   <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".intro") %></p>
+  <% if @upcoming.items.any? %>
+    <section aria-labelledby="payment_upcoming_title" class="mt-6 rounded-lg border border-line p-4">
+      <h2 id="payment_upcoming_title" class="text-sm font-semibold text-ink dark:text-slate-100"><%= t(".upcoming") %></h2>
+      <ul class="mt-2 divide-y divide-line">
+        <% @upcoming.items.each do |item| %>
+          <li class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+            <span>
+              <time datetime="<%= item.date.iso8601 %>"><%= l(item.date, format: :long) %></time>
+              <span class="text-slate-600 dark:text-slate-400">· <%= upcoming_due_label(item) %></span>
+            </span>
+            <span class="flex items-center gap-1">
+              <%= upcoming_skip_button(item) %>
+              <%= upcoming_payment_link(item) %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
   <%= render "form", recurring_payment: @recurring_payment %>
+
+  <%# Borrar solo sin movimientos; con movimientos se cancela (US-0207) %>
+  <% unless @recurring_payment.transactions.exists? %>
+    <div class="mt-8 border-t border-line pt-6">
+      <%= button_to t(".destroy"), recurring_payment_path(@recurring_payment), method: :delete, form_class: "contents",
+            data: { turbo_confirm: t(".destroy_confirm", name: @recurring_payment.name) },
+            class: "rounded-lg px-3 py-2 text-sm font-medium text-error hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink dark:hover:bg-slate-800" %>
+    </div>
+  <% end %>
 </section>

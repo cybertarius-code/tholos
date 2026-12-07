@@ -27,11 +27,17 @@ class RecurringPayment < ApplicationRecord
   # Al generar, las ocurrencias más antiguas que esto se saltan: un alta con
   # inicio en el pasado no llena la lista de atrasados (decisión del 02/12)
   MAX_OVERDUE_DAYS = 31
+  # El dashboard avisa del fin de un periodo de prueba con estos días (US-0208)
+  TRIAL_WARNING_DAYS = 3
 
   belongs_to :household
   belongs_to :account
   belongs_to :to_account, class_name: "Account", optional: true
   belongs_to :category, optional: true
+  # Los movimientos que generó: un pago con movimientos no se borra (US-0207)
+  has_many :transactions, dependent: :restrict_with_error
+  # Ocurrencias saltadas (US-0205); la FK las borra con el pago
+  has_many :skips, class_name: "RecurringPaymentSkip"
 
   enum :flow, FLOWS.index_with(&:itself), validate: true
   enum :kind, KINDS.index_with(&:itself), validate: { allow_nil: true }
@@ -65,6 +71,7 @@ class RecurringPayment < ApplicationRecord
   validate :account_is_valid
   validate :transfer_is_valid
   validate :category_is_valid
+  validates :trial_ends_on, presence: true, if: :priority_trial?
 
   before_validation :drop_fields_of_other_flows
   before_validation :copy_currency_from_account
@@ -73,6 +80,10 @@ class RecurringPayment < ApplicationRecord
   after_save :forget_inputs
 
   scope :by_next_due, -> { order(:next_due_on, :name, :id) }
+  # Pruebas que acaban entre hoy y dentro de TRIAL_WARNING_DAYS (US-0208)
+  scope :trials_ending, ->(today = Date.current) {
+    active.priority_trial.where(trial_ends_on: today..(today + TRIAL_WARNING_DAYS)).order(:trial_ends_on, :name)
+  }
 
   # --- Fechas ---
 
@@ -115,6 +126,17 @@ class RecurringPayment < ApplicationRecord
     expense? ? -amount_cents : amount_cents
   end
 
+  # Coste mensual normalizado en céntimos, sin redondear (US-0206): semanal ×
+  # 52 / 12, quincenal × 26 / 12, trimestral / 3, anual / 12. Se redondea al
+  # céntimo al final, al sumar, no por partida.
+  def monthly_amount
+    case interval_unit
+    when "week" then Rational(amount_cents * 52, 12 * interval_count)
+    when "month" then Rational(amount_cents, interval_count)
+    when "year" then Rational(amount_cents, 12 * interval_count)
+    end
+  end
+
   # --- Generación (US-0203) ---
 
   # Crea como programados los movimientos desde next_due_on hasta `through`
@@ -133,7 +155,7 @@ class RecurringPayment < ApplicationRecord
     days.each do |day|
       transaction(requires_new: true) do
         begin
-          create_scheduled!(day)
+          create_scheduled!(day) unless skipped?(day) || in_trial?(day)
         rescue ActiveRecord::RecordNotUnique
           # Ya generada
         end
@@ -142,6 +164,108 @@ class RecurringPayment < ApplicationRecord
     end
   rescue ActiveRecord::RecordInvalid => error
     Rails.error.report(error, handled: true, context: { recurring_payment_id: id })
+  end
+
+  # --- Periodo de prueba (US-0208) ---
+
+  # Mientras dura la prueba no se genera nada: la primera ocurrencia que se
+  # paga es la siguiente a trial_ends_on
+  def in_trial?(day)
+    priority_trial? && trial_ends_on.present? && day <= trial_ends_on
+  end
+
+  # Al pasar el fin de la prueba, la prioridad deja de ser "Periodo de prueba"
+  # (en el job diario, después de generar)
+  def self.end_trials!(today = Date.current)
+    priority_trial.where(trial_ends_on: ...today).update_all(priority: nil, updated_at: Time.current)
+  end
+
+  # --- Saltar una ocurrencia (US-0205) ---
+
+  def skipped?(day)
+    skipped_dates.include?(day)
+  end
+
+  # Se puede saltar una ocurrencia con su movimiento aún programado, o una que
+  # todavía no se ha generado (desde next_due_on, en un pago activo). Nunca una
+  # ya registrada.
+  def skippable?(day)
+    movement = Transaction.find_by(recurring_payment_id: id, date: day)
+    return movement.scheduled? if movement
+
+    active? && day >= next_due_on && !skipped?(day) && !in_trial?(day) && occurrences_between(day, day).any?
+  end
+
+  # Salta la ocurrencia de `day`: borra su programado si existe (la
+  # transferencia entera), la apunta para que el job no la genere y, si era
+  # la próxima, avanza next_due_on a la siguiente sin saltar.
+  def skip!(day)
+    day = day.to_date
+    transaction do
+      lock!
+      raise ArgumentError, "No se puede saltar el #{day}" unless skippable?(day)
+
+      destroy_scheduled!(Transaction.where(recurring_payment_id: id, date: day).to_a)
+      RecurringPaymentSkip.find_or_create_by!(recurring_payment_id: id, date: day)
+      @skipped_dates = nil
+      advance_past_skipped! if day == next_due_on
+    end
+  end
+
+  # --- Pausar, reanudar y cancelar (US-0207) ---
+
+  # Los movimientos programados que generó y siguen sin registrar
+  def pending_scheduled
+    Transaction.scheduled.where(recurring_payment_id: id)
+  end
+
+  # Pausa o cancela: el job deja de generar. Los programados pendientes se
+  # borran si se pide (en las transferencias, la transferencia entera); los
+  # conciliados no se tocan nunca.
+  def stop!(new_status, drop_scheduled:)
+    raise ArgumentError, "Estado no válido: #{new_status}" unless new_status.to_s.in?(%w[ paused cancelled ])
+
+    transaction do
+      destroy_pending_scheduled! if drop_scheduled
+      update!(status: new_status)
+    end
+  end
+
+  # Vuelve a activo con el próximo vencimiento en o después de hoy: lo que
+  # cayó mientras estaba pausado no se genera
+  def resume!(today: Date.current)
+    update!(status: "active", next_due_on: calendar.occurrence_after(today - 1))
+    generate_scheduled!
+  end
+
+  # --- Generar y registrar (US-0202) ---
+
+  # La ocurrencia de next_due_on aún no tiene movimiento y se puede registrar
+  # (activo y sin pasar de ends_on). Solo esa: las siguientes, cuando llegue su
+  # turno, para que el job no las vuelva a generar con otra fecha.
+  def next_occurrence_pending?
+    active? && next_due_on.present? && !in_trial?(next_due_on) && occurrences_between(next_due_on, next_due_on).any?
+  end
+
+  # Genera la ocurrencia de next_due_on, como el job, y la registra con el
+  # importe y la fecha reales en un solo paso. Devuelve el movimiento (el lado
+  # de salida en una transferencia): conciliado y sin errores, o con los errores
+  # y todo deshecho. Si el job ya la generó, ActiveRecord::RecordNotUnique.
+  def record_next_payment(amount_input:, date:)
+    payment = nil
+    transaction do
+      lock!
+      raise ActiveRecord::RecordNotFound unless next_occurrence_pending?
+
+      day = next_due_on
+      generated = create_scheduled!(day)
+      payment = generated.is_a?(Transfer) ? generated.outflow : generated
+      update_column(:next_due_on, calendar.occurrence_after(day))
+      payment.record_payment(amount_input: amount_input, date: date) || raise(ActiveRecord::Rollback)
+    end
+    # Deshecho: next_due_on vuelve a la ocurrencia que no se registró
+    reload if payment.errors.any?
+    payment
   end
 
   # --- Formulario ---
@@ -189,6 +313,31 @@ class RecurringPayment < ApplicationRecord
       self.class.new(starts_on: starts_on, interval_unit: interval_unit, interval_count: interval_count)
     end
 
+    def destroy_pending_scheduled!
+      destroy_scheduled!(pending_scheduled.to_a)
+    end
+
+    # En una transferencia se borra la transferencia entera (los dos lados)
+    def destroy_scheduled!(movements)
+      Transfer.includes(:legs).where(id: movements.filter_map(&:transfer_id)).find_each(&:destroy!)
+      movements.reject(&:transfer_id).each(&:destroy!)
+    end
+
+    # Con las saltadas precargadas (vencimientos) no hace consulta
+    def skipped_dates
+      @skipped_dates ||= if association(:skips).loaded?
+        skips.map(&:date).to_set
+      else
+        RecurringPaymentSkip.where(recurring_payment_id: id).pluck(:date).to_set
+      end
+    end
+
+    def advance_past_skipped!
+      day = next_due_on
+      day = calendar.occurrence_after(day) while skipped?(day)
+      update_column(:next_due_on, day)
+    end
+
     def create_scheduled!(day)
       if transfer?
         Transfer.record!(household: household, from: account_record, to: to_account_record, amount_cents: amount_cents,
@@ -226,6 +375,7 @@ class RecurringPayment < ApplicationRecord
       self.to_account_id = nil unless transfer?
       self.category_id = nil if transfer?
       self.kind = nil unless expense?
+      self.trial_ends_on = nil unless priority_trial?
     end
 
     def copy_currency_from_account

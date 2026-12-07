@@ -11,7 +11,7 @@ RSpec.describe "Sessions", type: :request do
         post session_path, params: { email_address: user.email_address, password: user.password }
         expect(response).to redirect_to(dashboard_path)
         follow_redirect!
-        expect(response.body).to include(I18n.t("dashboard.show.welcome"))
+        expect(response.body).to include(I18n.t("recurring_payments.upcoming.title"))
       end
     end
 

@@ -19,6 +19,7 @@ en:
         priority: Priority
         starts_on: First due date
         to_account_id: Destination account
+        trial_ends_on: Trial end
     errors:
       models:
         recurring_payment:
@@ -46,11 +47,24 @@ en:
         one: Recurring payment
         other: Recurring payments
   recurring_payments:
+    calendars:
+      show:
+        current: This month
+        empty: Nothing due this month.
+        navigation: Change month
+        next: Next
+        previous: Previous
+        title: Due dates calendar
     create:
       success: Recurring payment created.
+    destroy:
+      success: Recurring payment deleted.
     edit:
+      destroy: Delete recurring payment
+      destroy_confirm: Delete “%{name}”? It has no movements, so nothing will remain.
       intro: Movements already generated do not change.
       title: Edit recurring payment
+      upcoming: Upcoming payments
     flows:
       expense: Expense
       income: Income
@@ -66,6 +80,7 @@ en:
       starts_on_help: The first day it is due. If it is the 31st, short months use their last day.
       submit: Save recurring payment
       to_account_help: To pay the credit card, choose the card as the destination.
+      trial_ends_on_help: No charge is generated until that day; the dashboard warns 3 days before.
     frequencies:
       biweekly: Every 2 weeks
       monthly: Every month
@@ -73,26 +88,123 @@ en:
       weekly: Every week
       yearly: Every year
     index:
+      calendar: Calendar
       empty: You have no recurring payments yet. Add your bills, subscriptions, salary and periodic transfers.
+      empty_status:
+        cancelled: No cancelled payments.
+        paused: No paused payments.
       new: New recurring payment
       next_due: Due on %{date}
+      summary: Summary
+      tab:
+        active: Active
+        cancelled: Cancelled
+        paused: Paused
+      tabs: Payment status
       title: Recurring payments
       transfer_to: "%{from} → %{to}"
+      trial_until: Trial until %{date}
     kinds:
       bill: Bill
       subscription: Subscription
     new:
       intro: Bills, subscriptions, your salary or a transfer that repeats.
       title: New recurring payment
+    payments:
+      create:
+        already_generated: This due date already has its scheduled movement; record it from the list.
     priorities:
       cancel_now: Cancel now
       cancel_soon: Cancel soon
       essential: Essential
       replaceable: Replaceable
       trial: Trial period
+    skips:
+      create:
+        not_skippable: That occurrence can no longer be skipped (it is recorded or does not exist).
+        success: Skipped “%{name}” on %{date}.
+    status_actions:
+      active:
+        cancelled: Reactivate
+        paused: Resume
+      active_named: Resume %{name}
+      cancel_confirm: Cancel “%{name}”? It stops generating movements; paid ones are kept.
+      cancelled: Cancel
+      cancelled_named: Cancel %{name}
+      paused: Pause
+      paused_named: Pause %{name}
     statuses:
       active: Active
       cancelled: Cancelled
+      edit:
+        back: Back
+        delete:
+          cancelled: Delete them and cancel
+          paused: Delete them and pause
+        intro:
+          one: It has one unrecorded scheduled movement. Delete it or keep it in the ledger?
+          other: It has %{count} unrecorded scheduled movements. Delete them or keep them in the ledger?
+        keep:
+          cancelled: Keep them and cancel
+          paused: Keep them and pause
+        title:
+          cancelled: Cancel “%{name}”
+          paused: Pause “%{name}”
       paused: Paused
+      update:
+        active: "“%{name}” is active again."
+        cancelled: "“%{name}” cancelled."
+        paused: "“%{name}” paused."
+    summaries:
+      show:
+        by_category: By category
+        by_priority: By priority
+        empty: There are no active recurring expenses yet.
+        intro: Active bills and subscriptions, normalized to a monthly cost. Income, transfers and paused or cancelled payments are not included.
+        monthly: Monthly
+        monthly_total: Monthly cost (%{currency})
+        no_category: No category
+        no_priority: No priority
+        payments:
+          one: "%{count} payment"
+          other: "%{count} payments"
+        per_month: "%{amount}/month"
+        title: Recurring costs
+        to_review: To review
+        yearly: Yearly
+        yearly_total: "%{amount} a year"
+    upcoming:
+      calendar: See the calendar
+      days:
+        one: "%{count} day"
+        other: "%{count} days"
+      due:
+        future:
+          one: due in %{count} day
+          other: due in %{count} days
+        overdue:
+          one: overdue since yesterday
+          other: overdue by %{count} days
+        today: due today
+        tomorrow: due tomorrow
+      empty:
+        one: Nothing due in the next day.
+        other: Nothing due in the next %{count} days.
+      overdue: Overdue
+      pay_named: Record the payment for %{name}
+      range: Period
+      skip: Skip
+      skip_confirm: Skip “%{name}” on %{date}? That movement will not be generated.
+      skip_named: Skip %{name} on %{date}
+      title: Upcoming payments
+      totals:
+        incoming: In
+        outgoing: Out
+        transfers: Between accounts
+      trial_ending:
+        future: The %{name} trial ends in %{count} days
+        today: The %{name} trial ends today
+        tomorrow: The %{name} trial ends tomorrow
+      trials: Trials ending soon
     update:
       success: Recurring payment updated.

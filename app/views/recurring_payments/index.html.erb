@@ -1,8 +1,23 @@
 <section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
-    <%= render ButtonComponent.new(href: new_recurring_payment_path) do %><%= t(".new") %><% end %>
+    <div class="flex flex-wrap gap-2">
+      <%= render ButtonComponent.new(variant: :secondary, href: recurring_payments_summary_path) do %><%= t(".summary") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, href: recurring_payments_calendar_path) do %><%= t(".calendar") %><% end %>
+      <%= render ButtonComponent.new(href: new_recurring_payment_path) do %><%= t(".new") %><% end %>
+    </div>
   </div>
+
+  <nav aria-label="<%= t(".tabs") %>" class="mt-4 flex border-b border-line">
+    <% RecurringPayment::STATUSES.each do |status| %>
+      <%= link_to recurring_payments_path(estado: status), aria: (status == @status ? { current: "page" } : {}),
+            class: class_names("-mb-px inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1 text-sm font-medium sm:flex-none sm:px-3",
+                               status == @status ? "border-ink text-ink dark:border-slate-100 dark:text-slate-100" : "border-transparent text-slate-600 hover:text-ink dark:text-slate-400 dark:hover:text-slate-100") do %>
+        <%= t(".tab.#{status}") %>
+        <span class="rounded-full bg-stone-100 px-1.5 text-xs tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-300"><%= @counts.fetch(status, 0) %></span>
+      <% end %>
+    <% end %>
+  </nav>
 
   <% if @recurring_payments.any? %>
     <ul class="mt-6 divide-y divide-line">
@@ -27,15 +42,28 @@
                 <%= render MoneyComponent.new(cents: payment.signed_amount_cents, currency: payment.currency) %>
               <% end %>
             </p>
-            <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".next_due", date: l(payment.next_due_on)) %></p>
-            <% unless payment.active? %>
-              <%= render BadgeComponent.new(variant: :warning) do %><%= t("recurring_payments.statuses.#{payment.status}") %><% end %>
+            <% if payment.active? %>
+              <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".next_due", date: l(payment.next_due_on, format: :short)) %></p>
             <% end %>
+            <% if payment.priority_trial? && payment.trial_ends_on %>
+              <%= render BadgeComponent.new(variant: :warning) do %><%= t(".trial_until", date: l(payment.trial_ends_on, format: :day_month)) %><% end %>
+            <% end %>
+            <div class="mt-2 flex flex-wrap gap-2 sm:justify-end">
+              <% if payment.active? %>
+                <%= render "status_button", payment: payment, status: "paused", label: t("recurring_payments.status_actions.paused"), named: true %>
+              <% else %>
+                <%= render "status_button", payment: payment, status: "active", label: t("recurring_payments.status_actions.active.#{payment.status}"), named: true %>
+              <% end %>
+              <% unless payment.cancelled? %>
+                <%= render "status_button", payment: payment, status: "cancelled", label: t("recurring_payments.status_actions.cancelled"), named: true,
+                      confirm: t("recurring_payments.status_actions.cancel_confirm", name: payment.name) %>
+              <% end %>
+            </div>
           </div>
         </li>
       <% end %>
     </ul>
   <% else %>
-    <p class="mt-6 text-sm text-slate-600 dark:text-slate-400"><%= t(".empty") %></p>
+    <p class="mt-6 text-sm text-slate-600 dark:text-slate-400"><%= @status == "active" ? t(".empty") : t(".empty_status.#{@status}") %></p>
   <% end %>
 </section>

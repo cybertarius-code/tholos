@@ -1,0 +1,8 @@
+<section class="rounded-xl border border-line bg-surface p-4 dark:bg-slate-900 sm:p-6">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+    <%= link_to t("recurring_payments.index.title"), recurring_payments_path,
+          class: "text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink dark:text-slate-100" %>
+  </div>
+  <%= render CalendarComponent.new(month: @month, items_by_date: @upcoming.by_date) %>
+</section>

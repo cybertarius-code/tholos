@@ -19,6 +19,7 @@ es:
         priority: Prioridad
         starts_on: Primer vencimiento
         to_account_id: Cuenta destino
+        trial_ends_on: Fin del periodo de prueba
     errors:
       models:
         recurring_payment:
@@ -46,11 +47,24 @@ es:
         one: Pago recurrente
         other: Pagos recurrentes
   recurring_payments:
+    calendars:
+      show:
+        current: Este mes
+        empty: Sin vencimientos este mes.
+        navigation: Cambiar de mes
+        next: Siguiente
+        previous: Anterior
+        title: Calendario de vencimientos
     create:
       success: Pago recurrente creado.
+    destroy:
+      success: Pago recurrente eliminado.
     edit:
+      destroy: Eliminar pago recurrente
+      destroy_confirm: "¿Eliminar «%{name}»? No tiene movimientos, así que no queda rastro."
       intro: Los movimientos ya generados no cambian.
       title: Editar pago recurrente
+      upcoming: Próximos vencimientos
     flows:
       expense: Gasto
       income: Ingreso
@@ -66,6 +80,7 @@ es:
       starts_on_help: El primer día que vence. Si es el 31, en los meses cortos vence el último día.
       submit: Guardar pago recurrente
       to_account_help: Para pagar la tarjeta, elige la tarjeta como destino.
+      trial_ends_on_help: Hasta ese día no se genera ningún cargo; el dashboard avisa 3 días antes.
     frequencies:
       biweekly: Cada 2 semanas
       monthly: Cada mes
@@ -73,26 +88,123 @@ es:
       weekly: Cada semana
       yearly: Cada año
     index:
+      calendar: Calendario
       empty: Todavía no tienes pagos recurrentes. Da de alta tus facturas, suscripciones, la nómina y las transferencias periódicas.
+      empty_status:
+        cancelled: No hay pagos cancelados.
+        paused: No hay pagos pausados.
       new: Nuevo pago recurrente
       next_due: Vence el %{date}
+      summary: Resumen
+      tab:
+        active: Activos
+        cancelled: Cancelados
+        paused: Pausados
+      tabs: Estado de los pagos
       title: Pagos recurrentes
       transfer_to: "%{from} → %{to}"
+      trial_until: Prueba hasta el %{date}
     kinds:
       bill: Factura
       subscription: Suscripción
     new:
       intro: Facturas, suscripciones, la nómina o una transferencia que se repite.
       title: Nuevo pago recurrente
+    payments:
+      create:
+        already_generated: Este vencimiento ya tiene su movimiento programado; regístralo desde la lista.
     priorities:
       cancel_now: Cancelar ya
       cancel_soon: Cancelar pronto
       essential: Imprescindible
       replaceable: Reemplazable
       trial: Periodo de prueba
+    skips:
+      create:
+        not_skippable: Esa ocurrencia ya no se puede saltar (está registrada o no existe).
+        success: Saltado «%{name}» del %{date}.
+    status_actions:
+      active:
+        cancelled: Reactivar
+        paused: Reanudar
+      active_named: Reanudar %{name}
+      cancel_confirm: "¿Cancelar «%{name}»? Deja de generar movimientos; los ya pagados se conservan."
+      cancelled: Cancelar
+      cancelled_named: Cancelar %{name}
+      paused: Pausar
+      paused_named: Pausar %{name}
     statuses:
       active: Activo
       cancelled: Cancelado
+      edit:
+        back: Volver
+        delete:
+          cancelled: Borrarlos y cancelar
+          paused: Borrarlos y pausar
+        intro:
+          one: Tiene un movimiento programado sin registrar. ¿Lo borro o lo dejo en el libro mayor?
+          other: Tiene %{count} movimientos programados sin registrar. ¿Los borro o los dejo en el libro mayor?
+        keep:
+          cancelled: Dejarlos y cancelar
+          paused: Dejarlos y pausar
+        title:
+          cancelled: Cancelar «%{name}»
+          paused: Pausar «%{name}»
       paused: Pausado
+      update:
+        active: "«%{name}» vuelve a estar activo."
+        cancelled: "«%{name}» cancelado."
+        paused: "«%{name}» pausado."
+    summaries:
+      show:
+        by_category: Por categoría
+        by_priority: Por prioridad
+        empty: Todavía no hay gastos recurrentes activos.
+        intro: Facturas y suscripciones activas, normalizadas a coste mensual. No suman la nómina, las transferencias ni los pagos pausados o cancelados.
+        monthly: Al mes
+        monthly_total: Coste mensual (%{currency})
+        no_category: Sin categoría
+        no_priority: Sin prioridad
+        payments:
+          one: "%{count} pago"
+          other: "%{count} pagos"
+        per_month: "%{amount}/mes"
+        title: Coste de los recurrentes
+        to_review: Para revisar
+        yearly: Al año
+        yearly_total: "%{amount} al año"
+    upcoming:
+      calendar: Ver el calendario
+      days:
+        one: "%{count} día"
+        other: "%{count} días"
+      due:
+        future:
+          one: vence en %{count} día
+          other: vence en %{count} días
+        overdue:
+          one: vencido ayer
+          other: vencido hace %{count} días
+        today: vence hoy
+        tomorrow: vence mañana
+      empty:
+        one: Nada vence en el próximo día.
+        other: Nada vence en los próximos %{count} días.
+      overdue: Vencido
+      pay_named: Registrar el pago de %{name}
+      range: Periodo
+      skip: Saltar
+      skip_confirm: "¿Saltar «%{name}» del %{date}? No se generará ese movimiento."
+      skip_named: Saltar %{name} del %{date}
+      title: Próximos vencimientos
+      totals:
+        incoming: Entra
+        outgoing: Sale
+        transfers: Entre cuentas
+      trial_ending:
+        future: La prueba de %{name} acaba en %{count} días
+        today: La prueba de %{name} acaba hoy
+        tomorrow: La prueba de %{name} acaba mañana
+      trials: Periodos de prueba que acaban pronto
     update:
       success: Pago recurrente actualizado.

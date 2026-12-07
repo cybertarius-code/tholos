@@ -1,0 +1,20 @@
+<%# Tabla de costes. Locals: rows, caption, label (lambda que da el nombre de la fila) %>
+<table class="w-full text-sm">
+  <caption class="mb-2 text-left text-base font-semibold text-ink dark:text-slate-100"><%= caption %></caption>
+  <thead class="text-left text-xs text-slate-600 dark:text-slate-400">
+    <tr class="border-b border-line">
+      <th scope="col" class="py-2 font-medium"><span class="sr-only"><%= caption %></span></th>
+      <th scope="col" class="py-2 text-right font-medium"><%= t("recurring_payments.summaries.show.monthly") %></th>
+      <th scope="col" class="py-2 text-right font-medium"><%= t("recurring_payments.summaries.show.yearly") %></th>
+    </tr>
+  </thead>
+  <tbody class="divide-y divide-line">
+    <% rows.each do |row| %>
+      <tr>
+        <th scope="row" class="py-2 pr-2 text-left font-normal text-ink dark:text-slate-100"><%= label.call(row) %></th>
+        <td class="py-2 text-right tabular-nums"><%= MoneyComponent.new(cents: row.monthly_cents, currency: row.currency).formatted_amount %></td>
+        <td class="py-2 text-right tabular-nums"><%= MoneyComponent.new(cents: row.yearly_cents, currency: row.currency).formatted_amount %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

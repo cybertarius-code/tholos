@@ -1,0 +1,85 @@
+<%= helpers.turbo_frame_tag UpcomingPaymentsComponent::FRAME_ID, target: "_top" do %>
+  <section aria-labelledby="upcoming_payments_title" class="rounded-xl border border-line bg-surface p-4 dark:bg-slate-900 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="upcoming_payments_title" class="text-lg font-semibold text-ink dark:text-slate-100"><%= t("recurring_payments.upcoming.title") %></h2>
+      <nav aria-label="<%= t("recurring_payments.upcoming.range") %>" class="inline-flex gap-1 rounded-lg border border-line p-0.5">
+        <% @day_options.each do |option| %>
+          <%= link_to t("recurring_payments.upcoming.days", count: option), helpers.dashboard_path(dias: option),
+                class: range_link_classes(option), aria: (option == @days ? { current: "page" } : {}),
+                data: { turbo_frame: UpcomingPaymentsComponent::FRAME_ID, turbo_action: "advance" } %>
+        <% end %>
+      </nav>
+    </div>
+
+    <% if trials_ending.any? %>
+      <ul class="mt-4 space-y-2" aria-label="<%= t("recurring_payments.upcoming.trials") %>">
+        <% trials_ending.each do |payment| %>
+          <li role="status" class="flex items-center gap-2 rounded-lg border border-line bg-amber-50 px-3 py-2 text-sm text-ink dark:bg-slate-800 dark:text-slate-100">
+            <span aria-hidden="true" class="text-warning">⚠</span>
+            <%= link_to trial_message(payment), helpers.edit_recurring_payment_path(payment), class: "underline decoration-line underline-offset-4 hover:decoration-ink" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if items.any? %>
+      <ul class="mt-4 divide-y divide-line">
+        <% items.each do |item| %>
+          <li class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <div class="min-w-0">
+              <p class="flex flex-wrap items-center gap-2 font-medium text-ink dark:text-slate-100">
+                <%= item.name %>
+                <% if item.overdue? %>
+                  <%= render BadgeComponent.new(variant: :error) do %><%= t("recurring_payments.upcoming.overdue") %><% end %>
+                <% end %>
+              </p>
+              <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+                <span class="<%= "font-medium text-error" if item.overdue? %>"><%= helpers.upcoming_due_label(item) %></span>
+                · <time datetime="<%= item.date.iso8601 %>"><%= l(item.date, format: :short) %></time>
+                · <%= helpers.upcoming_detail_label(item) %>
+              </p>
+            </div>
+            <div class="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+              <span class="font-medium"><%= helpers.upcoming_amount(item) %></span>
+              <span class="flex items-center gap-1">
+                <%= helpers.upcoming_skip_button(item) %>
+                <%= helpers.upcoming_payment_link(item) %>
+              </span>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+
+      <dl class="mt-2 space-y-1 border-t border-line pt-3 text-sm">
+        <% totals.each do |currency, amounts| %>
+          <div class="flex flex-wrap gap-x-4 gap-y-1">
+            <% total_parts(amounts).each do |key, cents| %>
+              <div class="flex gap-1">
+                <dt class="text-slate-600 dark:text-slate-400"><%= t("recurring_payments.upcoming.totals.#{key}") %></dt>
+                <dd class="font-medium tabular-nums">
+                  <% if key == :transfers %>
+                    <%= MoneyComponent.new(cents: cents, currency: currency).formatted_amount %>
+                  <% else %>
+                    <%= render MoneyComponent.new(cents: cents, currency: currency) %>
+                  <% end %>
+                </dd>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </dl>
+    <% else %>
+      <div class="mt-4 rounded-lg border border-dashed border-line px-4 py-6 text-center">
+        <p class="font-medium text-ink dark:text-slate-100"><%= t("recurring_payments.upcoming.empty", count: @days) %></p>
+        <p class="mt-3">
+          <%= render ButtonComponent.new(variant: :secondary, size: :small, href: helpers.new_recurring_payment_path) do %><%= t("recurring_payments.index.new") %><% end %>
+        </p>
+      </div>
+    <% end %>
+
+    <p class="mt-4 text-sm">
+      <%= link_to t("recurring_payments.upcoming.calendar"), helpers.recurring_payments_calendar_path,
+            class: "font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink dark:text-slate-100" %>
+    </p>
+  </section>
+<% end %>

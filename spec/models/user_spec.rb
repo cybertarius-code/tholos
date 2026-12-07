@@ -26,7 +26,7 @@ RSpec.describe User, type: :model do
 
       membership = Membership.includes(:household).find_by!(user: user)
       expect(membership).to be_owner
-      expect(membership.household).to have_attributes(name: "#{I18n.t('households.new.title')} Ana", base_currency: "EUR")
+      expect(membership.household).to have_attributes(name: "Finanzas de Ana", base_currency: "EUR")
     end
 
     it "no deja registros huérfanos si falla un paso" do
