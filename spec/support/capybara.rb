@@ -16,6 +16,9 @@ end
 
 Capybara.javascript_driver = :headless_chrome
 Capybara.save_path = Rails.root.join("tmp/capybara")
+# Los runners de CI van lentos en la primera carga (arranque y assets): con los
+# 2 s por defecto, un `choose` justo tras navegar fallaba de forma intermitente
+Capybara.default_max_wait_time = ENV["CI"] ? 6 : 3
 
 # Chrome 158 rechaza el origen "*" en Storage.clearDataForOrigin ("* is not a valid
 # URL"), y Capybara 3.40 lo usa al reiniciar la sesión tras cada system spec: fallan
