@@ -1,7 +1,8 @@
 <%# Partidas del presupuesto (US-0301). Locals: overview %>
 <% budget = overview.budget %>
-<dl class="mt-6 grid grid-cols-3 gap-2 sm:gap-4">
-  <% [ [ :budgeted, overview.budgeted_cents ], [ :spent, overview.spent_in_lines_cents ], [ :remaining, overview.remaining_cents ] ].each do |key, cents| %>
+<dl class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
+  <% [ [ :budgeted, overview.budgeted_cents ], [ :spent, overview.spent_in_lines_cents ], [ :remaining, overview.remaining_cents ],
+       [ :unbudgeted, overview.unbudgeted_cents ] ].each do |key, cents| %>
     <div class="min-w-0 rounded-lg border border-line p-2.5 sm:p-4">
       <dt class="text-xs text-slate-600 dark:text-slate-400 sm:text-sm"><%= t("budgets.lines.summary.#{key}") %></dt>
       <dd class="mt-1 truncate text-base font-semibold tabular-nums sm:text-2xl <%= cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>"><%= MoneyComponent.new(cents: cents, currency: budget.currency).formatted_amount %></dd>
@@ -46,10 +47,11 @@
   <% end %>
 
   <% if overview.available_categories.any? %>
-    <%= form_with model: BudgetLine.new, url: budget_lines_path(budget), class: "mt-4 flex flex-wrap items-end gap-3 rounded-lg border border-line p-3" do |form| %>
+    <%= form_with model: BudgetLine.new(category_id: params[:categoria]), url: budget_lines_path(budget), id: "add_budget_line",
+          class: "mt-4 flex flex-wrap items-end gap-3 rounded-lg border border-line p-3" do |form| %>
       <div class="min-w-48 flex-1">
         <%= form.label :category_id, t("budgets.lines.category"), class: "block text-sm font-medium text-ink dark:text-slate-100" %>
-        <%= form.select :category_id, budget_category_options(overview.available_categories), { prompt: t("budgets.lines.choose") }, required: true,
+        <%= form.select :category_id, budget_category_options(overview.available_categories, selected: params[:categoria].to_i), { prompt: t("budgets.lines.choose") }, required: true,
               class: "mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink dark:bg-slate-900 dark:text-slate-100" %>
       </div>
       <div class="w-36">
@@ -61,5 +63,7 @@
     <% end %>
   <% end %>
 </section>
+
+<%= render "budgets/unbudgeted", overview: overview %>
 
 <%= render "budgets/savings", overview: overview %>

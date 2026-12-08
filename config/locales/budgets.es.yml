@@ -83,6 +83,7 @@ es:
         budgeted: Presupuestado
         remaining: Queda
         spent: Gastado
+        unbudgeted: No presupuestado
       title: Partidas
       update:
         success: Partida de %{name} actualizada.
@@ -112,5 +113,16 @@ es:
       over: Excedido
       unused: Sin usar
       warning: Cerca del límite
+    unbudgeted:
+      budget_it: Presupuestar %{name}
+      categorize: categorizar
+      empty: Todo el gasto del mes tiene partida.
+      general: "%{name} (general)"
+      movements:
+        one: 1 movimiento
+        other: "%{count} movimientos"
+      no_category: Sin categoría
+      no_payee: Sin beneficiario
+      title: Gastos no presupuestados
     update:
       success: Presupuesto actualizado.

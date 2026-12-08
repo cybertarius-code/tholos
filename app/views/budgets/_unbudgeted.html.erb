@@ -1,0 +1,56 @@
+<%# Gastos no presupuestados (US-0308): por categoría, de más a menos. Locals: overview %>
+<% budget = overview.budget %>
+<% money = ->(cents) { MoneyComponent.new(cents: cents, currency: budget.currency).formatted_amount } %>
+<section aria-labelledby="budget_unbudgeted_title" class="mt-8">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 id="budget_unbudgeted_title" class="text-lg font-semibold text-ink dark:text-slate-100"><%= t("budgets.unbudgeted.title") %></h2>
+    <span class="font-medium tabular-nums text-ink dark:text-slate-100"><%= money.call(overview.unbudgeted_cents) %></span>
+  </div>
+
+  <% if overview.unbudgeted_groups.any? %>
+    <ul class="mt-3 divide-y divide-line">
+      <% overview.unbudgeted_groups.each do |group| %>
+        <li class="py-2" data-unbudgeted-group>
+          <details>
+            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
+              <span class="text-ink dark:text-slate-100">
+                <% if group.category.nil? %>
+                  <%= t("budgets.unbudgeted.no_category") %>
+                <% elsif group.general %>
+                  <%= t("budgets.unbudgeted.general", name: group.category.name) %>
+                <% else %>
+                  <%= group.category.name %>
+                <% end %>
+                <span class="text-sm text-slate-600 dark:text-slate-400">· <%= t("budgets.unbudgeted.movements", count: group.movements.size) %></span>
+              </span>
+              <span class="font-medium tabular-nums"><%= money.call(group.spent_cents) %></span>
+            </summary>
+            <ul class="mt-1 space-y-1 border-l border-line pl-4 text-sm">
+              <% group.movements.each do |movement| %>
+                <li class="flex flex-wrap items-center justify-between gap-x-3">
+                  <span class="min-w-0">
+                    <time datetime="<%= movement.date.iso8601 %>" class="text-slate-600 dark:text-slate-400"><%= l(movement.date, format: :short) %></time>
+                    · <%= movement.payee.presence || t("budgets.unbudgeted.no_payee") %>
+                    <% if group.category.nil? %>
+                      · <%= link_to t("budgets.unbudgeted.categorize"), edit_movement_path(movement),
+                              class: "font-medium text-ink underline decoration-line underline-offset-4 dark:text-slate-100" %>
+                    <% end %>
+                  </span>
+                  <span class="tabular-nums"><%= MoneyComponent.new(cents: movement.amount_cents, currency: movement.currency).formatted_amount %></span>
+                </li>
+              <% end %>
+            </ul>
+            <% if group.category && !group.general && !group.category.archived? %>
+              <p class="mt-2 pl-4">
+                <%= link_to t("budgets.unbudgeted.budget_it", name: group.category.name), budget_path(budget, categoria: group.category.id, anchor: "add_budget_line"),
+                      class: "text-sm font-medium text-ink underline decoration-line underline-offset-4 dark:text-slate-100" %>
+              </p>
+            <% end %>
+          </details>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-3 text-sm text-slate-600 dark:text-slate-400"><%= t("budgets.unbudgeted.empty") %></p>
+  <% end %>
+</section>

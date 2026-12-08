@@ -83,6 +83,7 @@ en:
         budgeted: Budgeted
         remaining: Left
         spent: Spent
+        unbudgeted: Unbudgeted
       title: Lines
       update:
         success: Line for %{name} updated.
@@ -112,5 +113,16 @@ en:
       over: Over
       unused: Unused
       warning: Near the limit
+    unbudgeted:
+      budget_it: Budget %{name}
+      categorize: categorize
+      empty: All of this month's spending has a line.
+      general: "%{name} (general)"
+      movements:
+        one: 1 movement
+        other: "%{count} movements"
+      no_category: No category
+      no_payee: No payee
+      title: Unbudgeted spending
     update:
       success: Budget updated.
