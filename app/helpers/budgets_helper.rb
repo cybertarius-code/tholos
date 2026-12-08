@@ -10,6 +10,6 @@ module BudgetsHelper
                      label: "#{root.emoji} #{root.name}")
       end
     end
-    safe_join([ tag.option(t("budgets.lines.choose"), value: ""), *options ])
+    safe_join(options)
   end
 end

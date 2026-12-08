@@ -1,14 +1,37 @@
-# Lo que enseña /presupuesto/:mes (US-0301): las partidas en el orden de las
-# categorías, con cada padre que tiene hijas como fila de suma (ADR-0015).
+# Lo que enseña /presupuesto/:mes: las partidas en el orden de las categorías,
+# con cada padre que tiene hijas como fila de suma (ADR-0015, US-0301), y el
+# gasto real de cada una (US-0303).
+#
+# Real = movimientos conciliados o pendientes del mes (Transaction.actual), sin
+# transferencias ni ajustes, en la moneda del presupuesto y con signo: una
+# devolución resta del gasto (ADR-0014 H). Lo de otras monedas queda fuera,
+# con un aviso (sin conversión hasta F6).
 class BudgetOverview
   # line: la partida (nil en la fila de un padre con hijas); children: sus hijas
-  Row = Data.define(:category, :line, :children) do
+  Row = Data.define(:category, :line, :children, :spent_cents) do
     def parent?
       line.nil?
     end
 
     def budgeted_cents
       parent? ? children.sum(&:budgeted_cents) : line.amount_cents
+    end
+
+    # Lo apuntado directamente en el padre no entra aquí (va a no presupuestados)
+    def actual_cents
+      parent? ? children.sum(&:actual_cents) : spent_cents
+    end
+
+    def remaining_cents
+      budgeted_cents - actual_cents
+    end
+
+    def percent
+      BudgetLine.percent_for(budgeted_cents, actual_cents)
+    end
+
+    def state
+      BudgetLine.state_for(budgeted_cents, actual_cents)
     end
   end
 
@@ -19,7 +42,7 @@ class BudgetOverview
   end
 
   def lines
-    @lines ||= budget.lines.to_a
+    @lines ||= BudgetLine.where(budget_id: budget.id).to_a
   end
 
   # Padres en su orden; dentro, las hijas con partida en el suyo
@@ -27,11 +50,11 @@ class BudgetOverview
     @rows ||= begin
       by_category = lines.index_by(&:category_id)
       roots.filter_map do |root|
-        children = children_of(root).filter_map { |child| by_category[child.id] && Row.new(child, by_category[child.id], []) }
+        children = children_of(root).filter_map { |child| by_category[child.id] && line_row(child, by_category[child.id]) }
         if children.any?
-          Row.new(root, nil, children)
+          Row.new(root, nil, children, nil)
         elsif by_category[root.id]
-          Row.new(root, by_category[root.id], [])
+          line_row(root, by_category[root.id])
         end
       end
     end
@@ -39,6 +62,21 @@ class BudgetOverview
 
   def budgeted_cents
     lines.sum(&:amount_cents)
+  end
+
+  # Gastado en las categorías con partida
+  def spent_in_lines_cents
+    rows.sum(&:actual_cents)
+  end
+
+  def remaining_cents
+    budgeted_cents - spent_in_lines_cents
+  end
+
+  # Gasto del mes en otras monedas, que no entra: { "USD" => 12000 }
+  def other_currency_spend
+    @other_currency_spend ||= spending.where.not(currency: budget.currency).group("transactions.currency").sum(:amount_cents)
+      .transform_values(&:-@).reject { |_, cents| cents.zero? }
   end
 
   # Para "Añadir partida": hojas de gasto activas sin partida este mes, por padre
@@ -52,6 +90,25 @@ class BudgetOverview
   end
 
   private
+    def line_row(category, line)
+      Row.new(category, line, [], spent_by_category.fetch(category.id, 0))
+    end
+
+    # Gasto neto por categoría en la moneda del presupuesto, en una consulta
+    def spent_by_category
+      @spent_by_category ||= spending.where(currency: budget.currency).group("transactions.category_id").sum(:amount_cents)
+        .transform_values(&:-@)
+    end
+
+    # Movimientos de gasto reales del mes: categoría de gasto, o sin categoría y
+    # en negativo (ADR-0014 H)
+    def spending
+      Transaction.actual.income_and_expense
+        .where(household_id: budget.household_id, date: budget.month_range)
+        .left_joins(:category)
+        .where("categories.kind = 'expense' OR (transactions.category_id IS NULL AND transactions.amount_cents < 0)")
+    end
+
     # Todas las de gasto del hogar (también las archivadas: pueden tener partida de antes)
     def categories
       @categories ||= Category.where(household_id: budget.household_id).expense.ordered.to_a

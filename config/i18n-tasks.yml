@@ -53,6 +53,8 @@ ignore_unused:
   - "recurring_payments.status_actions.*"
   - "recurring_payments.statuses.edit.{title,delete,keep}.*"
   - "recurring_payments.statuses.update.*"
+  - "budgets.states.*"
+  - "budgets.lines.summary.*"
   # Claves dinámicas: t("imports.new.problems.#{problem}"), t("imports.row.kinds.#{kind}")
   - "imports.new.problems.*"
   - "imports.row.kinds.*"

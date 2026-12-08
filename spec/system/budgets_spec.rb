@@ -75,17 +75,22 @@ RSpec.describe "Budgets", type: :system do
     expect(page).to have_content("450,00 €")
   end
 
-  it "cabe en móvil sin scroll horizontal" do
+  it "cabe en móvil sin scroll horizontal, con partidas en cada estado (US-0303)" do
     budget = household.budgets.create!(month: Date.new(2026, 12, 1))
-    household.categories.expense.active.where(parent_id: nil).limit(6).each_with_index do |category, index|
+    account = create(:account, household: household, name: "Corriente")
+    # Gastado: sin usar, en rango, cerca del límite, excedido
+    spent = [ 0, 4_000, 17_000, 23_000 ]
+    household.categories.expense.active.where(parent_id: nil).limit(4).each_with_index do |category, index|
       leaf = household.categories.find_by(parent_id: category.id) || category
-      budget.lines.create!(category_id: leaf.id, amount_input: (100 + index * 25).to_s)
+      budget.lines.create!(category_id: leaf.id, amount_input: "200")
+      create(:transaction, account: account, category: leaf, amount_cents: -spent[index], date: Date.new(2026, 12, 3)) if spent[index].positive?
     end
 
     emulate_mobile
     sign_in
     visit budget_path("2026-12")
     expect(page).to have_content(I18n.t("budgets.lines.title"))
+    %w[ unused on_track warning over ].each { |state| expect(page).to have_css("[data-state=#{state}]") }
     expect_no_horizontal_scroll
     page.save_screenshot(Rails.root.join("tmp/capybara/budget_390.png").to_s) if ENV["SCREENSHOTS"]
   end
