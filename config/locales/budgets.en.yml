@@ -44,7 +44,6 @@ en:
       add: Add line
       amount: Amount
       amount_for: Amount for %{name}
-      budgeted: Budgeted
       cancel: Cancel
       category: Category
       choose: Choose a category
@@ -56,12 +55,22 @@ en:
       edit: Edit
       edit_named: Edit the line for %{name}
       empty: No lines yet. Add the expense categories you want to track this month.
+      other_currencies: 'Not in the budget (no conversion until F6): spending in other currencies of %{amounts}.'
       parent_sum: Sum of its subcategories' lines
       remove: Remove line
       save: Save
+      summary:
+        budgeted: Budgeted
+        remaining: Left
+        spent: Spent
       title: Lines
       update:
         success: Line for %{name} updated.
+    progress:
+      label: "%{percent} spent"
+      over_by: Over by %{amount}
+      remaining: "%{amount} left"
+      spent_of: "%{spent} of %{budgeted}"
     show:
       copy: Copy from %{month}
       copy_missing: Add the missing lines from %{month}
@@ -72,5 +81,10 @@ en:
       next: Go to %{month}
       previous: Go to %{month}
       title: Budget
+    states:
+      on_track: On track
+      over: Over
+      unused: Unused
+      warning: Near the limit
     update:
       success: Budget updated.

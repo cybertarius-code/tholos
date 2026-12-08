@@ -4,6 +4,11 @@
 class BudgetLine < ApplicationRecord
   include ConstraintViolationErrors
 
+  # Estado inteligente (PRD-F3 §5, US-0303): por debajo del 80 % en rango, del
+  # 80 al 100 % cerca del límite, por encima excedido; sin gasto, sin usar
+  STATES = %w[ on_track warning over unused ].freeze
+  WARNING_PERCENT = 80
+
   belongs_to :budget
   belongs_to :category
 
@@ -27,6 +32,23 @@ class BudgetLine < ApplicationRecord
 
   def amount_input=(value)
     @amount_input = value.to_s.strip
+  end
+
+  # % gastado sobre lo presupuestado, o nil si la partida es de 0 €
+  def self.percent_for(budgeted_cents, actual_cents)
+    return if budgeted_cents.zero?
+
+    Rational(actual_cents * 100, budgeted_cents)
+  end
+
+  def self.state_for(budgeted_cents, actual_cents)
+    return "unused" unless actual_cents.positive?
+
+    percent = percent_for(budgeted_cents, actual_cents)
+    if percent.nil? || percent > 100 then "over"
+    elsif percent >= WARNING_PERCENT then "warning"
+    else "on_track"
+    end
   end
 
   # Categorías que admiten partida: de gasto, activas y sin hijas (ni archivadas)
