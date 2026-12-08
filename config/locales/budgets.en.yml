@@ -7,6 +7,7 @@ en:
         month: Month
         notes: Notes
       budget_line:
+        account_id: Account
         amount: Amount
         category_id: Category
     errors:
@@ -20,8 +21,15 @@ en:
               taken: already has a budget
         budget_line:
           attributes:
+            account_id:
+              closed: is closed
+              currency_mismatch: is not in the budget currency
+              taken: already has a line this month
+              wrong_kind: is not a savings, investment, credit card or loan account
             amount:
               must_not_be_negative: cannot be negative
+            base:
+              category_or_account: A line has either a category or an account, not both or neither
             category_id:
               archived: is archived
               has_children: has subcategories; budget each one separately
@@ -83,6 +91,12 @@ en:
       over_by: Over by %{amount}
       remaining: "%{amount} left"
       spent_of: "%{spent} of %{budgeted}"
+    savings:
+      account: Account
+      choose: Choose an account
+      intro: What you want to move this month to your savings and investment accounts and to your card or loans. They are transfers, so they do not count as spending.
+      no_accounts: You have no open savings, investment, credit card or loan accounts in the budget currency.
+      title: Savings and debt
     show:
       copy: Copy from %{month}
       copy_missing: Add the missing lines from %{month}

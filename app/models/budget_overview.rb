@@ -35,14 +35,43 @@ class BudgetOverview
     end
   end
 
+  # Partida por cuenta destino (US-0310): ahorro, inversión o deuda
+  AccountRow = Data.define(:account, :line, :actual_cents) do
+    def budgeted_cents = line.amount_cents
+    def remaining_cents = budgeted_cents - actual_cents
+    def percent = BudgetLine.percent_for(budgeted_cents, actual_cents)
+    def state = BudgetLine.state_for(budgeted_cents, actual_cents)
+  end
+
   attr_reader :budget
 
   def initialize(budget)
     @budget = budget
   end
 
+  # Partidas por categoría (el gasto)
   def lines
-    @lines ||= BudgetLine.where(budget_id: budget.id).to_a
+    @lines ||= all_lines.select(&:category_id)
+  end
+
+  # Partidas por cuenta destino, en el orden de las cuentas. El real es lo que
+  # entra en la cuenta por transferencias en el mes, con signo: sacar del
+  # ahorro resta (US-0310). Fuera del total de gasto presupuestado.
+  def account_rows
+    @account_rows ||= begin
+      account_lines = all_lines.select(&:account_id)
+      accounts = Account.where(id: account_lines.map(&:account_id)).ordered.to_a
+      received = Transaction.actual.where(account_id: accounts.map(&:id), date: budget.month_range)
+        .where.not(transfer_id: nil).group(:account_id).sum(:amount_cents)
+      by_account = account_lines.index_by(&:account_id)
+      accounts.map { |account| AccountRow.new(account, by_account[account.id], received.fetch(account.id, 0)) }
+    end
+  end
+
+  # Para añadir una partida de ahorro o deuda: las cuentas elegibles sin partida
+  def available_accounts
+    taken = all_lines.filter_map(&:account_id)
+    BudgetLine.eligible_accounts(Household.find(budget.household_id), budget.currency).where.not(id: taken).ordered.to_a
   end
 
   # Padres en su orden; dentro, las hijas con partida en el suyo
@@ -110,6 +139,10 @@ class BudgetOverview
   end
 
   private
+    def all_lines
+      @all_lines ||= BudgetLine.where(budget_id: budget.id).to_a
+    end
+
     def line_row(category, line)
       Row.new(category, line, [], spent_by_category.fetch(category.id, 0))
     end

@@ -150,4 +150,24 @@ RSpec.describe "Budgets", type: :request do
       expect(response.body).to include(I18n.t("activerecord.errors.models.budget.attributes.income_goal.must_not_be_negative"))
     end
   end
+
+  describe "ahorro y deuda (US-0310)" do
+    let!(:budget) { household.budgets.create!(month: Date.new(2026, 11, 1)) }
+    let!(:savings) { create(:account, household: household, name: "Ahorro Naranja", kind: "savings") }
+    let!(:checking) { create(:account, household: household, name: "Corriente") }
+
+    it "añade una partida por cuenta y la muestra en su sección, fuera del gasto" do
+      post budget_lines_path(budget), params: { budget_line: { account_id: savings.id, amount_input: "300" } }
+      expect(BudgetLine.where(budget_id: budget.id).sole).to have_attributes(account_id: savings.id, category_id: nil)
+
+      get budget_path(budget)
+      expect(response.body).to include(I18n.t("budgets.savings.title"), "Ahorro Naranja", "300,00 €")
+      expect(response.body).not_to include(%(<option value="#{checking.id}"))
+    end
+
+    it "una cuenta corriente no se admite" do
+      post budget_lines_path(budget), params: { budget_line: { account_id: checking.id, amount_input: "300" } }
+      expect(flash[:error]).to include(I18n.t("activerecord.errors.models.budget_line.attributes.account_id.wrong_kind"))
+    end
+  end
 end

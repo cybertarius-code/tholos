@@ -9,6 +9,8 @@ class Account < ApplicationRecord
   has_many :imports, dependent: :delete_all
   # Una cuenta con pagos recurrentes (de origen o de destino) no se borra
   has_many :recurring_payments, dependent: :restrict_with_error
+  # Partidas de ahorro o deuda (US-0310); una cuenta solo se borra sin movimientos
+  has_many :budget_lines, dependent: :delete_all
   has_many :incoming_recurring_payments, class_name: "RecurringPayment", foreign_key: :to_account_id,
     inverse_of: :to_account, dependent: :restrict_with_error
 
