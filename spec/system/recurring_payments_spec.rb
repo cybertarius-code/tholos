@@ -21,7 +21,9 @@ RSpec.describe "Recurring payments", type: :system do
   def open_form
     sign_in
     within("aside") { click_link I18n.t("navigation.recurring_payments") }
+    expect(page).to have_current_path(recurring_payments_path)
     click_link I18n.t("recurring_payments.index.new")
+    expect(page).to have_current_path(new_recurring_payment_path)
   end
 
   it "da de alta una suscripción mensual (US-0201)" do

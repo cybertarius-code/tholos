@@ -1,0 +1,128 @@
+---
+en:
+  activerecord:
+    attributes:
+      budget:
+        income_goal: Income goal
+        month: Month
+        notes: Notes
+      budget_line:
+        account_id: Account
+        amount: Amount
+        category_id: Category
+    errors:
+      models:
+        budget:
+          attributes:
+            income_goal:
+              must_not_be_negative: cannot be negative
+              not_a_number: is not a valid amount
+            month:
+              taken: already has a budget
+        budget_line:
+          attributes:
+            account_id:
+              closed: is closed
+              currency_mismatch: is not in the budget currency
+              taken: already has a line this month
+              wrong_kind: is not a savings, investment, credit card or loan account
+            amount:
+              must_not_be_negative: cannot be negative
+            base:
+              category_or_account: A line has either a category or an account, not both or neither
+            category_id:
+              archived: is archived
+              has_children: has subcategories; budget each one separately
+              not_expense: is not an expense category
+              taken: already has a line this month
+    models:
+      budget: Budget
+      budget_line: Budget line
+  budgets:
+    copies:
+      create:
+        no_previous: There is no earlier budget; this month starts empty.
+        skipped: 'Skipped because their category is archived or now has subcategories: %{names}.'
+        success:
+          one: Copied 1 line from %{month}.
+          other: Copied %{count} lines from %{month}.
+          zero: There were no new lines to copy from %{month}.
+    create:
+      success: Budget for %{month} created.
+    income_goal:
+      amount: Goal (%{currency})
+      change: Change the goal
+      help: Only income in the budget currency counts; leave it empty to remove it.
+      missing: "%{amount} to go"
+      other_currencies: 'Not counted (no conversion until F6): income in other currencies of %{amounts}.'
+      progress: "%{income} of %{goal}"
+      reached: Goal exceeded by %{amount}
+      save: Save
+      set: Set an income goal
+      title: Income goal
+    lines:
+      add: Add line
+      amount: Amount
+      amount_for: Amount for %{name}
+      cancel: Cancel
+      category: Category
+      choose: Choose a category
+      create:
+        success: Line for %{name} added.
+      destroy:
+        success: Line for %{name} removed.
+      destroy_confirm: Remove the line for %{name}?
+      edit: Edit
+      edit_named: Edit the line for %{name}
+      empty: No lines yet. Add the expense categories you want to track this month.
+      other_currencies: 'Not in the budget (no conversion until F6): spending in other currencies of %{amounts}.'
+      parent_sum: Sum of its subcategories' lines
+      remove: Remove line
+      save: Save
+      summary:
+        budgeted: Budgeted
+        remaining: Left
+        spent: Spent
+        unbudgeted: Unbudgeted
+      title: Lines
+      update:
+        success: Line for %{name} updated.
+    progress:
+      label: "%{percent} spent"
+      over_by: Over by %{amount}
+      remaining: "%{amount} left"
+      spent_of: "%{spent} of %{budgeted}"
+    savings:
+      account: Account
+      choose: Choose an account
+      intro: What you want to move this month to your savings and investment accounts and to your card or loans. They are transfers, so they do not count as spending.
+      no_accounts: You have no open savings, investment, credit card or loan accounts in the budget currency.
+      title: Savings and debt
+    show:
+      copy: Copy from %{month}
+      copy_missing: Add the missing lines from %{month}
+      create: Create the budget
+      create_empty: Create empty
+      empty: There is no budget for %{month} yet.
+      month_nav: Change month
+      next: Go to %{month}
+      previous: Go to %{month}
+      title: Budget
+    states:
+      on_track: On track
+      over: Over
+      unused: Unused
+      warning: Near the limit
+    unbudgeted:
+      budget_it: Budget %{name}
+      categorize: categorize
+      empty: All of this month's spending has a line.
+      general: "%{name} (general)"
+      movements:
+        one: 1 movement
+        other: "%{count} movements"
+      no_category: No category
+      no_payee: No payee
+      title: Unbudgeted spending
+    update:
+      success: Budget updated.

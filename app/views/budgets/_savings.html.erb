@@ -1,0 +1,33 @@
+<%# Ahorro y deuda (US-0310): partidas por cuenta destino, fuera del gasto. Locals: overview %>
+<% budget = overview.budget %>
+<section aria-labelledby="budget_savings_title" class="mt-8">
+  <h2 id="budget_savings_title" class="text-lg font-semibold text-ink dark:text-slate-100"><%= t("budgets.savings.title") %></h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t("budgets.savings.intro") %></p>
+
+  <% if overview.account_rows.any? %>
+    <ul class="mt-3 divide-y divide-line">
+      <% overview.account_rows.each do |row| %>
+        <li class="py-3"><%= render "budgets/account_line", row: row, budget: budget %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if overview.available_accounts.any? %>
+    <%= form_with model: BudgetLine.new, url: budget_lines_path(budget), class: "mt-4 flex flex-wrap items-end gap-3 rounded-lg border border-line p-3" do |form| %>
+      <div class="min-w-48 flex-1">
+        <%= form.label :account_id, t("budgets.savings.account"), class: "block text-sm font-medium text-ink dark:text-slate-100" %>
+        <%= form.select :account_id, overview.available_accounts.map { |account| [ "#{account.name} · #{account_kind_label(account)}", account.id ] },
+              { prompt: t("budgets.savings.choose") }, required: true,
+              class: "mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink dark:bg-slate-900 dark:text-slate-100" %>
+      </div>
+      <div class="w-36">
+        <%= form.label :amount_input, t("budgets.lines.amount"), for: "savings_amount_input", class: "block text-sm font-medium text-ink dark:text-slate-100" %>
+        <%= form.text_field :amount_input, id: "savings_amount_input", required: true, inputmode: "decimal", autocomplete: "off",
+              class: "mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-sm tabular-nums text-ink dark:bg-slate-900 dark:text-slate-100" %>
+      </div>
+      <%= render ButtonComponent.new(type: "submit") do %><%= t("budgets.lines.add") %><% end %>
+    <% end %>
+  <% elsif overview.account_rows.empty? %>
+    <p class="mt-3 text-sm text-slate-600 dark:text-slate-400"><%= t("budgets.savings.no_accounts") %></p>
+  <% end %>
+</section>

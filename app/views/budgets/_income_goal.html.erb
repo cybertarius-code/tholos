@@ -1,0 +1,50 @@
+<%# Objetivo de ingresos del mes (US-0304). Locals: overview %>
+<% budget = overview.budget %>
+<% money = ->(cents, currency = budget.currency) { MoneyComponent.new(cents: cents, currency: currency).formatted_amount } %>
+<section aria-labelledby="income_goal_title" class="mt-6 rounded-lg border border-line p-4">
+  <h2 id="income_goal_title" class="text-base font-semibold text-ink dark:text-slate-100"><%= t("budgets.income_goal.title") %></h2>
+
+  <% if budget.income_goal_cents_in_database %>
+    <% percent = overview.income_percent %>
+    <% missing = budget.income_goal_cents_in_database - overview.income_cents %>
+    <div data-income-goal>
+      <p class="mt-2 text-sm tabular-nums text-ink dark:text-slate-100">
+        <%= t("budgets.income_goal.progress", income: money.call(overview.income_cents), goal: money.call(budget.income_goal_cents_in_database)) %>
+        <% if percent %>· <%= number_to_percentage(percent, precision: 0) %><% end %>
+      </p>
+      <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-slate-800" role="progressbar"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= [ percent.to_f.round, 100 ].min.clamp(0, 100) %>"
+           aria-label="<%= t("budgets.income_goal.title") %>">
+        <div class="h-full rounded-full bg-income" style="width: <%= percent.to_f.clamp(0, 100).round(1) %>%"></div>
+      </div>
+      <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+        <%= missing.positive? ? t("budgets.income_goal.missing", amount: money.call(missing)) : t("budgets.income_goal.reached", amount: money.call(-missing)) %>
+      </p>
+    </div>
+  <% end %>
+
+  <% if overview.other_currency_income.any? %>
+    <p role="note" class="mt-2 text-xs text-slate-600 dark:text-slate-400">
+      <%= t("budgets.income_goal.other_currencies", amounts: overview.other_currency_income.map { |currency, cents| money.call(cents, currency) }.to_sentence) %>
+    </p>
+  <% end %>
+
+  <details class="mt-3" <%= "open" if budget.errors[:income_goal].any? %>>
+    <summary class="inline-flex min-h-9 cursor-pointer items-center text-sm font-medium text-ink underline decoration-line underline-offset-4 dark:text-slate-100">
+      <%= budget.income_goal_cents_in_database ? t("budgets.income_goal.change") : t("budgets.income_goal.set") %>
+    </summary>
+    <%= form_with model: budget, url: budget_path(budget), method: :patch, class: "mt-2 flex flex-wrap items-end gap-2" do |form| %>
+      <div>
+        <%= form.label :income_goal_input, t("budgets.income_goal.amount", currency: budget.currency), class: "block text-sm font-medium text-ink dark:text-slate-100" %>
+        <%= form.text_field :income_goal_input, inputmode: "decimal", autocomplete: "off",
+              aria: { describedby: "income_goal_help" },
+              class: "mt-1 block min-h-11 w-40 rounded-md border border-line bg-surface px-3 text-sm tabular-nums text-ink dark:bg-slate-900 dark:text-slate-100" %>
+      </div>
+      <%= render ButtonComponent.new(type: "submit", size: :small) do %><%= t("budgets.income_goal.save") %><% end %>
+      <p id="income_goal_help" class="w-full text-xs text-slate-600 dark:text-slate-400"><%= t("budgets.income_goal.help") %></p>
+      <% if budget.errors[:income_goal].any? %>
+        <p class="w-full text-sm text-error" role="alert"><%= budget.errors.full_messages_for(:income_goal).to_sentence %></p>
+      <% end %>
+    <% end %>
+  </details>
+</section>

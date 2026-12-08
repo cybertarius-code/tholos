@@ -30,6 +30,13 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
     sign_in_as(User.find_by!(email_address: "perf@tholos.local"))
   end
 
+  # Presupuesto de noviembre con una partida por cada categoría elegible
+  def with_budget
+    budget = household.budgets.create!(month: Date.new(2026, 11, 1))
+    BudgetLine.eligible_categories(household).each { |category| budget.lines.create!(category: category, amount_cents: 10_000) }
+    true
+  end
+
   def queries_for(path)
     queries = []
     callback = lambda do |*, payload|
@@ -49,7 +56,8 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
     "Cuentas" => ->(_) { accounts_path },
     "Detalle de una cuenta" => ->(spec) { account_path(spec.account) },
     "Dashboard con los vencimientos de 30 días (US-0202)" => ->(_) { dashboard_path(dias: 30) },
-    "Calendario de vencimientos (US-0202)" => ->(_) { recurring_payments_calendar_path }
+    "Calendario de vencimientos (US-0202)" => ->(_) { recurring_payments_calendar_path },
+    "Presupuesto del mes con todas las partidas (IT-09)" => ->(spec) { spec.with_budget && budget_path("2026-11") }
   }.each do |page, path|
     it "#{page}: menos de #{MAX_QUERIES} consultas" do
       queries = queries_for(instance_exec(self, &path))

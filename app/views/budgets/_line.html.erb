@@ -1,0 +1,15 @@
+<%# Una partida, editable en línea (Turbo Frame), con su progreso (US-0303). Locals: row, budget %>
+<% line = row.line %>
+<% category = row.category %>
+<%= turbo_frame_tag dom_id(line) do %>
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+    <span class="text-ink dark:text-slate-100"><% if category.root? %><%= category.emoji %> <% end %><%= category.name %></span>
+    <span class="flex items-center gap-2">
+      <span class="font-medium tabular-nums"><%= MoneyComponent.new(cents: line.amount_cents, currency: budget.currency).formatted_amount %></span>
+      <%= link_to t("budgets.lines.edit"), edit_budget_line_path(budget, line),
+            aria: { label: t("budgets.lines.edit_named", name: category.name) },
+            class: "inline-flex min-h-9 items-center rounded-md px-2 text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink dark:text-slate-100" %>
+    </span>
+  </div>
+  <%= render "budgets/progress", row: row, currency: budget.currency %>
+<% end %>

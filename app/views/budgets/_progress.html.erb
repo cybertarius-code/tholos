@@ -1,0 +1,25 @@
+<%# Barra de progreso de una partida (US-0303). Locals: row (BudgetOverview::Row o similar), currency %>
+<% bar = { "on_track" => "bg-success", "warning" => "bg-warning", "over" => "bg-error", "unused" => "bg-stone-300 dark:bg-slate-600" }.fetch(row.state) %>
+<% badge = { "on_track" => :success, "warning" => :warning, "over" => :error, "unused" => :neutral }.fetch(row.state) %>
+<div class="mt-1.5" data-state="<%= row.state %>">
+  <div class="h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-slate-800" role="progressbar"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= [ row.percent.to_f.round, 100 ].min %>"
+       aria-label="<%= t("budgets.progress.label", percent: row.percent ? number_to_percentage(row.percent, precision: 0) : "—") %>">
+    <div class="h-full rounded-full <%= bar %>" style="width: <%= [ row.percent.to_f, 100 ].min.clamp(0, 100).round(1) %>%"></div>
+  </div>
+  <div class="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+    <span class="tabular-nums">
+      <%= t("budgets.progress.spent_of", spent: MoneyComponent.new(cents: row.actual_cents, currency: currency).formatted_amount,
+                                         budgeted: MoneyComponent.new(cents: row.budgeted_cents, currency: currency).formatted_amount) %>
+      · <%= row.percent ? number_to_percentage(row.percent, precision: 0) : "—" %>
+    </span>
+    <span class="flex items-center gap-2">
+      <span class="tabular-nums <%= "font-medium text-error" if row.remaining_cents.negative? %>">
+        <%= row.remaining_cents.negative? ?
+              t("budgets.progress.over_by", amount: MoneyComponent.new(cents: -row.remaining_cents, currency: currency).formatted_amount) :
+              t("budgets.progress.remaining", amount: MoneyComponent.new(cents: row.remaining_cents, currency: currency).formatted_amount) %>
+      </span>
+      <%= render BadgeComponent.new(variant: badge) do %><%= t("budgets.states.#{row.state}") %><% end %>
+    </span>
+  </div>
+</div>

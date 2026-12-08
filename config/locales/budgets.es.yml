@@ -1,0 +1,128 @@
+---
+es:
+  activerecord:
+    attributes:
+      budget:
+        income_goal: Objetivo de ingresos
+        month: Mes
+        notes: Notas
+      budget_line:
+        account_id: Cuenta
+        amount: Importe
+        category_id: Categoría
+    errors:
+      models:
+        budget:
+          attributes:
+            income_goal:
+              must_not_be_negative: no puede ser negativo
+              not_a_number: no es un importe válido
+            month:
+              taken: ya tiene presupuesto
+        budget_line:
+          attributes:
+            account_id:
+              closed: está cerrada
+              currency_mismatch: no está en la moneda del presupuesto
+              taken: ya tiene partida este mes
+              wrong_kind: no es de ahorro, inversión, tarjeta ni préstamo
+            amount:
+              must_not_be_negative: no puede ser negativo
+            base:
+              category_or_account: Una partida lleva una categoría o una cuenta, no las dos ni ninguna
+            category_id:
+              archived: está archivada
+              has_children: tiene subcategorías; presupuesta cada una por separado
+              not_expense: no es de gasto
+              taken: ya tiene partida este mes
+    models:
+      budget: Presupuesto
+      budget_line: Partida
+  budgets:
+    copies:
+      create:
+        no_previous: No hay ningún presupuesto anterior; este mes empieza vacío.
+        skipped: 'Omitidas porque su categoría está archivada o ahora tiene subcategorías: %{names}.'
+        success:
+          one: Copiada 1 partida de %{month}.
+          other: Copiadas %{count} partidas de %{month}.
+          zero: No había partidas nuevas que copiar de %{month}.
+    create:
+      success: Presupuesto de %{month} creado.
+    income_goal:
+      amount: Objetivo (%{currency})
+      change: Cambiar el objetivo
+      help: Solo cuentan los ingresos en la moneda del presupuesto; déjalo vacío para quitarlo.
+      missing: Faltan %{amount}
+      other_currencies: 'No cuentan (sin conversión hasta F6): ingresos en otras monedas por %{amounts}.'
+      progress: "%{income} de %{goal}"
+      reached: Objetivo superado en %{amount}
+      save: Guardar
+      set: Fijar un objetivo de ingresos
+      title: Objetivo de ingresos
+    lines:
+      add: Añadir partida
+      amount: Importe
+      amount_for: Importe de %{name}
+      cancel: Cancelar
+      category: Categoría
+      choose: Elige una categoría
+      create:
+        success: Partida de %{name} añadida.
+      destroy:
+        success: Partida de %{name} quitada.
+      destroy_confirm: "¿Quitar la partida de %{name}?"
+      edit: Editar
+      edit_named: Editar la partida de %{name}
+      empty: Todavía no hay partidas. Añade las categorías de gasto que quieras controlar este mes.
+      other_currencies: 'No entran en el presupuesto (sin conversión hasta F6): gastos en otras monedas por %{amounts}.'
+      parent_sum: Suma de las partidas de sus subcategorías
+      remove: Quitar partida
+      save: Guardar
+      summary:
+        budgeted: Presupuestado
+        remaining: Queda
+        spent: Gastado
+        unbudgeted: No presupuestado
+      title: Partidas
+      update:
+        success: Partida de %{name} actualizada.
+    progress:
+      label: Gastado el %{percent}
+      over_by: Excedido en %{amount}
+      remaining: Quedan %{amount}
+      spent_of: "%{spent} de %{budgeted}"
+    savings:
+      account: Cuenta
+      choose: Elige una cuenta
+      intro: Lo que quieres llevar este mes a tus cuentas de ahorro e inversión y a la tarjeta o los préstamos. Son transferencias, así que no suman al gasto.
+      no_accounts: No tienes cuentas abiertas de ahorro, inversión, tarjeta o préstamo en la moneda del presupuesto.
+      title: Ahorro y deuda
+    show:
+      copy: Copiar de %{month}
+      copy_missing: Añadir las partidas que falten de %{month}
+      create: Crear el presupuesto
+      create_empty: Crear vacío
+      empty: Todavía no hay presupuesto de %{month}.
+      month_nav: Cambiar de mes
+      next: Ir a %{month}
+      previous: Ir a %{month}
+      title: Presupuesto
+    states:
+      on_track: En rango
+      over: Excedido
+      unused: Sin usar
+      warning: Cerca del límite
+    unbudgeted:
+      budget_it: Presupuestar %{name}
+      categorize: categorizar
+      empty: Todo el gasto del mes tiene partida.
+      general: "%{name} (general)"
+      movements:
+        one: 1 movimiento
+        other: "%{count} movimientos"
+      no_category: Sin categoría
+      no_payee: Sin beneficiario
+      title: Gastos no presupuestados
+    update:
+      success: Presupuesto actualizado.

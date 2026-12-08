@@ -36,6 +36,9 @@ es:
         success: "«%{name}» archivada. Ya no se ofrece en los formularios."
       destroy:
         success: "«%{name}» desarchivada."
+    budget_lines_moved:
+      one: La partida de presupuesto de su categoría padre pasa a %{name} (1 mes).
+      other: Las partidas de presupuesto de su categoría padre pasan a %{name} (%{count} meses).
     colors:
       copper: Cobre
       gold: Oro
