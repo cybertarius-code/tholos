@@ -73,6 +73,26 @@ class BudgetOverview
     budgeted_cents - spent_in_lines_cents
   end
 
+  # Ingresos reales del mes en la moneda del presupuesto (US-0304): categorías
+  # de ingreso, o sin categoría y en positivo, con signo (un ingreso negativo resta)
+  def income_cents
+    @income_cents ||= incoming.where(currency: budget.currency).sum(:amount_cents)
+  end
+
+  # % del objetivo de ingresos, o nil sin objetivo (o con objetivo de 0 €)
+  def income_percent
+    goal = budget.income_goal_cents
+    return if goal.nil? || goal.zero?
+
+    Rational(income_cents * 100, goal)
+  end
+
+  # Ingresos del mes en otras monedas, que no cuentan para el objetivo
+  def other_currency_income
+    @other_currency_income ||= incoming.where.not(currency: budget.currency).group("transactions.currency").sum(:amount_cents)
+      .reject { |_, cents| cents.zero? }
+  end
+
   # Gasto del mes en otras monedas, que no entra: { "USD" => 12000 }
   def other_currency_spend
     @other_currency_spend ||= spending.where.not(currency: budget.currency).group("transactions.currency").sum(:amount_cents)
@@ -107,6 +127,13 @@ class BudgetOverview
         .where(household_id: budget.household_id, date: budget.month_range)
         .left_joins(:category)
         .where("categories.kind = 'expense' OR (transactions.category_id IS NULL AND transactions.amount_cents < 0)")
+    end
+
+    def incoming
+      Transaction.actual.income_and_expense
+        .where(household_id: budget.household_id, date: budget.month_range)
+        .left_joins(:category)
+        .where("categories.kind = 'income' OR (transactions.category_id IS NULL AND transactions.amount_cents > 0)")
     end
 
     # Todas las de gasto del hogar (también las archivadas: pueden tener partida de antes)

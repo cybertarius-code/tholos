@@ -15,6 +15,7 @@ en:
           attributes:
             income_goal:
               must_not_be_negative: cannot be negative
+              not_a_number: is not a valid amount
             month:
               taken: already has a budget
         budget_line:
@@ -40,6 +41,17 @@ en:
           zero: There were no new lines to copy from %{month}.
     create:
       success: Budget for %{month} created.
+    income_goal:
+      amount: Goal (%{currency})
+      change: Change the goal
+      help: Only income in the budget currency counts; leave it empty to remove it.
+      missing: "%{amount} to go"
+      other_currencies: 'Not counted (no conversion until F6): income in other currencies of %{amounts}.'
+      progress: "%{income} of %{goal}"
+      reached: Goal exceeded by %{amount}
+      save: Save
+      set: Set an income goal
+      title: Income goal
     lines:
       add: Add line
       amount: Amount
