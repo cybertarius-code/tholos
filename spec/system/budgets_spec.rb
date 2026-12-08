@@ -75,6 +75,23 @@ RSpec.describe "Budgets", type: :system do
     expect(page).to have_content("450,00 €")
   end
 
+  it "fija el objetivo de ingresos y ve el progreso (US-0304)" do
+    household.budgets.create!(month: Date.new(2026, 12, 1))
+    account = create(:account, household: household, name: "Corriente")
+    salary = household.categories.find_by!(kind: "income", parent_id: nil, name: "Nómina")
+    create(:transaction, account: account, category: salary, amount_cents: 210_000, date: Date.new(2026, 12, 1))
+
+    sign_in
+    visit budget_path("2026-12")
+    find("summary", text: I18n.t("budgets.income_goal.set")).click
+    fill_in I18n.t("budgets.income_goal.amount", currency: "EUR"), with: "3.000"
+    click_button I18n.t("budgets.income_goal.save")
+
+    expect(page).to have_content(I18n.t("budgets.update.success"))
+    expect(page).to have_content("2.100,00 € de 3.000,00 € · 70 %")
+    expect(page).to have_content(I18n.t("budgets.income_goal.missing", amount: "900,00 €"))
+  end
+
   it "cabe en móvil sin scroll horizontal, con partidas en cada estado (US-0303)" do
     budget = household.budgets.create!(month: Date.new(2026, 12, 1))
     account = create(:account, household: household, name: "Corriente")

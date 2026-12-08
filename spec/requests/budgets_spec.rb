@@ -120,4 +120,34 @@ RSpec.describe "Budgets", type: :request do
       expect(flash[:info]).to eq(I18n.t("budgets.copies.create.no_previous"))
     end
   end
+
+  describe "objetivo de ingresos (US-0304)" do
+    let!(:budget) { household.budgets.create!(month: Date.new(2026, 11, 1)) }
+
+    it "sin objetivo no hay tarjeta de progreso, solo la opción de fijarlo" do
+      get budget_path(budget)
+      expect(response.body).to include(I18n.t("budgets.income_goal.set"))
+      expect(response.body).not_to include("data-income-goal")
+    end
+
+    it "fija el objetivo y muestra el progreso y lo que falta" do
+      salary = household.categories.create!(name: "Nómina", kind: "income", color: "green", icon: "salary")
+      create(:transaction, account: create(:account, household: household), category: salary, amount_cents: 210_000,
+                           date: Date.new(2026, 11, 10))
+
+      patch budget_path(budget), params: { budget: { income_goal_input: "3000" } }
+      expect(response).to redirect_to(budget_path(budget))
+
+      follow_redirect!
+      expect(response.body).to include("data-income-goal", "2.100,00 € de 3.000,00 €", "70 %",
+                                       I18n.t("budgets.income_goal.missing", amount: "900,00 €"))
+    end
+
+    it "un objetivo no válido vuelve a la página con el error" do
+      patch budget_path(budget), params: { budget: { income_goal_input: "-5" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(I18n.t("activerecord.errors.models.budget.attributes.income_goal.must_not_be_negative"))
+    end
+  end
 end

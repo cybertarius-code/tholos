@@ -36,7 +36,7 @@ class BudgetsController < ApplicationController
     end
 
     def budget_params
-      params.expect(budget: %i[ notes ])
+      params.expect(budget: %i[ income_goal_input notes ])
     end
 
     def month_name(month)

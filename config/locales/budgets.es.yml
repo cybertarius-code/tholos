@@ -15,6 +15,7 @@ es:
           attributes:
             income_goal:
               must_not_be_negative: no puede ser negativo
+              not_a_number: no es un importe válido
             month:
               taken: ya tiene presupuesto
         budget_line:
@@ -40,6 +41,17 @@ es:
           zero: No había partidas nuevas que copiar de %{month}.
     create:
       success: Presupuesto de %{month} creado.
+    income_goal:
+      amount: Objetivo (%{currency})
+      change: Cambiar el objetivo
+      help: Solo cuentan los ingresos en la moneda del presupuesto; déjalo vacío para quitarlo.
+      missing: Faltan %{amount}
+      other_currencies: 'No cuentan (sin conversión hasta F6): ingresos en otras monedas por %{amounts}.'
+      progress: "%{income} de %{goal}"
+      reached: Objetivo superado en %{amount}
+      save: Guardar
+      set: Fijar un objetivo de ingresos
+      title: Objetivo de ingresos
     lines:
       add: Añadir partida
       amount: Importe
