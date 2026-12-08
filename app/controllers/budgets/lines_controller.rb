@@ -38,15 +38,15 @@ module Budgets
       end
 
       def set_line
-        @line = @budget.lines.includes(:category).find(params[:id])
+        @line = @budget.lines.includes(:category, :account).find(params[:id])
       end
 
       def line_params
-        params.expect(budget_line: %i[ category_id amount_input ])
+        params.expect(budget_line: %i[ category_id account_id amount_input ])
       end
 
       def line_name(line)
-        Category.where(id: line.category_id).pick(:name)
+        line.category_id ? Category.where(id: line.category_id).pick(:name) : Account.where(id: line.account_id).pick(:name)
       end
   end
 end

@@ -1,6 +1,9 @@
-# Partida de un presupuesto (PRD-F3 §5, US-0301): una categoría de gasto,
-# activa y sin hijas (ADR-0015), del hogar del presupuesto. Un padre con hijas
-# no lleva partida: muestra la suma de las de sus hijas.
+# Partida de un presupuesto (PRD-F3 §5). Lleva una categoría o una cuenta
+# destino, nunca las dos ni ninguna (CHECK en la BD):
+# - Categoría (US-0301): de gasto, activa y sin hijas (ADR-0015), del hogar
+#   del presupuesto. Un padre con hijas no lleva partida: suma las de sus hijas.
+# - Cuenta destino (US-0310, ADR-0014 B): ahorro, inversión o deuda, que son
+#   transferencias sin categoría. Abierta, del hogar y en la moneda del presupuesto.
 class BudgetLine < ApplicationRecord
   include ConstraintViolationErrors
 
@@ -9,15 +12,29 @@ class BudgetLine < ApplicationRecord
   STATES = %w[ on_track warning over unused ].freeze
   WARNING_PERCENT = 80
 
+  # Cuentas que admiten partida: el ahorro y la inversión, y la deuda
+  ACCOUNT_KINDS = %w[ savings investment credit_card loan ].freeze
+
   belongs_to :budget
-  belongs_to :category
+  belongs_to :category, optional: true
+  belongs_to :account, optional: true
 
   constraint_error "index_budget_lines_on_budget_id_and_category_id", :category_id, :taken
+  constraint_error "index_budget_lines_on_budget_id_and_account_id", :account_id, :taken
   constraint_error "budget_lines_importe_no_negativo", :amount, :must_not_be_negative
+  constraint_error "budget_lines_categoria_o_cuenta", :base, :category_or_account
 
   validates :category_id, uniqueness: { scope: :budget_id }, if: :category_id?
+  validates :account_id, uniqueness: { scope: :budget_id }, if: :account_id?
+  validate :category_or_account
   validate :amount_is_valid
   validate :category_is_eligible, if: -> { category_id? && (new_record? || category_id_changed?) }
+  validate :account_is_eligible, if: -> { account_id? && (new_record? || account_id_changed?) }
+
+  # Nombre de la categoría o de la cuenta (con la asociación cargada)
+  def name
+    category_id? ? category.name : account.name
+  end
 
   before_validation :apply_amount_input
   after_save :forget_amount_input
@@ -56,6 +73,10 @@ class BudgetLine < ApplicationRecord
     household.categories.expense.active.where.not(id: Category.where.not(parent_id: nil).select(:parent_id))
   end
 
+  def self.eligible_accounts(household, currency)
+    household.accounts.open.where(kind: ACCOUNT_KINDS, currency: currency)
+  end
+
   private
     def apply_amount_input
       return unless defined?(@amount_input)
@@ -78,10 +99,33 @@ class BudgetLine < ApplicationRecord
       end
     end
 
+    def category_or_account
+      errors.add(:base, :category_or_account) unless category_id? ^ account_id?
+    end
+
+    def budget_attributes
+      @budget_attributes = nil unless @budget_attributes&.first == budget_id
+      @budget_attributes ||= [ budget_id, *Budget.where(id: budget_id).pick(:household_id, :currency) ]
+    end
+
+    def account_is_eligible
+      candidate = Account.find_by(id: account_id)
+      _, household_id, currency = budget_attributes
+      if candidate.nil? || candidate.household_id != household_id
+        errors.add(:account_id, :invalid)
+      elsif !candidate.kind.in?(ACCOUNT_KINDS)
+        errors.add(:account_id, :wrong_kind)
+      elsif candidate.closed?
+        errors.add(:account_id, :closed)
+      elsif candidate.currency != currency
+        errors.add(:account_id, :currency_mismatch)
+      end
+    end
+
     # Sin pasar por las asociaciones: con strict_loading no se cargan perezosamente
     def category_is_eligible
       candidate = Category.find_by(id: category_id)
-      household_id = Budget.where(id: budget_id).pick(:household_id)
+      household_id = budget_attributes.second
       if candidate.nil? || candidate.household_id != household_id
         errors.add(:category_id, :invalid)
       elsif !candidate.expense?

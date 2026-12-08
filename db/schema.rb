@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,13 +64,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
 
   create_table "budget_lines", force: :cascade do |t|
     t.bigint "budget_id", null: false
-    t.bigint "category_id", null: false
+    t.bigint "category_id"
     t.bigint "amount_cents", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["budget_id", "category_id"], name: "index_budget_lines_on_budget_id_and_category_id", unique: true
+    t.bigint "account_id"
+    t.index ["account_id"], name: "index_budget_lines_on_account_id"
+    t.index ["budget_id", "account_id"], name: "index_budget_lines_on_budget_id_and_account_id", unique: true, where: "(account_id IS NOT NULL)"
+    t.index ["budget_id", "category_id"], name: "index_budget_lines_on_budget_id_and_category_id", unique: true, where: "(category_id IS NOT NULL)"
     t.index ["category_id"], name: "index_budget_lines_on_category_id"
     t.check_constraint "amount_cents >= 0", name: "budget_lines_importe_no_negativo"
+    t.check_constraint "num_nonnulls(category_id, account_id) = 1", name: "budget_lines_categoria_o_cuenta"
   end
 
   create_table "budgets", force: :cascade do |t|
@@ -266,6 +270,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   add_foreign_key "accounts", "households"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "budget_lines", "accounts"
   add_foreign_key "budget_lines", "budgets", on_delete: :cascade
   add_foreign_key "budget_lines", "categories"
   add_foreign_key "budgets", "households"

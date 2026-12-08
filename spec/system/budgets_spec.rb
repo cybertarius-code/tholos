@@ -92,6 +92,26 @@ RSpec.describe "Budgets", type: :system do
     expect(page).to have_content(I18n.t("budgets.income_goal.missing", amount: "900,00 €"))
   end
 
+  it "presupuesta el ahorro de enero y ve la transferencia como real (US-0310)" do
+    checking = create(:account, household: household, name: "Corriente", opening_balance_cents: 500_000)
+    savings = create(:account, household: household, name: "Ahorro", kind: "savings")
+    household.budgets.create!(month: Date.new(2026, 12, 1))
+    Transfer.record!(household: household, from: checking, to: savings, amount_cents: 20_000, date: Date.new(2026, 12, 2))
+
+    sign_in
+    visit budget_path("2026-12")
+    select "Ahorro · #{I18n.t("accounts.kinds.savings")}", from: I18n.t("budgets.savings.account")
+    fill_in "savings_amount_input", with: "300"
+    within("section[aria-labelledby=budget_savings_title]") { click_button I18n.t("budgets.lines.add") }
+
+    within("section[aria-labelledby=budget_savings_title]") do
+      expect(page).to have_content("200,00 € de 300,00 € · 67 %")
+      expect(page).to have_content(I18n.t("budgets.states.on_track"))
+    end
+    # No suma al gasto presupuestado
+    expect(page).to have_no_css("dd", text: "300,00 €")
+  end
+
   it "cabe en móvil sin scroll horizontal, con partidas en cada estado (US-0303)" do
     budget = household.budgets.create!(month: Date.new(2026, 12, 1))
     account = create(:account, household: household, name: "Corriente")

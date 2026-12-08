@@ -2,7 +2,7 @@
   <%= form_with model: @line, url: budget_line_path(@budget, @line), method: :patch, data: { turbo_frame: "_top" },
         class: "flex flex-wrap items-end gap-2" do |form| %>
     <div class="min-w-0 flex-1">
-      <%= form.label :amount_input, t("budgets.lines.amount_for", name: @line.category.name), for: dom_id(@line, :amount), class: "block text-sm font-medium text-ink dark:text-slate-100" %>
+      <%= form.label :amount_input, t("budgets.lines.amount_for", name: @line.name), for: dom_id(@line, :amount), class: "block text-sm font-medium text-ink dark:text-slate-100" %>
       <%= form.text_field :amount_input, id: dom_id(@line, :amount), required: true, inputmode: "decimal", autocomplete: "off", autofocus: true,
             class: "mt-1 block min-h-11 w-full max-w-40 rounded-md border border-line bg-surface px-3 text-sm tabular-nums text-ink dark:bg-slate-900 dark:text-slate-100" %>
     </div>
@@ -10,6 +10,6 @@
     <%= render ButtonComponent.new(variant: :ghost, size: :small, href: budget_path(@budget)) do %><%= t("budgets.lines.cancel") %><% end %>
   <% end %>
   <%= button_to t("budgets.lines.remove"), budget_line_path(@budget, @line), method: :delete, form_class: "mt-2",
-        data: { turbo_frame: "_top", turbo_confirm: t("budgets.lines.destroy_confirm", name: @line.category.name) },
+        data: { turbo_frame: "_top", turbo_confirm: t("budgets.lines.destroy_confirm", name: @line.name) },
         class: "rounded-lg px-2 py-1 text-sm font-medium text-error hover:bg-red-50 dark:hover:bg-slate-800" %>
 <% end %>

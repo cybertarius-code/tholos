@@ -7,6 +7,7 @@ es:
         month: Mes
         notes: Notas
       budget_line:
+        account_id: Cuenta
         amount: Importe
         category_id: Categoría
     errors:
@@ -20,8 +21,15 @@ es:
               taken: ya tiene presupuesto
         budget_line:
           attributes:
+            account_id:
+              closed: está cerrada
+              currency_mismatch: no está en la moneda del presupuesto
+              taken: ya tiene partida este mes
+              wrong_kind: no es de ahorro, inversión, tarjeta ni préstamo
             amount:
               must_not_be_negative: no puede ser negativo
+            base:
+              category_or_account: Una partida lleva una categoría o una cuenta, no las dos ni ninguna
             category_id:
               archived: está archivada
               has_children: tiene subcategorías; presupuesta cada una por separado
@@ -83,6 +91,12 @@ es:
       over_by: Excedido en %{amount}
       remaining: Quedan %{amount}
       spent_of: "%{spent} de %{budgeted}"
+    savings:
+      account: Cuenta
+      choose: Elige una cuenta
+      intro: Lo que quieres llevar este mes a tus cuentas de ahorro e inversión y a la tarjeta o los préstamos. Son transferencias, así que no suman al gasto.
+      no_accounts: No tienes cuentas abiertas de ahorro, inversión, tarjeta o préstamo en la moneda del presupuesto.
+      title: Ahorro y deuda
     show:
       copy: Copiar de %{month}
       copy_missing: Añadir las partidas que falten de %{month}

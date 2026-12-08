@@ -62,20 +62,22 @@ class Budget < ApplicationRecord
   # Copia las partidas del presupuesto anterior más reciente, con los mismos
   # importes (sin arrastrar el sobrante, PRD-F3 §10). No toca las partidas que
   # este mes ya tiene y omite las que ya no son válidas (categoría archivada o
-  # que ahora tiene hijas). También el objetivo de ingresos, si no hay uno.
+  # que ahora tiene hijas, cuenta cerrada). También las partidas por cuenta
+  # destino (US-0310) y el objetivo de ingresos, si no hay uno.
   def copy_from_previous!
     source = previous
     return CopyResult.new(source: nil, copied: 0, skipped: []) unless source
 
     transaction do
-      taken = BudgetLine.where(budget_id: id).pluck(:category_id).to_set
+      taken = BudgetLine.where(budget_id: id).pluck(:category_id, :account_id).to_set
       copied = 0
       skipped = []
-      BudgetLine.where(budget_id: source.id).includes(:category).find_each do |line|
-        next if taken.include?(line.category_id)
+      BudgetLine.where(budget_id: source.id).includes(:category, :account).find_each do |line|
+        next if taken.include?([ line.category_id, line.account_id ])
 
-        copy = BudgetLine.new(budget_id: id, category_id: line.category_id, amount_cents: line.amount_cents)
-        copy.save ? copied += 1 : skipped << line.category.name
+        copy = BudgetLine.new(budget_id: id, category_id: line.category_id, account_id: line.account_id,
+                              amount_cents: line.amount_cents)
+        copy.save ? copied += 1 : skipped << line.name
       end
       update!(income_goal_cents: source.income_goal_cents) if income_goal_cents.nil? && source.income_goal_cents
       CopyResult.new(source: source, copied: copied, skipped: skipped.sort)
