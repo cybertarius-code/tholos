@@ -98,4 +98,26 @@ RSpec.describe "Budgets", type: :request do
     post categories_path, params: { category: { name: "Fruta", parent_id: groceries.id, kind: "expense", color: "navy", icon: "tag" } }
     expect(flash[:info]).to eq(I18n.t("categories.budget_lines_moved", count: 1, name: "Fruta"))
   end
+
+  describe "copiar del mes anterior (US-0302)" do
+    let!(:october) { household.budgets.create!(month: Date.new(2026, 10, 1)) }
+
+    before { october.lines.create!(category_id: groceries.id, amount_input: "300") }
+
+    it "el mes vacío ofrece copiar del anterior, que crea el presupuesto con sus partidas" do
+      get budget_path("2026-11")
+      expect(response.body).to include(I18n.t("budgets.show.copy", month: "octubre 2026"))
+
+      post budget_copy_path("2026-11")
+      november = Budget.find_by!(household_id: household.id, month: Date.new(2026, 11, 1))
+      expect(response).to redirect_to(budget_path(november))
+      expect(flash[:success]).to eq(I18n.t("budgets.copies.create.success", count: 1, month: "octubre 2026"))
+      expect(BudgetLine.where(budget_id: november.id).pluck(:category_id)).to eq([ groceries.id ])
+    end
+
+    it "sin presupuesto anterior lo dice" do
+      post budget_copy_path("2026-09")
+      expect(flash[:info]).to eq(I18n.t("budgets.copies.create.no_previous"))
+    end
+  end
 end

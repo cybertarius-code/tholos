@@ -11,6 +11,7 @@ class BudgetsController < ApplicationController
   def show
     @budget = Current.household.budgets.find_by(month: @month)
     @overview = BudgetOverview.new(@budget) if @budget
+    @previous = Current.household.budgets.where(month: ...@month).order(month: :desc).first
   end
 
   def create
@@ -24,6 +25,7 @@ class BudgetsController < ApplicationController
       redirect_to budget_path(@budget), success: t(".success")
     else
       @overview = BudgetOverview.new(@budget)
+      @previous = @budget.previous
       render :show, status: :unprocessable_content
     end
   end

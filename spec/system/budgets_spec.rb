@@ -57,6 +57,24 @@ RSpec.describe "Budgets", type: :system do
     expect(page).to have_content("320,50 €")
   end
 
+  it "planifica enero copiando diciembre y ajusta una partida (US-0302)" do
+    december = household.budgets.create!(month: Date.new(2026, 12, 1))
+    december.lines.create!(category_id: groceries.id, amount_input: "300")
+    restaurants = household.categories.find_by!(name: "Restaurantes")
+    december.lines.create!(category_id: restaurants.id, amount_input: "120")
+
+    sign_in
+    visit budget_path("2027-01")
+    click_button I18n.t("budgets.show.copy", month: "diciembre 2026")
+
+    expect(page).to have_content(I18n.t("budgets.copies.create.success", count: 2, month: "diciembre 2026"))
+    expect(page).to have_content("420,00 €")
+    find("a[aria-label='#{I18n.t("budgets.lines.edit_named", name: "Restaurantes")}']").click
+    fill_in I18n.t("budgets.lines.amount_for", name: "Restaurantes"), with: "150"
+    click_button I18n.t("budgets.lines.save")
+    expect(page).to have_content("450,00 €")
+  end
+
   it "cabe en móvil sin scroll horizontal" do
     budget = household.budgets.create!(month: Date.new(2026, 12, 1))
     household.categories.expense.active.where(parent_id: nil).limit(6).each_with_index do |category, index|

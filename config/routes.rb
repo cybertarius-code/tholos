@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resources :budgets, path: "presupuesto", param: :month, only: %i[ index show create update ] do
     resources :lines, only: %i[ create edit update destroy ], path: "partidas", path_names: { edit: "editar" },
       module: :budgets
+    resource :copy, only: :create, path: "copia", module: :budgets
   end
   get "metas", to: "coming_soon#show", defaults: { section: "goals" }, as: :goals
   get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth

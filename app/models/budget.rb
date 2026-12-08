@@ -34,6 +34,37 @@ class Budget < ApplicationRecord
     month..month.end_of_month
   end
 
+  # El presupuesto más reciente anterior a este mes (US-0302)
+  def previous
+    Budget.where(household_id: household_id).where(month: ...month).order(month: :desc).first
+  end
+
+  # Resultado de copiar: de qué mes, cuántas partidas y cuáles se omitieron
+  CopyResult = Data.define(:source, :copied, :skipped)
+
+  # Copia las partidas del presupuesto anterior más reciente, con los mismos
+  # importes (sin arrastrar el sobrante, PRD-F3 §10). No toca las partidas que
+  # este mes ya tiene y omite las que ya no son válidas (categoría archivada o
+  # que ahora tiene hijas). También el objetivo de ingresos, si no hay uno.
+  def copy_from_previous!
+    source = previous
+    return CopyResult.new(source: nil, copied: 0, skipped: []) unless source
+
+    transaction do
+      taken = BudgetLine.where(budget_id: id).pluck(:category_id).to_set
+      copied = 0
+      skipped = []
+      BudgetLine.where(budget_id: source.id).includes(:category).find_each do |line|
+        next if taken.include?(line.category_id)
+
+        copy = BudgetLine.new(budget_id: id, category_id: line.category_id, amount_cents: line.amount_cents)
+        copy.save ? copied += 1 : skipped << line.category.name
+      end
+      update!(income_goal_cents: source.income_goal_cents) if income_goal_cents.nil? && source.income_goal_cents
+      CopyResult.new(source: source, copied: copied, skipped: skipped.sort)
+    end
+  end
+
   private
     def copy_currency_from_household
       self.currency ||= Household.where(id: household_id).pick(:base_currency)
