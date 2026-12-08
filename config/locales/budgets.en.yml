@@ -1,0 +1,65 @@
+---
+en:
+  activerecord:
+    attributes:
+      budget:
+        income_goal: Income goal
+        month: Month
+        notes: Notes
+      budget_line:
+        amount: Amount
+        category_id: Category
+    errors:
+      models:
+        budget:
+          attributes:
+            income_goal:
+              must_not_be_negative: cannot be negative
+            month:
+              taken: already has a budget
+        budget_line:
+          attributes:
+            amount:
+              must_not_be_negative: cannot be negative
+            category_id:
+              archived: is archived
+              has_children: has subcategories; budget each one separately
+              not_expense: is not an expense category
+              taken: already has a line this month
+    models:
+      budget: Budget
+      budget_line: Budget line
+  budgets:
+    create:
+      success: Budget for %{month} created.
+    lines:
+      add: Add line
+      amount: Amount
+      amount_for: Amount for %{name}
+      budgeted: Budgeted
+      cancel: Cancel
+      category: Category
+      choose: Choose a category
+      create:
+        success: Line for %{name} added.
+      destroy:
+        success: Line for %{name} removed.
+      destroy_confirm: Remove the line for %{name}?
+      edit: Edit
+      edit_named: Edit the line for %{name}
+      empty: No lines yet. Add the expense categories you want to track this month.
+      parent_sum: Sum of its subcategories' lines
+      remove: Remove line
+      save: Save
+      title: Lines
+      update:
+        success: Line for %{name} updated.
+    show:
+      create: Create the budget
+      empty: There is no budget for %{month} yet.
+      month_nav: Change month
+      next: Go to %{month}
+      previous: Go to %{month}
+      title: Budget
+    update:
+      success: Budget updated.

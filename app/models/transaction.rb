@@ -52,6 +52,9 @@ class Transaction < ApplicationRecord
   after_save :forget_amount_input
 
   scope :cleared, -> { where(status: "cleared") }
+  # Lo que cuenta como real en presupuesto, informes y dashboard: conciliado o
+  # pendiente, no lo programado por adelantado (PRD-F3 §10, 08/12)
+  scope :actual, -> { where(status: %w[ cleared pending ]) }
   scope :on_or_before, ->(date) { where(date: ..date) }
   scope :income_and_expense, -> { where(transfer_id: nil, adjustment: false) }
   scope :recent_first, -> { order(date: :desc, id: :desc) }

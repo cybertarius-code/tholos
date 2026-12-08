@@ -1,0 +1,52 @@
+<%# Partidas del presupuesto (US-0301). Locals: overview %>
+<% budget = overview.budget %>
+<dl class="mt-6 grid gap-4 sm:grid-cols-3">
+  <div class="rounded-lg border border-line p-4">
+    <dt class="text-sm text-slate-600 dark:text-slate-400"><%= t("budgets.lines.budgeted") %></dt>
+    <dd class="mt-1 text-2xl font-semibold tabular-nums text-ink dark:text-slate-100"><%= MoneyComponent.new(cents: overview.budgeted_cents, currency: budget.currency).formatted_amount %></dd>
+  </div>
+</dl>
+
+<section aria-labelledby="budget_lines_title" class="mt-6">
+  <h2 id="budget_lines_title" class="text-lg font-semibold text-ink dark:text-slate-100"><%= t("budgets.lines.title") %></h2>
+
+  <% if overview.rows.any? %>
+    <ul class="mt-3 divide-y divide-line">
+      <% overview.rows.each do |row| %>
+        <% if row.parent? %>
+          <li class="py-3">
+            <div class="flex items-center justify-between gap-3">
+              <span class="font-medium text-ink dark:text-slate-100"><%= row.category.emoji %> <%= row.category.name %></span>
+              <span class="font-medium tabular-nums" title="<%= t("budgets.lines.parent_sum") %>"><%= MoneyComponent.new(cents: row.budgeted_cents, currency: budget.currency).formatted_amount %></span>
+            </div>
+            <ul class="mt-2 space-y-1 border-l border-line pl-4">
+              <% row.children.each do |child| %>
+                <li><%= render "budgets/line", line: child.line, category: child.category, budget: budget %></li>
+              <% end %>
+            </ul>
+          </li>
+        <% else %>
+          <li class="py-3"><%= render "budgets/line", line: row.line, category: row.category, budget: budget %></li>
+        <% end %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-3 text-sm text-slate-600 dark:text-slate-400"><%= t("budgets.lines.empty") %></p>
+  <% end %>
+
+  <% if overview.available_categories.any? %>
+    <%= form_with model: BudgetLine.new, url: budget_lines_path(budget), class: "mt-4 flex flex-wrap items-end gap-3 rounded-lg border border-line p-3" do |form| %>
+      <div class="min-w-48 flex-1">
+        <%= form.label :category_id, t("budgets.lines.category"), class: "block text-sm font-medium text-ink dark:text-slate-100" %>
+        <%= form.select :category_id, budget_category_options(overview.available_categories), {}, required: true,
+              class: "mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink dark:bg-slate-900 dark:text-slate-100" %>
+      </div>
+      <div class="w-36">
+        <%= form.label :amount_input, t("budgets.lines.amount"), class: "block text-sm font-medium text-ink dark:text-slate-100" %>
+        <%= form.text_field :amount_input, required: true, inputmode: "decimal", autocomplete: "off",
+              class: "mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-sm tabular-nums text-ink dark:bg-slate-900 dark:text-slate-100" %>
+      </div>
+      <%= render ButtonComponent.new(type: "submit") do %><%= t("budgets.lines.add") %><% end %>
+    <% end %>
+  <% end %>
+</section>

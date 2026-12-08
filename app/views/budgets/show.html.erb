@@ -1,0 +1,18 @@
+<section class="rounded-xl border border-line bg-surface p-4 dark:bg-slate-900 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+    <%= render "month_nav", month: @month %>
+  </div>
+
+  <% if @budget %>
+    <%= render "budgets/lines", overview: @overview %>
+  <% else %>
+    <div class="mt-6 rounded-lg border border-dashed border-line px-4 py-8 text-center">
+      <p class="font-medium text-ink dark:text-slate-100"><%= t(".empty", month: l(@month, format: :month_year)) %></p>
+      <div class="mt-4 flex flex-wrap justify-center gap-3">
+        <%= button_to t(".create"), budgets_path, params: { month: @month.strftime("%Y-%m") }, form_class: "contents",
+              class: "inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-3.5 py-2.5 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600" %>
+      </div>
+    </div>
+  <% end %>
+</section>

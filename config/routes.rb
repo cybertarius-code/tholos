@@ -2,7 +2,11 @@ Rails.application.routes.draw do
   mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
   root "homes#index"
   get "dashboard", to: "dashboard#show", as: :dashboard
-  get "presupuesto", to: "coming_soon#show", defaults: { section: "budget" }, as: :budget
+  # Presupuesto mensual (US-0301): /presupuesto redirige al mes en curso, /presupuesto/2026-11
+  resources :budgets, path: "presupuesto", param: :month, only: %i[ index show create update ] do
+    resources :lines, only: %i[ create edit update destroy ], path: "partidas", path_names: { edit: "editar" },
+      module: :budgets
+  end
   get "metas", to: "coming_soon#show", defaults: { section: "goals" }, as: :goals
   get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth
   get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings
