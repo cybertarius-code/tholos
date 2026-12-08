@@ -23,6 +23,8 @@ class Category < ApplicationRecord
     dependent: :restrict_with_error
   has_many :transactions, dependent: :restrict_with_error
   has_many :recurring_payments, dependent: :restrict_with_error
+  # Partidas de presupuesto (US-0301); una categoría solo se borra sin movimientos
+  has_many :budget_lines, dependent: :delete_all
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :report_group, REPORT_GROUPS.index_with(&:itself), prefix: true, validate: { allow_nil: true }
@@ -45,6 +47,10 @@ class Category < ApplicationRecord
   before_validation :inherit_from_parent
   before_create :append_to_siblings
   before_destroy :ensure_no_movements
+  after_save :take_parent_budget_lines, if: -> { saved_change_to_parent_id? && parent_id? }
+
+  # Partidas que pasaron del padre a esta hija al guardarla (PRD-F3 §10), para avisar
+  attr_reader :moved_budget_lines
 
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
@@ -107,6 +113,25 @@ class Category < ApplicationRecord
   end
 
   private
+    # Un padre con hijas no lleva partida (ADR-0015): al recibir su primera
+    # hija, sus partidas pasan a ella con el mismo importe en todos los
+    # presupuestos (si la hija ya tenía partida en ese mes, se suman).
+    def take_parent_budget_lines
+      return if Category.where(parent_id: parent_id).where.not(id: id).exists?
+
+      own = BudgetLine.where(category_id: id).index_by(&:budget_id)
+      moved = BudgetLine.where(category_id: parent_id).to_a
+      moved.each do |line|
+        if (existing = own[line.budget_id])
+          existing.update_columns(amount_cents: existing.amount_cents + line.amount_cents, updated_at: Time.current)
+          line.delete
+        else
+          line.update_columns(category_id: id, updated_at: Time.current)
+        end
+      end
+      @moved_budget_lines = moved.size
+    end
+
     def siblings
       Category.where(household_id: household_id, kind: kind, parent_id: parent_id)
     end

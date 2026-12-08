@@ -1,0 +1,8 @@
+<%# Selector de mes ‹ diciembre 2026 › (US-0301). Locals: month %>
+<nav aria-label="<%= t("budgets.show.month_nav") %>" class="flex items-center gap-2">
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, href: budget_path(month.prev_month.strftime("%Y-%m")), rel: "prev",
+                                 aria: { label: t("budgets.show.previous", month: l(month.prev_month, format: :month_year)) }) do %>‹<% end %>
+  <h2 class="min-w-36 text-center text-lg font-semibold text-ink dark:text-slate-100"><%= l(month, format: :month_year).upcase_first %></h2>
+  <%= render ButtonComponent.new(variant: :secondary, size: :small, href: budget_path(month.next_month.strftime("%Y-%m")), rel: "next",
+                                 aria: { label: t("budgets.show.next", month: l(month.next_month, format: :month_year)) }) do %>›<% end %>
+</nav>

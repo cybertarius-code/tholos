@@ -1,0 +1,65 @@
+---
+es:
+  activerecord:
+    attributes:
+      budget:
+        income_goal: Objetivo de ingresos
+        month: Mes
+        notes: Notas
+      budget_line:
+        amount: Importe
+        category_id: Categoría
+    errors:
+      models:
+        budget:
+          attributes:
+            income_goal:
+              must_not_be_negative: no puede ser negativo
+            month:
+              taken: ya tiene presupuesto
+        budget_line:
+          attributes:
+            amount:
+              must_not_be_negative: no puede ser negativo
+            category_id:
+              archived: está archivada
+              has_children: tiene subcategorías; presupuesta cada una por separado
+              not_expense: no es de gasto
+              taken: ya tiene partida este mes
+    models:
+      budget: Presupuesto
+      budget_line: Partida
+  budgets:
+    create:
+      success: Presupuesto de %{month} creado.
+    lines:
+      add: Añadir partida
+      amount: Importe
+      amount_for: Importe de %{name}
+      budgeted: Presupuestado
+      cancel: Cancelar
+      category: Categoría
+      choose: Elige una categoría
+      create:
+        success: Partida de %{name} añadida.
+      destroy:
+        success: Partida de %{name} quitada.
+      destroy_confirm: "¿Quitar la partida de %{name}?"
+      edit: Editar
+      edit_named: Editar la partida de %{name}
+      empty: Todavía no hay partidas. Añade las categorías de gasto que quieras controlar este mes.
+      parent_sum: Suma de las partidas de sus subcategorías
+      remove: Quitar partida
+      save: Guardar
+      title: Partidas
+      update:
+        success: Partida de %{name} actualizada.
+    show:
+      create: Crear el presupuesto
+      empty: Todavía no hay presupuesto de %{month}.
+      month_nav: Cambiar de mes
+      next: Ir a %{month}
+      previous: Ir a %{month}
+      title: Presupuesto
+    update:
+      success: Presupuesto actualizado.

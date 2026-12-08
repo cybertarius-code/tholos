@@ -23,7 +23,7 @@ class CategoriesController < ApplicationController
     @category = Current.household.categories.new(category_params)
 
     if @category.save
-      redirect_to categories_path, success: t(".success", name: @category.name)
+      redirect_to categories_path, success: t(".success", name: @category.name), info: moved_budget_lines_notice
     else
       @archived_namesake = @category.archived_namesake
       render :new, status: :unprocessable_content
@@ -35,7 +35,7 @@ class CategoriesController < ApplicationController
 
   def update
     if @category.update(category_params)
-      redirect_to categories_path, success: t(".success", name: @category.name)
+      redirect_to categories_path, success: t(".success", name: @category.name), info: moved_budget_lines_notice
     else
       render :edit, status: :unprocessable_content
     end
@@ -50,6 +50,14 @@ class CategoriesController < ApplicationController
   end
 
   private
+    # Primera hija de una categoría con partidas: el importe pasa a la hija (PRD-F3 §10)
+    def moved_budget_lines_notice
+      count = @category.moved_budget_lines.to_i
+      return if count.zero?
+
+      t("categories.budget_lines_moved", count: count, name: @category.name)
+    end
+
     def set_category
       @category = Current.household.categories.find(params[:id])
     end

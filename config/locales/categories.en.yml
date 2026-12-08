@@ -36,6 +36,9 @@ en:
         success: "“%{name}” archived. It is no longer offered in forms."
       destroy:
         success: "“%{name}” unarchived."
+    budget_lines_moved:
+      one: The parent category's budget line moves to %{name} (1 month).
+      other: The parent category's budget lines move to %{name} (%{count} months).
     colors:
       copper: Copper
       gold: Gold

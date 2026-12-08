@@ -1,0 +1,101 @@
+require "rails_helper"
+
+# Presupuesto de un mes (US-0301)
+RSpec.describe "Budgets", type: :request do
+  let(:user) { create(:user, :with_household) }
+  let(:household) { Household.joins(:memberships).find_by!(memberships: { user_id: user.id }) }
+  let!(:groceries) { create(:category, household: household, name: "Supermercado") }
+  let!(:leisure) { create(:category, household: household, name: "Ocio") }
+  let!(:cinema) { create(:category, household: household, name: "Cine", parent: leisure) }
+
+  before do
+    travel_to Date.new(2026, 11, 17)
+    sign_in_as(user)
+  end
+
+  it "/presupuesto lleva al mes en curso" do
+    get budgets_path
+    expect(response).to redirect_to(budget_path("2026-11"))
+  end
+
+  it "un mes sin presupuesto ofrece crearlo" do
+    get budget_path("2026-11")
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include(I18n.t("budgets.show.empty", month: "noviembre 2026"), I18n.t("budgets.show.create"))
+  end
+
+  it "un mes mal escrito es 404" do
+    get budget_path("noviembre")
+    expect(response).to have_http_status(:not_found)
+  end
+
+  it "crea el presupuesto del mes en día 1, y crearlo otra vez no duplica" do
+    post budgets_path, params: { month: "2026-11" }
+    expect(response).to redirect_to(budget_path("2026-11"))
+
+    post budgets_path, params: { month: "2026-11" }
+    expect(Budget.where(household_id: household.id).pluck(:month)).to eq([ Date.new(2026, 11, 1) ])
+  end
+
+  context "con presupuesto" do
+    let!(:budget) { household.budgets.create!(month: Date.new(2026, 11, 1)) }
+
+    it "añade una partida y la edita" do
+      post budget_lines_path(budget), params: { budget_line: { category_id: groceries.id, amount_input: "300" } }
+      line = BudgetLine.where(budget_id: budget.id).sole
+      expect(line.amount_cents).to eq(30_000)
+
+      get edit_budget_line_path(budget, line), headers: { "Turbo-Frame" => "budget_line_#{line.id}" }
+      expect(response.body).to include(%(<turbo-frame id="budget_line_#{line.id}">), "300,00")
+
+      patch budget_line_path(budget, line), params: { budget_line: { amount_input: "320,50" } }
+      expect(line.reload.amount_cents).to eq(32_050)
+    end
+
+    it "una categoría no elegible no se añade" do
+      post budget_lines_path(budget), params: { budget_line: { category_id: leisure.id, amount_input: "100" } }
+
+      expect(flash[:error]).to include(I18n.t("activerecord.errors.models.budget_line.attributes.category_id.has_children"))
+      expect(BudgetLine.where(budget_id: budget.id)).to be_empty
+    end
+
+    it "el padre con hijas suma las partidas de sus hijas y no se ofrece para añadir" do
+      budget.lines.create!(category_id: cinema.id, amount_input: "40")
+
+      get budget_path(budget)
+      expect(response.body).to include("Ocio", "Cine", "40,00 €")
+      expect(response.body).not_to include(%(<option value="#{leisure.id}"))
+      expect(response.body).to include(%(<option value="#{groceries.id}"))
+    end
+
+    it "quita una partida" do
+      line = budget.lines.create!(category_id: groceries.id, amount_input: "300")
+
+      delete budget_line_path(budget, line)
+      expect(BudgetLine.exists?(line.id)).to be(false)
+    end
+
+    it "no toca el presupuesto de otro hogar" do
+      other = create(:household).budgets.create!(month: Date.new(2026, 11, 1))
+      line = other.lines.create!(category: create(:category, household: other.household), amount_cents: 100)
+
+      patch budget_line_path("2026-11", line), params: { budget_line: { amount_input: "1" } }
+      expect(response).to have_http_status(:not_found)
+      expect(line.reload.amount_cents).to eq(100)
+    end
+  end
+
+  it "la navegación enlaza a /presupuesto" do
+    get dashboard_path
+    expect(response.body).to include(%(href="#{budgets_path}"))
+  end
+
+  it "avisa al crear la primera hija de una categoría con partida" do
+    budget = household.budgets.create!(month: Date.new(2026, 11, 1))
+    budget.lines.create!(category_id: groceries.id, amount_input: "300")
+
+    post categories_path, params: { category: { name: "Fruta", parent_id: groceries.id, kind: "expense", color: "navy", icon: "tag" } }
+    expect(flash[:info]).to eq(I18n.t("categories.budget_lines_moved", count: 1, name: "Fruta"))
+  end
+end
