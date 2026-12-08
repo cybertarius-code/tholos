@@ -58,20 +58,14 @@ class BudgetOverview
   # entra en la cuenta por transferencias en el mes, con signo: sacar del
   # ahorro resta (US-0310). Fuera del total de gasto presupuestado.
   def account_rows
-    @account_rows ||= begin
-      account_lines = all_lines.select(&:account_id)
-      accounts = Account.where(id: account_lines.map(&:account_id)).ordered.to_a
-      received = Transaction.actual.where(account_id: accounts.map(&:id), date: budget.month_range)
-        .where.not(transfer_id: nil).group(:account_id).sum(:amount_cents)
-      by_account = account_lines.index_by(&:account_id)
-      accounts.map { |account| AccountRow.new(account, by_account[account.id], received.fetch(account.id, 0)) }
-    end
+    @account_rows ||= build_account_rows
   end
 
   # Para añadir una partida de ahorro o deuda: las cuentas elegibles sin partida
   def available_accounts
     taken = all_lines.filter_map(&:account_id)
-    BudgetLine.eligible_accounts(Household.find(budget.household_id), budget.currency).where.not(id: taken).ordered.to_a
+    Account.where(household_id: budget.household_id).open.where(kind: BudgetLine::ACCOUNT_KINDS, currency: budget.currency)
+      .where.not(id: taken).ordered.to_a
   end
 
   # Padres en su orden; dentro, las hijas con partida en el suyo
@@ -100,6 +94,39 @@ class BudgetOverview
 
   def remaining_cents
     budgeted_cents - spent_in_lines_cents
+  end
+
+  # Un grupo de no presupuestados (US-0308): la categoría (nil = sin
+  # categoría), si es un padre con hijas ("{Padre} (general)") y sus movimientos
+  UnbudgetedGroup = Data.define(:category, :general, :movements) do
+    def spent_cents = -movements.sum(&:amount_cents)
+  end
+
+  # Gastos reales del mes sin partida: su categoría no tiene partida, es un
+  # padre con hijas (nunca la tiene) o no tienen categoría. Partidas + no
+  # presupuestado = gasto del mes (US-0305).
+  def unbudgeted_groups
+    @unbudgeted_groups ||= begin
+      budgeted = lines.map(&:category_id)
+      movements = spending.where(currency: budget.currency)
+      movements = movements.where.not(category_id: budgeted).or(movements.where(category_id: nil)) if budgeted.any?
+      parents = categories.reject(&:root?).map(&:parent_id).to_set
+      # Las categorías ya están cargadas (todas las de gasto): sin includes
+      by_id = categories.index_by(&:id)
+      movements.order(date: :desc, id: :desc).to_a
+        .group_by(&:category_id)
+        .map { |category_id, group| UnbudgetedGroup.new(by_id[category_id], parents.include?(category_id), group) }
+        .sort_by { |group| [ -group.spent_cents, group.category ? 0 : 1, group.category&.name.to_s ] }
+    end
+  end
+
+  def unbudgeted_cents
+    unbudgeted_groups.sum(&:spent_cents)
+  end
+
+  # Gasto total del mes en la moneda del presupuesto
+  def spent_cents
+    spent_in_lines_cents + unbudgeted_cents
   end
 
   # Ingresos reales del mes en la moneda del presupuesto (US-0304): categorías
@@ -139,6 +166,17 @@ class BudgetOverview
   end
 
   private
+    def build_account_rows
+      account_lines = all_lines.select(&:account_id)
+      return [] if account_lines.empty?
+
+      accounts = Account.where(id: account_lines.map(&:account_id)).ordered.to_a
+      received = Transaction.actual.where(account_id: accounts.map(&:id), date: budget.month_range)
+        .where.not(transfer_id: nil).group(:account_id).sum(:amount_cents)
+      by_account = account_lines.index_by(&:account_id)
+      accounts.map { |account| AccountRow.new(account, by_account[account.id], received.fetch(account.id, 0)) }
+    end
+
     def all_lines
       @all_lines ||= BudgetLine.where(budget_id: budget.id).to_a
     end

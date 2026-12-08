@@ -170,4 +170,34 @@ RSpec.describe "Budgets", type: :request do
       expect(flash[:error]).to include(I18n.t("activerecord.errors.models.budget_line.attributes.account_id.wrong_kind"))
     end
   end
+
+  describe "no presupuestados (US-0308)" do
+    let(:account) { create(:account, household: household, name: "Corriente") }
+
+    it "muestra el gasto sin partida, con enlace para presupuestar su categoría y para categorizar lo que no tiene" do
+      budget = household.budgets.create!(month: Date.new(2026, 11, 1))
+      create(:transaction, account: account, category: groceries, amount_cents: -3_000, date: Date.new(2026, 11, 5), payee: "Mercadona")
+      uncategorized = create(:transaction, account: account, category: nil, amount_cents: -900, date: Date.new(2026, 11, 6))
+
+      get budget_path(budget)
+      expect(response.body).to include(I18n.t("budgets.unbudgeted.title"), "Mercadona", "Supermercado",
+                                       I18n.t("budgets.unbudgeted.no_category"), edit_transaction_path(uncategorized),
+                                       budget_path(budget, categoria: groceries.id, anchor: "add_budget_line"))
+    end
+
+    it "el enlace de presupuestar preselecciona la categoría" do
+      budget = household.budgets.create!(month: Date.new(2026, 11, 1))
+
+      get budget_path(budget, categoria: groceries.id)
+      expect(response.body).to match(/<option value="#{groceries.id}" selected="selected">/)
+    end
+
+    it "un mes sin presupuesto no tiene lista, solo la invitación a crearlo" do
+      create(:transaction, account: account, category: groceries, amount_cents: -3_000, date: Date.new(2026, 11, 5))
+
+      get budget_path("2026-11")
+      expect(response.body).not_to include(I18n.t("budgets.unbudgeted.title"))
+      expect(response.body).to include(I18n.t("budgets.show.create"))
+    end
+  end
 end

@@ -112,6 +112,30 @@ RSpec.describe "Budgets", type: :system do
     expect(page).to have_no_css("dd", text: "300,00 €")
   end
 
+  it "ve un gasto sin partida y lo presupuesta desde la lista (US-0308)" do
+    household.budgets.create!(month: Date.new(2026, 12, 1))
+    account = create(:account, household: household, name: "Corriente")
+    gifts = household.categories.find_by!(name: "Regalos y donaciones")
+    create(:transaction, account: account, category: gifts, amount_cents: -3_000, date: Date.new(2026, 12, 4), payee: "Regalo de Ana")
+
+    sign_in
+    visit budget_path("2026-12")
+    within("section[aria-labelledby=budget_unbudgeted_title]") do
+      find("summary", text: "Regalos y donaciones").click
+      expect(page).to have_content("Regalo de Ana")
+      click_link I18n.t("budgets.unbudgeted.budget_it", name: "Regalos y donaciones")
+    end
+
+    # Recarga la misma página: esperar a la nueva antes de escribir
+    expect(page).to have_current_path(/categoria=#{gifts.id}/)
+    expect(page).to have_select(I18n.t("budgets.lines.category"), selected: "🎁 Regalos y donaciones")
+    fill_in I18n.t("budgets.lines.amount"), with: "50"
+    click_button I18n.t("budgets.lines.add")
+    expect(page).to have_content(I18n.t("budgets.lines.create.success", name: "Regalos y donaciones"))
+    expect(page).to have_content("30,00 € de 50,00 € · 60 %")
+    expect(page).to have_content(I18n.t("budgets.unbudgeted.empty"))
+  end
+
   it "cabe en móvil sin scroll horizontal, con partidas en cada estado (US-0303)" do
     budget = household.budgets.create!(month: Date.new(2026, 12, 1))
     account = create(:account, household: household, name: "Corriente")
