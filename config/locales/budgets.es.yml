@@ -30,6 +30,14 @@ es:
       budget: Presupuesto
       budget_line: Partida
   budgets:
+    copies:
+      create:
+        no_previous: No hay ningún presupuesto anterior; este mes empieza vacío.
+        skipped: 'Omitidas porque su categoría está archivada o ahora tiene subcategorías: %{names}.'
+        success:
+          one: Copiada 1 partida de %{month}.
+          other: Copiadas %{count} partidas de %{month}.
+          zero: No había partidas nuevas que copiar de %{month}.
     create:
       success: Presupuesto de %{month} creado.
     lines:
@@ -55,7 +63,10 @@ es:
       update:
         success: Partida de %{name} actualizada.
     show:
+      copy: Copiar de %{month}
+      copy_missing: Añadir las partidas que falten de %{month}
       create: Crear el presupuesto
+      create_empty: Crear vacío
       empty: Todavía no hay presupuesto de %{month}.
       month_nav: Cambiar de mes
       next: Ir a %{month}

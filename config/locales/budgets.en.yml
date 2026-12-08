@@ -30,6 +30,14 @@ en:
       budget: Budget
       budget_line: Budget line
   budgets:
+    copies:
+      create:
+        no_previous: There is no earlier budget; this month starts empty.
+        skipped: 'Skipped because their category is archived or now has subcategories: %{names}.'
+        success:
+          one: Copied 1 line from %{month}.
+          other: Copied %{count} lines from %{month}.
+          zero: There were no new lines to copy from %{month}.
     create:
       success: Budget for %{month} created.
     lines:
@@ -55,7 +63,10 @@ en:
       update:
         success: Line for %{name} updated.
     show:
+      copy: Copy from %{month}
+      copy_missing: Add the missing lines from %{month}
       create: Create the budget
+      create_empty: Create empty
       empty: There is no budget for %{month} yet.
       month_nav: Change month
       next: Go to %{month}

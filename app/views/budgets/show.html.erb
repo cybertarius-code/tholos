@@ -6,12 +6,23 @@
 
   <% if @budget %>
     <%= render "budgets/lines", overview: @overview %>
+    <% if @previous %>
+      <div class="mt-6 border-t border-line pt-4">
+        <%= button_to t(".copy_missing", month: l(@previous.month, format: :month_year)), budget_copy_path(@budget), form_class: "contents",
+              class: "inline-flex min-h-11 items-center justify-center rounded-md border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-ink hover:bg-stone-50 dark:hover:bg-slate-800" %>
+      </div>
+    <% end %>
   <% else %>
     <div class="mt-6 rounded-lg border border-dashed border-line px-4 py-8 text-center">
       <p class="font-medium text-ink dark:text-slate-100"><%= t(".empty", month: l(@month, format: :month_year)) %></p>
       <div class="mt-4 flex flex-wrap justify-center gap-3">
-        <%= button_to t(".create"), budgets_path, params: { month: @month.strftime("%Y-%m") }, form_class: "contents",
-              class: "inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-3.5 py-2.5 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600" %>
+        <% if @previous %>
+          <%= button_to t(".copy", month: l(@previous.month, format: :month_year)), budget_copy_path(@month.strftime("%Y-%m")), form_class: "contents",
+                class: "inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-3.5 py-2.5 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600" %>
+        <% end %>
+        <%= button_to (@previous ? t(".create_empty") : t(".create")), budgets_path, params: { month: @month.strftime("%Y-%m") }, form_class: "contents",
+              class: @previous ? "inline-flex min-h-11 items-center justify-center rounded-md border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-ink hover:bg-stone-50 dark:hover:bg-slate-800" :
+                                 "inline-flex min-h-11 items-center justify-center rounded-md bg-ink px-3.5 py-2.5 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600" %>
       </div>
     </div>
   <% end %>
