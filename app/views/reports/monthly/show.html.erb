@@ -4,8 +4,10 @@
     <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t("reports.title") %></h1>
     <%= render "reports/tabs", tabs: report_tabs(@report.month), current: :monthly %>
   </div>
-  <div class="mt-4">
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
     <%= render "reports/monthly/month_nav", month: @report.month %>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, href: monthly_report_path(@report.month.strftime("%Y-%m"), format: :csv),
+                                   download: "", data: { turbo: false }) do %><%= t("reports.export_csv") %><% end %>
   </div>
 
   <%= render "reports/notes", report: @report %>

@@ -2,10 +2,36 @@
 es:
   reports:
     adjustments: 'Ajustes del periodo: %{amount}. No cuentan como ingreso ni gasto.'
+    csv:
+      amount: Importe
+      category: Categoría
+      cumulative: Balance acumulado
+      currency: Moneda
+      figure: Cifra
+      figures:
+        adjustments_cents: Ajustes
+        balance_cents: Balance
+        debt_payment_cents: Pago de deuda
+        expense_cents: Gastos
+        income_cents: Ingresos
+        savings_cents: Ahorro e inversión
+      flow: Tipo
+      flows:
+        expense: Gasto
+        income: Ingreso
+      group: Grupo
+      month: Mes
+      other_currency: Fuera del informe (%{currency})
+      other_currency_totals: ingresos %{income}; gastos %{expense}
+      savings_rate: Tasa de ahorro (%)
+      share: "% del total"
+      subcategory: Subcategoría
+      title: Informe
     expenses:
       chart_summary: 'Gastos de %{period}: %{total}. La categoría que más pesa es %{top}, con %{amount} (%{percent}).'
       empty: Sin gastos en este periodo.
       title: Gastos por categoría
+    export_csv: Exportar CSV
     figures:
       balance_cents: Balance
       debt_payment_cents: Pago de deuda
