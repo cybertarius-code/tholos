@@ -1,0 +1,80 @@
+<%= form_with model: goal, class: "max-w-xl", data: { controller: "goal-form" } do |form| %>
+  <% if goal.errors[:base].any? %>
+    <p class="mb-4 text-sm text-error" role="alert"><%= goal.errors[:base].to_sentence %></p>
+  <% end %>
+
+  <fieldset class="my-5">
+    <legend class="mb-2 block text-sm font-medium text-ink"><%= t("activerecord.attributes.goal.kind") %></legend>
+    <div class="grid grid-cols-2 gap-1 rounded-lg border border-line p-1 sm:grid-cols-4">
+      <% Goal::KINDS.each do |kind| %>
+        <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-1 text-center text-sm font-medium text-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent dark:has-[:checked]:bg-slate-100 dark:has-[:checked]:text-slate-900">
+          <%= form.radio_button :kind, kind, class: "sr-only", data: { goal_form_target: "kind", action: "goal-form#update" } %>
+          <%= t("goals.kinds.#{kind}") %>
+        </label>
+      <% end %>
+    </div>
+    <% if goal.errors[:kind].any? || goal.errors[:direction].any? %>
+      <p class="mt-2 text-sm text-error"><%= (goal.errors[:kind] + goal.errors[:direction]).first %></p>
+    <% end %>
+    <% Goal::KINDS.each do |kind| %>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400" data-goal-form-target="section" data-kinds="<%= kind %>"><%= t("goals.form.kind_help.#{kind}") %></p>
+    <% end %>
+  </fieldset>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :name, label: t("activerecord.attributes.goal.name"), error: goal.errors[:name].first,
+    input_options: { required: true, maxlength: 100, autocomplete: "off", autofocus: goal.new_record? }
+  ) %>
+
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :target_input, label: t("activerecord.attributes.goal.target"),
+      help_text: t("goals.form.target_help"),
+      error: goal.errors[:target].first || goal.errors[:currency].first,
+      input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+    ) %>
+
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :starting_input, label: t("activerecord.attributes.goal.starting"),
+      help_text: t("goals.form.starting_help"), error: goal.errors[:starting].first,
+      input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+    ) %>
+  </div>
+
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :starts_on, label: t("activerecord.attributes.goal.starts_on"), input_type: :date,
+      error: goal.errors[:starts_on].first
+    ) %>
+
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :target_on, label: t("activerecord.attributes.goal.target_on"), input_type: :date,
+      help_text: t("goals.form.target_on_help"), error: goal.errors[:target_on].first
+    ) %>
+  </div>
+
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :priority, label: t("activerecord.attributes.goal.priority"),
+      input_type: :select, choices: goal_priority_options, error: goal.errors[:priority].first
+    ) %>
+
+    <% if goal.persisted? %>
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :status, label: t("activerecord.attributes.goal.status"),
+        input_type: :select, choices: goal_status_options, help_text: t("goals.form.status_help"),
+        error: goal.errors[:status].first
+      ) %>
+    <% end %>
+  </div>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :notes, label: t("activerecord.attributes.goal.notes"),
+    input_type: :text_area, input_options: { rows: 3 }
+  ) %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("goals.form.submit") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, href: goals_path) do %><%= t("goals.form.cancel") %><% end %>
+  </div>
+<% end %>

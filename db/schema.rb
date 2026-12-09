@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -110,6 +110,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_110000) do
     t.check_constraint "kind::text = ANY (ARRAY['expense'::character varying, 'income'::character varying]::text[])", name: "categories_kind_check"
     t.check_constraint "parent_id IS NULL OR report_group IS NULL", name: "categories_report_group_only_on_parents"
     t.check_constraint "report_group IS NULL OR (report_group::text = ANY (ARRAY['essentials'::character varying, 'lifestyle'::character varying, 'growth'::character varying, 'work'::character varying, 'finance'::character varying, 'other'::character varying]::text[]))", name: "categories_report_group_check"
+  end
+
+  create_table "goals", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", null: false
+    t.string "kind", null: false
+    t.string "direction", null: false
+    t.bigint "target_cents", null: false
+    t.bigint "starting_cents", default: 0, null: false
+    t.string "currency", limit: 3, null: false
+    t.string "progress_source", null: false
+    t.bigint "account_id"
+    t.string "priority"
+    t.date "starts_on"
+    t.date "target_on"
+    t.string "status", default: "active", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_goals_on_account_id"
+    t.index ["household_id", "status"], name: "index_goals_on_household_id_and_status"
+    t.check_constraint "(kind::text = 'debt_payoff'::text) = (direction::text = 'pay_down'::text)", name: "goals_direccion_del_tipo"
+    t.check_constraint "direction::text = ANY (ARRAY['build_up'::character varying, 'pay_down'::character varying]::text[])", name: "goals_direction_check"
+    t.check_constraint "kind::text <> 'sinking_fund'::text OR progress_source::text = 'contributions'::text", name: "goals_hucha_con_aportaciones"
+    t.check_constraint "kind::text = ANY (ARRAY['savings'::character varying, 'debt_payoff'::character varying, 'sinking_fund'::character varying, 'other'::character varying]::text[])", name: "goals_kind_check"
+    t.check_constraint "priority IS NULL OR (priority::text = ANY (ARRAY['high'::character varying, 'medium'::character varying, 'low'::character varying]::text[]))", name: "goals_priority_check"
+    t.check_constraint "progress_source::text <> 'account'::text OR account_id IS NOT NULL", name: "goals_fuente_cuenta_con_cuenta"
+    t.check_constraint "progress_source::text = 'account'::text OR account_id IS NULL", name: "goals_cuenta_solo_con_fuente_cuenta"
+    t.check_constraint "progress_source::text = ANY (ARRAY['account'::character varying, 'contributions'::character varying]::text[])", name: "goals_progress_source_check"
+    t.check_constraint "starting_cents >= 0", name: "goals_inicial_no_negativo"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'paused'::character varying, 'completed'::character varying, 'archived'::character varying]::text[])", name: "goals_status_check"
+    t.check_constraint "target_cents > 0", name: "goals_objetivo_positivo"
+    t.check_constraint "target_on IS NULL OR starts_on IS NULL OR target_on >= starts_on", name: "goals_fin_tras_inicio"
   end
 
   create_table "households", force: :cascade do |t|
@@ -276,6 +309,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_110000) do
   add_foreign_key "budgets", "households"
   add_foreign_key "categories", "categories", column: ["parent_id", "kind"], primary_key: ["id", "kind"], name: "categories_parent_kind_fk", on_delete: :restrict
   add_foreign_key "categories", "households"
+  add_foreign_key "goals", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "goals_account_currency_fk", on_delete: :restrict
+  add_foreign_key "goals", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "goals_account_household_fk", on_delete: :restrict
+  add_foreign_key "goals", "households"
   add_foreign_key "import_rows", "accounts", column: "counter_account_id", on_delete: :nullify
   add_foreign_key "import_rows", "categories", on_delete: :nullify
   add_foreign_key "import_rows", "imports", on_delete: :cascade
