@@ -7,6 +7,7 @@
       <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
         <%= t("goals.kinds.#{goal.kind}") %>
         <% if goal.priority %>· <%= t("goals.priorities.#{goal.priority}") %><% end %>
+        <% if goal.from_account? %>· <%= t("goals.goal.follows", account: goal.account.name) %><% end %>
       </p>
     </div>
     <span class="shrink-0 whitespace-nowrap">

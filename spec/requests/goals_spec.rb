@@ -57,4 +57,22 @@ RSpec.describe "Goals", type: :request do
     patch goal_path(other), params: { goal: { name: "x" } }
     expect(response).to have_http_status(:not_found)
   end
+
+  it "crea una meta que sigue el saldo de una cuenta y lo enseña en la galería (US-0402)" do
+    savings = create(:account, household: household, name: "Ahorro", kind: "savings", opening_balance_cents: 250_000)
+
+    post goals_path, params: goal_params(progress_source: "account", account_id: savings.id)
+    expect(Goal.last).to have_attributes(progress_source: "account", account_id: savings.id)
+
+    follow_redirect!
+    expect(response.body).to include("sigue Ahorro", "2.500,00 € de 10.000,00 €", "25 %")
+  end
+
+  it "rechaza vincular una cuenta de otro hogar (US-0402)" do
+    other = create(:account, kind: "savings")
+
+    expect { post goals_path, params: goal_params(progress_source: "account", account_id: other.id) }
+      .not_to change(Goal, :count)
+    expect(response).to have_http_status(:unprocessable_content)
+  end
 end

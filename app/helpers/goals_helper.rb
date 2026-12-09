@@ -3,6 +3,26 @@ module GoalsHelper
     Goal::KINDS.map { |kind| [ t("goals.kinds.#{kind}"), kind ] }
   end
 
+  # Cuentas que puede seguir: de activo para acumular, tarjetas y préstamos para
+  # amortizar (el formulario enseña el grupo de la dirección con data-direction).
+  # Al editar, también la vinculada aunque esté cerrada.
+  def goal_account_options(goal)
+    accounts = Current.household.accounts.ordered.to_a.select { |account| account.open? || account.id == goal.account_id }
+    groups = accounts.partition { |account| !account.liability? }.zip(%w[ build_up pay_down ]).map do |list, direction|
+      next if list.empty?
+
+      options = list.map { |account| tag.option("#{account.name} (#{account.currency})", value: account.id, selected: account.id == goal.account_id) }
+      tag.optgroup(safe_join(options), label: t("goals.form.account_groups.#{direction}"), data: { direction: direction })
+    end
+    safe_join([ tag.option(t("goals.form.choose_account"), value: ""), *groups.compact ])
+  end
+
+  # Aviso al dejar de seguir la cuenta guardada
+  def goal_source_change_warning(goal)
+    account = Account.find_by(id: goal.account_id_in_database, household_id: goal.household_id) if goal.account_id_in_database
+    account ? t("goals.form.source_change.to_contributions", account: account.name) : ""
+  end
+
   def goal_priority_options
     [ [ t("goals.form.no_priority"), "" ] ] + Goal::PRIORITIES.map { |priority| [ t("goals.priorities.#{priority}"), priority ] }
   end
