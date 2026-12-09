@@ -1,0 +1,12 @@
+<%# Avisos del informe: ajustes del periodo y lo que queda fuera por moneda (US-0305). Locals: report %>
+<% if report.adjustments_cents.nonzero? %>
+  <p role="note" class="mt-4 rounded-lg border border-line px-3 py-2 text-sm text-ink dark:text-slate-100">
+    <%= t("reports.adjustments", amount: report_money(report.adjustments_cents, report.currency)) %>
+  </p>
+<% end %>
+<% if report.other_currencies.any? %>
+  <p role="note" class="mt-4 rounded-lg border border-line bg-amber-50 px-3 py-2 text-sm text-ink dark:bg-slate-800 dark:text-slate-100">
+    <%= t("reports.other_currencies", amounts: report.other_currencies.map { |code, totals|
+          t("reports.other_currency", currency: code, income: report_money(totals[:income], code), expense: report_money(totals[:expense], code)) }.to_sentence) %>
+  </p>
+<% end %>

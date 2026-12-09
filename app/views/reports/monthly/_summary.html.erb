@@ -1,0 +1,16 @@
+<%# Cifras del mes con su variación frente al anterior (US-0305). Locals: report %>
+<section aria-labelledby="report_summary" class="mt-6">
+  <h2 id="report_summary" class="sr-only"><%= t("reports.monthly.summary") %></h2>
+  <dl class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
+    <% %i[ income_cents expense_cents balance_cents savings_rate savings_cents debt_payment_cents ].each do |figure| %>
+      <% value = report.public_send(figure) %>
+      <div class="min-w-0 rounded-lg border border-line p-2.5 sm:p-4" data-figure="<%= figure %>">
+        <dt class="text-xs text-slate-600 dark:text-slate-400 sm:text-sm"><%= t("reports.figures.#{figure}") %></dt>
+        <dd class="mt-1 truncate text-base font-semibold tabular-nums sm:text-2xl <%= figure == :balance_cents && value.negative? ? "text-error" : "text-ink dark:text-slate-100" %>">
+          <%= figure == :savings_rate ? report_percent(value) : report_money(value, report.currency) %>
+        </dd>
+        <dd class="mt-1 text-xs text-slate-600 dark:text-slate-400"><%= report_variation(report, figure) %></dd>
+      </div>
+    <% end %>
+  </dl>
+</section>

@@ -17,7 +17,7 @@ npx esbuild /ruta/a/tholos/script/vendor/chartjs/entry.js --bundle --minify --fo
 Después, poner la versión en la cabecera de `vendor/javascript/chartjs.js`.
 Dependabot no avisa de las versiones nuevas: revisarlas a mano.
 
-- `entry.js`: línea (saldo de 90 días, US-0102). 56 KB gzip.
-- `entry_f3.js`: referencia para F3 (línea, barras, donut y leyenda). 66 KB gzip.
+- `entry.js`: línea (saldo de 90 días, US-0102), barras y donut (informes de
+  F3, US-0305/US-0306) y leyenda. 66 KB gzip.
 
 Medidas y comparación con ECharts: SPK-0007.
