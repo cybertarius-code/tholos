@@ -44,6 +44,14 @@ es:
   goals:
     create:
       success: Meta creada.
+    days_left:
+      future:
+        one: Falta 1 día
+        other: Faltan %{count} días
+      past:
+        one: Venció hace 1 día
+        other: Venció hace %{count} días
+      today: Vence hoy
     destroy:
       success: Meta eliminada.
     edit:
@@ -102,14 +110,42 @@ es:
     new:
       intro: Un objetivo de ahorro, una deuda que amortizar o una hucha para un gasto previsto.
       title: Nueva meta
+    pace:
+      build_up: Ahorra ~%{amount}/mes
+      pay_down: Amortiza ~%{amount}/mes
     priorities:
       high: Alta
       low: Baja
       medium: Media
+    show:
+      back: "← Metas"
+      behind_help: Vas por debajo de lo esperado para esta fecha en línea recta entre el inicio y la fecha objetivo.
+      edit: Editar
+      from_contributions: avanza con aportaciones
+      pace: Ritmo necesario
+      priority: prioridad %{priority}
+      remaining:
+        build_up: Falta
+        pay_down: Falta por amortizar
+      tab:
+        aportaciones: Aportaciones
+        hitos: Hitos
+        plan: Plan
+      tabs: Secciones de la meta
+    states:
+      archived: Archivada
+      behind: Retrasada
+      completed: Completada
+      on_track: En curso
+      paused: Pausada
     statuses:
       active: En curso
       archived: Archivada
       completed: Completada
       paused: Pausada
+    tabs:
+      contributions:
+        empty: Todavía no hay aportaciones.
+        from_account: El progreso sigue el saldo de %{account}; las aportaciones no cuentan.
     update:
       success: Meta guardada.

@@ -65,3 +65,5 @@ ignore_unused:
   - "goals.{kinds,priorities,statuses}.*"
   - "goals.form.kind_help.*"
   - "goals.form.{sources,account_groups}.*"
+  - "goals.{states,pace,days_left}.*"
+  - "goals.show.{remaining,tab}.*"

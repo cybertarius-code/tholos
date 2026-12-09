@@ -45,7 +45,37 @@ module GoalsHelper
     (goal.progress * 100).to_f.clamp(0, 100).round(1)
   end
 
-  def goal_status_variant(goal)
-    { "active" => :neutral, "paused" => :warning, "completed" => :success, "archived" => :neutral }.fetch(goal.status)
+  def goal_bar_class(goal)
+    { "completed" => "bg-success", "behind" => "bg-warning" }.fetch(goal.state, "bg-accent")
+  end
+
+  # Chip del estado calculado (US-0403)
+  def goal_state_badge(goal)
+    state = goal.state
+    variant = { "on_track" => :neutral, "behind" => :warning, "completed" => :success, "paused" => :neutral,
+                "archived" => :neutral }.fetch(state)
+    render(BadgeComponent.new(variant: variant)) { t("goals.states.#{state}") }
+  end
+
+  # Importe redondeado a unidades, para el ritmo: "~4.567 €"
+  def goal_rounded_money(cents, goal)
+    I18n.with_locale(:es) { Money.new(cents, goal.currency).format(locale: :es, no_cents: true) }
+  end
+
+  # "Ahorra ~150 €/mes" o "Amortiza ~150 €/mes"; nil sin ritmo
+  def goal_pace(goal)
+    cents = goal.required_monthly_cents
+    t("goals.pace.#{goal.direction}", amount: goal_rounded_money(cents, goal)) if cents
+  end
+
+  # "Faltan 40 días", "Vence hoy" o "Venció hace 3 días"; nil sin fecha
+  def goal_days_left(goal)
+    days = goal.days_left
+    return if days.nil? || goal.state == "completed"
+
+    if days.positive? then t("goals.days_left.future", count: days)
+    elsif days.zero? then t("goals.days_left.today")
+    else t("goals.days_left.past", count: -days)
+    end
   end
 end

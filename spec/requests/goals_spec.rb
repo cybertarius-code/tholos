@@ -75,4 +75,49 @@ RSpec.describe "Goals", type: :request do
       .not_to change(Goal, :count)
     expect(response).to have_http_status(:unprocessable_content)
   end
+
+  describe "detalle (US-0403)" do
+    around { |example| travel_to(Date.new(2026, 12, 10)) { example.run } }
+
+    it "enseña %, restante, días y ritmo" do
+      goal = create(:goal, household: household, name: "Fondo", target_cents: 1_000_000, starting_cents: 400_000,
+                           target_on: Date.new(2027, 1, 19))
+
+      get goal_path(goal)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("40 %", "4.000,00 € de 10.000,00 €", "6.000,00 €", "Faltan 40 días",
+                                       "Ahorra ~4.566 €/mes", "En curso")
+    end
+
+    it "sin fecha objetivo, solo % y restante" do
+      goal = create(:goal, household: household, name: "Fondo", target_cents: 1_000_000, starting_cents: 400_000)
+
+      get goal_path(goal)
+
+      expect(response.body).to include("40 %", "6.000,00 €")
+      expect(response.body).not_to include("Faltan", "/mes")
+    end
+
+    it "una meta activa al 100 % pasa a completada al verla" do
+      goal = create(:goal, household: household, target_cents: 50_000, starting_cents: 50_000)
+
+      get goal_path(goal)
+
+      expect(goal.reload).to be_completed
+      expect(response.body).to include("Completada")
+    end
+
+    it "las pestañas Plan e Hitos aún no tienen contenido" do
+      goal = create(:goal, household: household)
+
+      get goal_path(goal, pestana: "hitos")
+      expect(response.body).to include(I18n.t("coming_soon.message"))
+    end
+
+    it "la de otro hogar no existe" do
+      get goal_path(create(:goal))
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end
