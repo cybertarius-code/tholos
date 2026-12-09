@@ -89,7 +89,7 @@ RSpec.describe Goal, "fuente del progreso" do
     goals = household.goals.strict_loading.to_a
     queries = count_queries { described_class.load_progress(goals).map(&:current_cents) }
 
-    expect(queries).to eq(2) # cuentas y saldos
+    expect(queries).to eq(3) # cuentas, saldos y aportaciones
     expect(goals.map(&:current_cents)).to contain_exactly(400_000, 0, 500)
   end
 

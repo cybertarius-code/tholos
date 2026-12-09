@@ -13,7 +13,9 @@ Rails.application.routes.draw do
   get "informes/mensual/:month", to: "reports/monthly#show", as: :monthly_report, constraints: { month: /\d{4}-\d{2}/ }
   get "informes/anual/:year", to: "reports/yearly#show", as: :yearly_report, constraints: { year: /\d{4}/ }
   # Metas y huchas (US-0401)
-  resources :goals, path: "metas", path_names: { new: "nueva", edit: "editar" }
+  resources :goals, path: "metas", path_names: { new: "nueva", edit: "editar" } do
+    resources :contributions, only: %i[ create destroy ], path: "aportaciones", module: :goals
+  end
   get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth
   get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings
   resources :accounts, path: "cuentas", path_names: { new: "nueva", edit: "editar" } do

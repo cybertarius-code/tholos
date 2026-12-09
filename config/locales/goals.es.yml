@@ -2,8 +2,16 @@
 es:
   activerecord:
     attributes:
+      account:
+        goals: metas
+      contribution:
+        amount: Importe
+        date: Fecha
+        notes: Nota
+        transaction_id: Movimiento
       goal:
         account_id: Cuenta
+        contributions: aportaciones
         currency: Moneda
         direction: Dirección
         kind: Tipo
@@ -18,6 +26,17 @@ es:
         target_on: Fecha objetivo
     errors:
       models:
+        contribution:
+          attributes:
+            amount:
+              cannot_be_zero: no puede ser cero
+            goal:
+              follows_account: sigue el saldo de una cuenta; las aportaciones no cuentan
+            transaction_id:
+              currency_mismatch: está en otra moneda que la meta
+              not_linkable: no se puede enlazar (ajuste o salida de una transferencia)
+              scheduled: está programado; enlázalo cuando sea real
+              taken: ya está enlazado a una aportación
         goal:
           attributes:
             account_id:
@@ -38,10 +57,18 @@ es:
             target_on:
               before_start: debe ser posterior a la fecha de inicio
     models:
+      contribution:
+        one: Aportación
+        other: Aportaciones
       goal:
         one: Meta
         other: Metas
   goals:
+    contributions:
+      create:
+        success: Aportación guardada.
+      destroy:
+        success: Aportación eliminada.
     create:
       success: Meta creada.
     days_left:
@@ -145,7 +172,19 @@ es:
       paused: Pausada
     tabs:
       contributions:
+        amount_help: Para una retirada, en negativo (−50). Con un movimiento y vacío, el suyo con su signo.
+        contribution: Aportación
+        date_help: Vacía, la del movimiento o, sin movimiento, hoy.
+        destroy: Eliminar la aportación del %{date}
+        destroy_confirm: "¿Eliminar esta aportación? El movimiento enlazado no cambia."
         empty: Todavía no hay aportaciones.
         from_account: El progreso sigue el saldo de %{account}; las aportaciones no cuentan.
+        new: Nueva aportación
+        no_category: Sin categoría
+        no_transaction: Ninguno (aportación manual)
+        submit: Guardar aportación
+        transaction_help: Opcional. Una transferencia al ahorro suma; un gasto pagado con la hucha es una retirada.
+        transfer: Transferencia
+        withdrawal: Retirada
     update:
       success: Meta guardada.

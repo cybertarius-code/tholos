@@ -16,6 +16,8 @@ class Goal < ApplicationRecord
 
   belongs_to :household
   belongs_to :account, optional: true
+  # Con aportaciones no se borra: se archiva (US-0401)
+  has_many :contributions, dependent: :restrict_with_error
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :direction, DIRECTIONS.index_with(&:itself), validate: true
@@ -59,6 +61,11 @@ class Goal < ApplicationRecord
           :name, :id)
   }
   scope :visible, -> { where.not(status: "archived") }
+  # Con la suma de sus aportaciones en la misma consulta (contributed_cents)
+  scope :with_contributed, -> {
+    select("goals.*", "(SELECT COALESCE(SUM(contributions.amount_cents), 0) FROM contributions " \
+                      "WHERE contributions.goal_id = goals.id) AS contributed_cents")
+  }
 
   # --- Avance (PRD-F4 §5) ---
 
@@ -73,8 +80,18 @@ class Goal < ApplicationRecord
     if from_account?
       build_up? ? account_balance_cents : starting_cents + account_balance_cents
     else
-      build_up? ? starting_cents : 0
+      build_up? ? starting_cents + contributed_cents : contributed_cents
     end
+  end
+
+  # Σ aportaciones (con las retiradas en negativo); sin consulta si viene de
+  # with_contributed o de Goal.load_progress
+  attr_writer :contributed_cents
+
+  def contributed_cents
+    return self[:contributed_cents].to_i if has_attribute?(:contributed_cents)
+
+    @contributed_cents ||= Contribution.where(goal_id: id).sum(:amount_cents)
   end
 
   # Saldo actual de la cuenta vinculada; en lote, con Goal.load_progress
@@ -88,6 +105,7 @@ class Goal < ApplicationRecord
   # cargadas) y los saldos de todas en una consulta. `balances` admite los ya
   # calculados ({ account_id => [actual, proyectado] }, Account.balances_for).
   def self.load_progress(goals, accounts: nil, balances: {})
+    load_contributed(goals)
     linked = goals.select(&:from_account?)
     return goals if linked.empty?
 
@@ -96,6 +114,21 @@ class Goal < ApplicationRecord
     balances = balances.merge(Account.balances_for(missing)) if missing.any?
     linked.each { |goal| goal.account_balance_cents = balances.fetch(goal.account_id).first }
     goals
+  end
+
+  # Σ aportaciones de las que no vienen de with_contributed, en una consulta
+  def self.load_contributed(goals)
+    pending = goals.select { |goal| goal.from_contributions? && !goal.has_attribute?(:contributed_cents) }
+    return if pending.empty?
+
+    sums = Contribution.where(goal_id: pending.map(&:id)).group(:goal_id).sum(:amount_cents)
+    pending.each { |goal| goal.contributed_cents = sums.fetch(goal.id, 0) }
+  end
+
+  # Las metas del hogar con su avance listo: aportaciones en la misma consulta
+  # y saldos de las cuentas en otra (Goal.load_progress)
+  def self.with_progress(scope, accounts: nil, balances: {})
+    complete_reached!(load_progress(scope.with_contributed.to_a, accounts: accounts, balances: balances))
   end
 
   # Cuentas que puede seguir una meta: abiertas, de activo para acumular y

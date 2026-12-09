@@ -101,4 +101,26 @@ RSpec.describe "Goals", type: :system do
     expect(page).to have_css("a[aria-current='page']", text: "Plan")
     expect(page).to have_content(I18n.t("coming_soon.message"))
   end
+
+  it "aporta a una hucha a mano, enlaza un gasto como retirada y la borra (US-0406)" do
+    checking = create(:account, household: household, name: "Corriente")
+    create(:transaction, account: checking, amount_cents: -60_000, payee: "Mapfre", date: Date.current)
+    fund = create(:goal, :sinking_fund, household: household, name: "Seguro del coche", target_cents: 60_000)
+    sign_in
+    visit goal_path(fund)
+
+    fill_in "Importe", with: "600"
+    click_button I18n.t("goals.tabs.contributions.submit")
+    expect(page).to have_content(I18n.t("goals.contributions.create.success"))
+    expect(page).to have_css("[data-figure='percent']", text: "100 %")
+    expect(page).to have_css("[data-state='completed']")
+
+    select "Mapfre", from: "Movimiento"
+    click_button I18n.t("goals.tabs.contributions.submit")
+    expect(page).to have_content("Retirada")
+    expect(page).to have_css("[data-figure='percent']", text: "0 %")
+
+    accept_confirm { find("button[aria-label^='Eliminar la aportación']", match: :first).click }
+    expect(page).to have_content(I18n.t("goals.contributions.destroy.success"))
+  end
 end
