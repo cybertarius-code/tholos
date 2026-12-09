@@ -56,12 +56,22 @@ RSpec.describe PerformanceSeed do
     expect(User.where(email_address: "perf@tholos.local").count).to eq(1)
     expect(Account.count).to eq(8)
     expect(Transaction.count).to eq(400)
+    expect(Goal.count).to eq(PerformanceSeed::GOALS.size)
+  end
+
+  it "crea metas con cuenta y huchas con aportaciones (US-0410)" do
+    seed.call
+
+    expect(Goal.where(progress_source: "account").count).to eq(4)
+    expect(Contribution.count).to eq(4 * 24)
   end
 
   it "es determinista: los mismos datos en cada ejecución" do
     snapshot = lambda do
       seed.call
       rows = Transaction.order(:date, :amount_cents, :id).pluck(:date, :amount_cents, :payee, :status)
+      Contribution.delete_all
+      Goal.delete_all
       Transaction.delete_all
       Transfer.delete_all
       Account.delete_all

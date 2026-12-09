@@ -1,0 +1,34 @@
+<%# Metas y huchas (US-0410): cuántas en curso, retrasadas y completadas, y
+    las principales con su %. Locals: overview %>
+<%= render layout: "dashboard/card", locals: { id: "dashboard_goals", title: t("dashboard.goals.title"),
+                                               link_label: t("dashboard.goals.link"), link_href: goals_path } do %>
+  <% if overview.goals.empty? %>
+    <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("dashboard.goals.empty") %></p>
+    <p class="mt-3"><%= link_to t("dashboard.goals.new"), new_goal_path, class: "text-sm font-medium text-accent underline underline-offset-2 hover:no-underline" %></p>
+  <% else %>
+    <% counts = overview.goal_counts %>
+    <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="<%= t("dashboard.goals.summary") %>">
+      <% %w[ on_track behind completed ].each do |state| %>
+        <li data-count="<%= state %>">
+          <span class="font-semibold tabular-nums <%= state == "behind" && counts[state].to_i.positive? ? "text-warning" : "text-ink dark:text-slate-100" %>"><%= counts.fetch(state, 0) %></span>
+          <span class="text-slate-600 dark:text-slate-400"><%= t("dashboard.goals.counts.#{state}", count: counts.fetch(state, 0)) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <% if overview.top_goals.any? %>
+      <ul class="mt-3 space-y-2.5">
+        <% overview.top_goals.each do |goal| %>
+          <li data-state="<%= goal.state(overview.today) %>">
+            <div class="flex items-baseline justify-between gap-2 text-sm">
+              <%= link_to goal.name, goal_path(goal), class: "truncate text-ink hover:underline dark:text-slate-100" %>
+              <span class="shrink-0 tabular-nums text-slate-700 dark:text-slate-300"><%= goal_percent(goal) %></span>
+            </div>
+            <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-slate-800" aria-hidden="true">
+              <div class="h-full rounded-full <%= goal_bar_class(goal) %>" style="width: <%= goal_bar_width(goal) %>%"></div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>

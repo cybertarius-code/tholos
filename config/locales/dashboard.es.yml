@@ -2,16 +2,34 @@
 es:
   dashboard:
     balance:
+      assigned: Asignado a huchas
       empty: Aún no hay cuentas abiertas.
       liabilities: 'Tarjetas y préstamos: %{amounts}'
       link: Ver cuentas
       title: Saldo disponible
+      without_sinking_funds: Disponible sin huchas
     budget:
       all_good: Todas las partidas van en rango.
       at_risk: Partidas cerca del límite o excedidas
       link: Ver presupuesto
       none: Sin presupuesto para %{month}.
       title: Presupuesto
+    goals:
+      counts:
+        behind:
+          one: retrasada
+          other: retrasadas
+        completed:
+          one: completada
+          other: completadas
+        on_track:
+          one: en curso
+          other: en curso
+      empty: Todavía no tienes metas ni huchas.
+      link: Ver metas
+      new: Crear la primera meta
+      summary: Metas por estado
+      title: Metas y huchas
     month:
       link: Ver informe
     recent:

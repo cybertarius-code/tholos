@@ -5,10 +5,11 @@
   </header>
 
   <% if @overview %>
-    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div class="grid gap-4 md:grid-cols-2">
       <%= render "dashboard/balance", overview: @overview %>
       <%= render "dashboard/month", overview: @overview %>
       <%= render "dashboard/budget", overview: @overview %>
+      <%= render "dashboard/goals", overview: @overview %>
     </div>
   <% end %>
 
