@@ -1,4 +1,14 @@
 module ReportsHelper
+  # Pestañas Mes / Año: el mes que se ve y su año. Desde el año, su diciembre
+  # (o el mes en curso si es el año actual)
+  def report_tabs(month)
+    [ [ :monthly, monthly_report_path(month.strftime("%Y-%m")) ], [ :yearly, yearly_report_path(month.year) ] ]
+  end
+
+  def report_month_for(year)
+    year == Date.current.year ? Date.current.beginning_of_month : Date.new(year, 12)
+  end
+
   def report_money(cents, currency)
     MoneyComponent.new(cents: cents, currency: currency).formatted_amount
   end

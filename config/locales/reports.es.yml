@@ -38,5 +38,19 @@ es:
     tabs:
       label: Tipo de informe
       monthly: Mes
+      yearly: Año
     title: Informes
     uncategorized: Sin categoría
+    yearly:
+      months:
+        chart_summary: En %{year}, ingresos de %{income} y gastos de %{expense}; balance acumulado de %{balance}. El mejor mes fue %{best}, con un balance de %{best_balance}.
+        cumulative: Balance acumulado
+        expense_change: Gasto frente al mes anterior
+        month: Mes
+        table: Ver los datos por mes
+        title: Ingresos y gastos por mes
+      show:
+        empty: No hay movimientos en %{year}.
+        go_to: Informe de %{year}
+        summary: Resumen del año
+        year_nav: Cambiar de año

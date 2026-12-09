@@ -38,5 +38,19 @@ en:
     tabs:
       label: Report type
       monthly: Month
+      yearly: Year
     title: Reports
     uncategorized: Uncategorized
+    yearly:
+      months:
+        chart_summary: In %{year}, income of %{income} and spending of %{expense}; cumulative balance of %{balance}. The best month was %{best}, with a balance of %{best_balance}.
+        cumulative: Cumulative balance
+        expense_change: Spending vs previous month
+        month: Month
+        table: See the data by month
+        title: Income and spending by month
+      show:
+        empty: No transactions in %{year}.
+        go_to: Report for %{year}
+        summary: Year summary
+        year_nav: Change year

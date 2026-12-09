@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# Informe mensual (US-0305)
+# Informes mensual (US-0305) y anual (US-0306)
 RSpec.describe "Reports", type: :request do
   let(:user) { create(:user, :with_household) }
   let(:household) { Household.joins(:memberships).find_by!(memberships: { user_id: user.id }) }
@@ -56,5 +56,36 @@ RSpec.describe "Reports", type: :request do
   it "marca Informes en la navegación" do
     get monthly_report_path("2026-11")
     expect(response.body).to match(%r{<a aria-current="page"[^>]*href="#{reports_path}"})
+  end
+
+  describe "informe anual (US-0306)" do
+    it "enseña los totales, los 12 meses y las pestañas" do
+      create(:transaction, account: checking, category: salary, amount_cents: 250_000, date: Date.new(2026, 11, 28))
+      create(:transaction, account: checking, category: groceries, amount_cents: -30_000, date: Date.new(2026, 12, 3))
+
+      get yearly_report_path(2026)
+
+      expect(response).to have_http_status(:ok)
+      body = CGI.unescapeHTML(response.body)
+      expect(body).to include("2.500,00 €", "300,00 €", "2.200,00 €", "Supermercado")
+      expect(body.scan(%r{href="/informes/mensual/2026-\d\d"}).uniq.size).to eq(12)
+      expect(body).to include(%(href="#{monthly_report_path("2026-11")}"))
+      expect(body).to match(%r{<a aria-current="page"[^>]*>#{I18n.t("reports.tabs.yearly")}</a>})
+    end
+
+    it "un año sin movimientos lo dice" do
+      get yearly_report_path(2025)
+      expect(response.body).to include(I18n.t("reports.yearly.show.empty", year: 2025))
+    end
+
+    it "un año mal escrito es 404" do
+      get "/informes/anual/dosmil"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "desde el mes, la pestaña Año lleva a su año" do
+      get monthly_report_path("2025-03")
+      expect(response.body).to include(%(href="#{yearly_report_path(2025)}"))
+    end
   end
 end
