@@ -80,4 +80,21 @@ RSpec.describe "Reports", type: :system do
     expect(page).to have_css("canvas[role='img']")
     expect_no_horizontal_scroll
   end
+
+  it "pasa al informe anual con la pestaña Año, con barras y tabla por mes (US-0306)" do
+    movement(250_000, salary, Date.new(2026, 12, 1))
+    movement(-30_000, groceries, Date.new(2026, 12, 2))
+    movement(-20_000, groceries, Date.new(2026, 11, 28))
+    sign_in
+    emulate_mobile
+    visit monthly_report_path("2026-12")
+    click_link I18n.t("reports.tabs.yearly")
+
+    expect(page).to have_current_path(yearly_report_path(2026))
+    within("[data-figure='expense_cents']") { expect(page).to have_content("500,00 €") }
+    expect(page).to have_css("canvas[role='img'][aria-label*='2026']", count: 2)
+    find("summary", text: I18n.t("reports.yearly.months.table")).click
+    expect(page).to have_link("Noviembre", href: monthly_report_path("2026-11"))
+    expect_no_horizontal_scroll
+  end
 end

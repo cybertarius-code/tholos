@@ -22,7 +22,8 @@ Rails.application.configure do
   # config.asset_host = "http://assets.example.com"
 
   # Recibos en Cloudflare R2 (ADR-0016; ver config/storage.yml)
-  config.active_storage.service = :r2
+  # ACTIVE_STORAGE_SERVICE=local solo para bin/perf, que corre en local sin credenciales de R2
+  config.active_storage.service = ENV.fetch("ACTIVE_STORAGE_SERVICE", "r2").to_sym
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
