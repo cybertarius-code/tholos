@@ -7,7 +7,7 @@ gem "aws-sdk-s3", "~> 1.247", require: false
 gem "bcrypt", "~> 3.1.7"
 gem "bootsnap", require: false
 gem "csv_importer", github: "cybertarius-code/csv_importer", tag: "v0.2.0"
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 gem "importmap-rails"
 gem "money-rails"
 gem "pagy", "~> 43.8"
