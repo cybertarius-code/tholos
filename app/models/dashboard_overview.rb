@@ -5,6 +5,7 @@
 class DashboardOverview
   AT_RISK_LIMIT = 5
   RECENT_LIMIT = 6
+  TOP_GOALS_LIMIT = 4
 
   attr_reader :household, :today
 
@@ -46,6 +47,41 @@ class DashboardOverview
       .select { |row| row.state.in?(%w[ warning over ]) }
       .sort_by { |row| row.percent ? -row.percent : -Float::INFINITY }
       .first(AT_RISK_LIMIT)
+  end
+
+  # --- Metas y huchas (US-0410) ---
+
+  # Las no archivadas con su avance: una consulta (las aportaciones van en la
+  # misma) y los saldos de las cuentas que ya tiene el dashboard. Aquí no se
+  # guarda nada: el estado ya enseña "completada" al llegar al 100 %.
+  def goals
+    @goals ||= Goal.load_progress(Goal.where(household_id: household.id).visible.ordered.with_contributed.to_a,
+                                  accounts: accounts, balances: balances)
+  end
+
+  # { "on_track" => 2, "behind" => 1, "completed" => 1, "paused" => 0 }
+  def goal_counts
+    @goal_counts ||= goals.map { |goal| goal.state(today) }.tally
+  end
+
+  # Las que siguen en marcha (en curso o retrasadas), por prioridad
+  def top_goals
+    goals.select { |goal| goal.state(today).in?(%w[ on_track behind ]) }.first(TOP_GOALS_LIMIT)
+  end
+
+  def sinking_funds?
+    goals.any? { |goal| goal.sinking_fund? && goal.currency == household.base_currency }
+  end
+
+  # Dinero asignado a huchas en moneda base: Σ avance de las no archivadas
+  # (una completada aún guarda su dinero hasta que se gasta)
+  def assigned_to_sinking_funds_cents
+    goals.select { |goal| goal.sinking_fund? && goal.currency == household.base_currency }.sum(&:current_cents)
+  end
+
+  # Saldo disponible en moneda base menos lo asignado a huchas (PRD-F4 §9)
+  def available_without_sinking_funds_cents
+    available_by_currency.fetch(household.base_currency, 0) - assigned_to_sinking_funds_cents
   end
 
   # Últimos movimientos reales (sin los programados)

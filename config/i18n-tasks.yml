@@ -67,3 +67,4 @@ ignore_unused:
   - "goals.form.{sources,account_groups}.*"
   - "goals.{states,pace,days_left}.*"
   - "goals.show.{remaining,tab}.*"
+  - "dashboard.goals.counts.*"

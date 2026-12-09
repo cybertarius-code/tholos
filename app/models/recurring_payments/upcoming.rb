@@ -65,9 +65,17 @@ module RecurringPayments
       items.group_by(&:date)
     end
 
-    # Periodos de prueba que acaban pronto (US-0208)
+    # Periodos de prueba que acaban pronto (US-0208). Sin filtro de pago salen
+    # de los activos ya cargados (mismo criterio que RecurringPayment.trials_ending),
+    # sin otra consulta: el dashboard va justo de consultas (US-0410)
     def trials_ending
-      @trials_ending ||= @household.recurring_payments.trials_ending(today).to_a
+      @trials_ending ||= if @recurring_payment
+        @household.recurring_payments.trials_ending(today).to_a
+      else
+        window = today..(today + RecurringPayment::TRIAL_WARNING_DAYS)
+        active_payments.select { |payment| payment.priority_trial? && window.cover?(payment.trial_ends_on) }
+          .sort_by { |payment| [ payment.trial_ends_on, payment.name ] }
+      end
     end
 
     # { "EUR" => { outgoing: -1399, incoming: 250000, transfers: 30000 } }: lo

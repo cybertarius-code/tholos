@@ -2,16 +2,34 @@
 en:
   dashboard:
     balance:
+      assigned: Assigned to sinking funds
       empty: No open accounts yet.
       liabilities: 'Cards and loans: %{amounts}'
       link: See accounts
       title: Available balance
+      without_sinking_funds: Available without sinking funds
     budget:
       all_good: All budget lines are on track.
       at_risk: Lines close to or over their limit
       link: See budget
       none: No budget for %{month}.
       title: Budget
+    goals:
+      counts:
+        behind:
+          one: behind
+          other: behind
+        completed:
+          one: completed
+          other: completed
+        on_track:
+          one: on track
+          other: on track
+      empty: You have no goals or sinking funds yet.
+      link: See goals
+      new: Create your first goal
+      summary: Goals by status
+      title: Goals and sinking funds
     month:
       link: See report
     recent:
