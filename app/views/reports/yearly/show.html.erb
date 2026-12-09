@@ -1,0 +1,46 @@
+<section class="rounded-xl border border-line bg-surface p-4 dark:bg-slate-900 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t("reports.title") %></h1>
+    <%= render "reports/tabs", tabs: report_tabs(report_month_for(@report.year)), current: :yearly %>
+  </div>
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <nav aria-label="<%= t(".year_nav") %>" class="flex items-center gap-2">
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: yearly_report_path(@report.year - 1), rel: "prev",
+                                     aria: { label: t(".go_to", year: @report.year - 1) }) do %>‹<% end %>
+      <h2 class="min-w-20 text-center text-lg font-semibold text-ink dark:text-slate-100"><%= @report.year %></h2>
+      <%= render ButtonComponent.new(variant: :secondary, size: :small, href: yearly_report_path(@report.year + 1), rel: "next",
+                                     aria: { label: t(".go_to", year: @report.year + 1) }) do %>›<% end %>
+    </nav>
+    <%= render ButtonComponent.new(variant: :secondary, size: :small, href: yearly_report_path(@report.year, format: :csv),
+                                   download: "", data: { turbo: false }) do %><%= t("reports.export_csv") %><% end %>
+  </div>
+
+  <%= render "reports/notes", report: @report %>
+
+  <% if @report.empty? %>
+    <div class="mt-6 rounded-lg border border-dashed border-line px-4 py-8 text-center">
+      <p class="font-medium text-ink dark:text-slate-100"><%= t(".empty", year: @report.year) %></p>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t("reports.monthly.show.empty_text") %></p>
+    </div>
+  <% else %>
+    <section aria-labelledby="report_summary" class="mt-6">
+      <h2 id="report_summary" class="sr-only"><%= t(".summary") %></h2>
+      <dl class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
+        <% %i[ income_cents expense_cents balance_cents savings_rate savings_cents debt_payment_cents ].each do |figure| %>
+          <% value = @report.public_send(figure) %>
+          <div class="min-w-0 rounded-lg border border-line p-2.5 sm:p-4" data-figure="<%= figure %>">
+            <dt class="text-xs text-slate-600 dark:text-slate-400 sm:text-sm"><%= t("reports.figures.#{figure}") %></dt>
+            <dd class="mt-1 truncate text-base font-semibold tabular-nums sm:text-2xl <%= figure == :balance_cents && value.negative? ? "text-error" : "text-ink dark:text-slate-100" %>">
+              <%= figure == :savings_rate ? report_percent(value) : report_money(value, @report.currency) %>
+            </dd>
+          </div>
+        <% end %>
+      </dl>
+    </section>
+
+    <%= render "reports/yearly/months", report: @report %>
+    <%= render "reports/expenses", report: @report, rows: @report.expense_rows, groups: @report.expense_groups,
+                                   uncategorized: @report.uncategorized_expense, total: @report.expense_cents, period: @report.year %>
+    <%= render "reports/incomes", report: @report, rows: @report.income_rows, total: @report.income_cents %>
+  <% end %>
+</section>

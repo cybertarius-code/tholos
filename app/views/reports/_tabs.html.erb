@@ -1,0 +1,8 @@
+<%# Pestañas Mes / Año de /informes (US-0305). Locals: tabs ([[clave, ruta]]), current %>
+<nav aria-label="<%= t("reports.tabs.label") %>" class="inline-flex rounded-lg border border-line p-0.5">
+  <% tabs.each do |key, path| %>
+    <%= link_to t("reports.tabs.#{key}"), path, aria: (key == current ? { current: "page" } : {}),
+          class: class_names("inline-flex min-h-10 min-w-16 items-center justify-center rounded-md px-3 text-sm font-medium",
+                             key == current ? "bg-ink text-white dark:bg-slate-100 dark:text-slate-900" : "text-slate-700 hover:bg-stone-100 dark:text-slate-200 dark:hover:bg-slate-800") %>
+  <% end %>
+</nav>

@@ -1,0 +1,30 @@
+<%# Últimos movimientos (US-0307). Locals: overview %>
+<%= render layout: "dashboard/card", locals: { id: "dashboard_recent", title: t("dashboard.recent.title"),
+                                               link_label: t("dashboard.recent.link"), link_href: transactions_path } do %>
+  <% if overview.recent_transactions.empty? %>
+    <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("dashboard.recent.empty") %></p>
+  <% else %>
+    <ul class="divide-y divide-line">
+      <% overview.recent_transactions.each do |transaction| %>
+        <% category = overview.category_for(transaction) %>
+        <li class="flex items-center justify-between gap-3 py-2 text-sm">
+          <div class="min-w-0">
+            <%= link_to edit_movement_path(transaction), class: "block truncate font-medium text-ink underline-offset-2 hover:underline dark:text-slate-100" do %>
+              <% if transaction.transfer? %>
+                <%= t("transactions.index.transfer") %>
+              <% elsif transaction.adjustment? %>
+                <%= t("transactions.index.adjustment") %>
+              <% else %>
+                <%= transaction.payee.presence || category&.name || t("accounts.show.no_payee") %>
+              <% end %>
+            <% end %>
+            <p class="truncate text-xs text-slate-600 dark:text-slate-400">
+              <%= l(transaction.date, format: :short) %> · <%= overview.account_for(transaction).name %><%= " · #{category.name}" if category && transaction.payee.present? %>
+            </p>
+          </div>
+          <span class="shrink-0 tabular-nums"><%= render MoneyComponent.new(cents: transaction.amount_cents, currency: transaction.currency) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

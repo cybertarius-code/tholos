@@ -57,7 +57,10 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
     "Detalle de una cuenta" => ->(spec) { account_path(spec.account) },
     "Dashboard con los vencimientos de 30 días (US-0202)" => ->(_) { dashboard_path(dias: 30) },
     "Calendario de vencimientos (US-0202)" => ->(_) { recurring_payments_calendar_path },
-    "Presupuesto del mes con todas las partidas (IT-09)" => ->(spec) { spec.with_budget && budget_path("2026-11") }
+    "Presupuesto del mes con todas las partidas (IT-09)" => ->(spec) { spec.with_budget && budget_path("2026-11") },
+    "Dashboard con presupuesto y partidas en riesgo (US-0307)" => ->(spec) { spec.with_budget && dashboard_path(dias: 30) },
+    "Informe mensual (US-0305)" => ->(_) { monthly_report_path("2026-11") },
+    "Informe anual (US-0306)" => ->(_) { yearly_report_path(2026) }
   }.each do |page, path|
     it "#{page}: menos de #{MAX_QUERIES} consultas" do
       queries = queries_for(instance_exec(self, &path))

@@ -1,0 +1,82 @@
+---
+en:
+  reports:
+    adjustments: 'Adjustments in this period: %{amount}. They are neither income nor expense.'
+    csv:
+      amount: Amount
+      category: Category
+      cumulative: Cumulative balance
+      currency: Currency
+      figure: Figure
+      figures:
+        adjustments_cents: Adjustments
+        balance_cents: Balance
+        debt_payment_cents: Debt payments
+        expense_cents: Spending
+        income_cents: Income
+        savings_cents: Savings and investments
+      flow: Type
+      flows:
+        expense: Expense
+        income: Income
+      group: Group
+      month: Month
+      other_currency: Left out (%{currency})
+      other_currency_totals: income %{income}; spending %{expense}
+      savings_rate: Savings rate (%)
+      share: "% of total"
+      subcategory: Subcategory
+      title: Report
+    expenses:
+      chart_summary: 'Spending in %{period}: %{total}. The largest category is %{top}, with %{amount} (%{percent}).'
+      empty: No spending in this period.
+      title: Spending by category
+    export_csv: Export CSV
+    figures:
+      balance_cents: Balance
+      debt_payment_cents: Debt payments
+      expense_cents: Spending
+      income_cents: Income
+      savings_cents: Savings and investments
+      savings_rate: Savings rate
+    general: "%{name} (general)"
+    incomes:
+      empty: No income in this period.
+      title: Income by category
+    monthly:
+      go_to: Report for %{month}
+      month_nav: Change month
+      show:
+        empty: No transactions in %{month}.
+        empty_text: Cleared and pending transactions for the month show up here. Transfers and scheduled transactions don't count.
+      summary: Month summary
+      variation: "%{amount} (%{percent}) vs %{month}"
+      variation_amount: "%{amount} vs %{month}"
+      variation_none: No comparison with %{month}
+      variation_points: "%{points} points vs %{month}"
+    other_currencies: 'Left out because they are in another currency (no conversion yet): %{amounts}.'
+    other_currency: "%{currency}, income %{income} and spending %{expense}"
+    table:
+      amount: Amount
+      category: Category
+      share: "%"
+      total: Total
+    tabs:
+      label: Report type
+      monthly: Month
+      yearly: Year
+    title: Reports
+    uncategorized: Uncategorized
+    yearly:
+      months:
+        chart_summary: In %{year}, income of %{income} and spending of %{expense}; cumulative balance of %{balance}. The best month was %{best}, with a balance of %{best_balance}.
+        cumulative: Cumulative balance
+        expense_change: Spending vs previous month
+        month: Month
+        table: See the data by month
+        title: Income and spending by month
+      show:
+        empty: No transactions in %{year}.
+        go_to: Report for %{year}
+        summary: Year summary
+        year_nav: Change year

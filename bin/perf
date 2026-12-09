@@ -39,6 +39,7 @@ SERVER_ENV = {
   "CACHE_DATABASE_URL" => database_url("tholos_perf_cache"),
   "QUEUE_DATABASE_URL" => database_url("tholos_perf_queue"),
   "CABLE_DATABASE_URL" => database_url("tholos_perf_cable"),
+  "ACTIVE_STORAGE_SERVICE" => "local", # sin credenciales de R2 en local
   "RAILS_LOG_LEVEL" => "error",
   "RAILS_MAX_THREADS" => "3",
   "WEB_CONCURRENCY" => "0"
@@ -139,7 +140,11 @@ pages = {
     "/movimientos?month=#{ids[:month]}&account_id=#{ids[:account_id]}&category_id=#{ids[:category_id]}&q=mercadona",
   "Movimientos, todo el texto (sin cuenta)" => "/movimientos?month=#{ids[:month]}&q=a",
   "Cuentas" => "/cuentas",
-  "Detalle de una cuenta" => "/cuentas/#{ids[:account_id]}"
+  "Detalle de una cuenta" => "/cuentas/#{ids[:account_id]}",
+  "Dashboard (US-0307)" => "/dashboard?dias=30",
+  # Informes (US-0305, US-0306): el anual, sobre todo el año del seed
+  "Informe mensual" => "/informes/mensual/#{ids[:month]}",
+  "Informe anual" => "/informes/anual/#{ids[:month][0, 4]}"
 }
 
 puts "bin/perf: preparando BD de apoyo y arrancando RAILS_ENV=production en :#{PORT}…"

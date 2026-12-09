@@ -1,0 +1,61 @@
+<%# Ingresos y gastos de cada mes con el balance acumulado (US-0306): barras y
+    línea, y la tabla con la variación del gasto mes a mes. Locals: report %>
+<% months = report.months %>
+<% best = months.max_by(&:balance_cents) %>
+<% summary = t("reports.yearly.months.chart_summary", year: report.year,
+               income: report_money(report.income_cents, report.currency), expense: report_money(report.expense_cents, report.currency),
+               balance: report_money(months.last.cumulative_balance_cents, report.currency),
+               best: l(best.month, format: :month_year), best_balance: report_money(best.balance_cents, report.currency)) %>
+<section aria-labelledby="report_months" class="mt-8">
+  <h2 id="report_months" class="text-lg font-semibold text-ink dark:text-slate-100"><%= t("reports.yearly.months.title") %></h2>
+  <figure class="mt-3">
+    <div class="relative h-64 w-full sm:h-72" data-controller="report-chart" data-report-chart-kind-value="bar"
+         data-report-chart-currency-value="<%= report.currency %>"
+         data-report-chart-labels-value="<%= months.map { |month| l(month.month, format: "%b") }.to_json %>"
+         data-report-chart-datasets-value="<%= [
+           { label: t("reports.figures.income_cents"), data: months.map(&:income_cents), color: "--color-income" },
+           { label: t("reports.figures.expense_cents"), data: months.map(&:expense_cents), color: "--color-expense" },
+           { label: t("reports.yearly.months.cumulative"), data: months.map(&:cumulative_balance_cents), color: "--color-accent", type: "line" }
+         ].to_json %>">
+      <canvas role="img" aria-label="<%= summary %>" data-report-chart-target="canvas"></canvas>
+    </div>
+    <figcaption class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= summary %></figcaption>
+  </figure>
+
+  <details class="mt-2 text-sm">
+    <summary class="cursor-pointer text-accent underline hover:no-underline"><%= t("reports.yearly.months.table") %></summary>
+    <div class="mt-2">
+      <table class="w-full">
+        <caption class="sr-only"><%= t("reports.yearly.months.title") %></caption>
+        <thead>
+          <tr class="text-left text-xs text-slate-600 dark:text-slate-400">
+            <th scope="col" class="py-1 font-medium"><%= t("reports.yearly.months.month") %></th>
+            <th scope="col" class="py-1 pl-3 text-right font-medium"><%= t("reports.figures.income_cents") %></th>
+            <th scope="col" class="py-1 pl-3 text-right font-medium"><%= t("reports.figures.expense_cents") %></th>
+            <th scope="col" class="hidden py-1 pl-3 text-right font-medium sm:table-cell"><%= t("reports.yearly.months.expense_change") %></th>
+            <th scope="col" class="hidden py-1 pl-3 text-right font-medium sm:table-cell"><%= t("reports.figures.balance_cents") %></th>
+            <th scope="col" class="py-1 pl-3 text-right font-medium"><%= t("reports.yearly.months.cumulative") %></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line">
+          <% months.each_with_index do |month, index| %>
+            <% change = index.zero? ? nil : month.expense_cents - months[index - 1].expense_cents %>
+            <tr>
+              <th scope="row" class="py-1 text-left font-normal">
+                <%= link_to l(month.month, format: "%B").upcase_first, monthly_report_path(month.month.strftime("%Y-%m")),
+                      class: "underline decoration-line underline-offset-2 hover:decoration-current" %>
+              </th>
+              <td class="py-1 pl-3 text-right tabular-nums"><%= report_money(month.income_cents, report.currency) %></td>
+              <td class="py-1 pl-3 text-right tabular-nums"><%= report_money(month.expense_cents, report.currency) %></td>
+              <td class="hidden py-1 pl-3 text-right tabular-nums text-slate-600 sm:table-cell dark:text-slate-400">
+                <%= change.nil? ? "—" : (change.positive? ? "+#{report_money(change, report.currency)}" : report_money(change, report.currency)) %>
+              </td>
+              <td class="hidden py-1 pl-3 text-right tabular-nums sm:table-cell <%= "text-error" if month.balance_cents.negative? %>"><%= report_money(month.balance_cents, report.currency) %></td>
+              <td class="py-1 pl-3 text-right tabular-nums"><%= report_money(month.cumulative_balance_cents, report.currency) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>

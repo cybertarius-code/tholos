@@ -1,0 +1,95 @@
+# Tarjetas del dashboard (US-0307), salvo los vencimientos, que ya traía
+# RecurringPayments::Upcoming (US-0202). Reutiliza lo que ya existe: saldos de
+# Account.balances_for, el mes en curso de Reports::Monthly y el estado de las
+# partidas de BudgetOverview (US-0303).
+class DashboardOverview
+  AT_RISK_LIMIT = 5
+  RECENT_LIMIT = 6
+
+  attr_reader :household, :today
+
+  def initialize(household, today: Date.current)
+    @household = household
+    @today = today
+  end
+
+  # Saldo actual de las cuentas abiertas de activo, por moneda y sin conversión
+  # hasta F6: { "EUR" => 1234500 }
+  def available_by_currency
+    totals_by_currency(open_accounts.reject(&:liability?))
+  end
+
+  # Tarjetas y préstamos, aparte (saldo negativo = deuda)
+  def liabilities_by_currency
+    totals_by_currency(open_accounts.select(&:liability?))
+  end
+
+  # Ingresos, gastos y balance del mes en curso
+  def month
+    @month ||= Reports::Monthly.new(household, today, categories: categories)
+  end
+
+  def budget
+    return @budget if defined?(@budget)
+
+    @budget = Budget.find_by(household_id: household.id, month: today.beginning_of_month)
+  end
+
+  # Las partidas cerca del límite o excedidas, de más a menos consumo (una de
+  # 0 € con gasto no tiene %, va primero)
+  def lines_at_risk
+    return [] unless budget
+
+    # El gasto por categoría ya lo tiene el informe del mes (misma definición)
+    overview = BudgetOverview.new(budget, categories: categories.select(&:expense?), spent_by_category: month.expense_by_category)
+    @lines_at_risk ||= overview.rows.flat_map { |row| row.parent? ? row.children : [ row ] }
+      .select { |row| row.state.in?(%w[ warning over ]) }
+      .sort_by { |row| row.percent ? -row.percent : -Float::INFINITY }
+      .first(AT_RISK_LIMIT)
+  end
+
+  # Últimos movimientos reales (sin los programados)
+  def recent_transactions
+    @recent_transactions ||= Transaction.actual.where(household_id: household.id).recent_first.limit(RECENT_LIMIT).to_a
+  end
+
+  def account_for(transaction)
+    accounts_by_id.fetch(transaction.account_id)
+  end
+
+  def category_for(transaction)
+    categories_by_id[transaction.category_id] if transaction.category_id
+  end
+
+  # Todas las del hogar (también cerradas y archivadas), cargadas una vez: las
+  # reutilizan el informe del mes, el presupuesto y los vencimientos
+  def accounts
+    @accounts ||= Account.where(household_id: household.id).ordered.to_a
+  end
+
+  def categories
+    @categories ||= Category.where(household_id: household.id).ordered.to_a
+  end
+
+  private
+
+    def accounts_by_id
+      @accounts_by_id ||= accounts.index_by(&:id)
+    end
+
+    def open_accounts
+      accounts.select(&:open?)
+    end
+
+    def balances
+      @balances ||= Account.balances_for(open_accounts)
+    end
+
+    def totals_by_currency(list)
+      Account.totals_by_currency(list, balances).transform_values(&:first)
+    end
+
+    def categories_by_id
+      @categories_by_id ||= categories.index_by(&:id)
+    end
+end

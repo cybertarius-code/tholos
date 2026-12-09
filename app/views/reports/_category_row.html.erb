@@ -1,0 +1,17 @@
+<%# Fila del desglose por categoría (US-0305). Locals: row, report, total, month (o nil), child %>
+<tr class="<%= child ? "text-slate-700 dark:text-slate-300" : "text-ink dark:text-slate-100" %>">
+  <th scope="row" class="py-1.5 text-left font-normal <%= child ? "pl-7" : "font-medium" %>">
+    <span class="inline-flex items-center gap-2">
+      <% unless child %><span class="size-2.5 shrink-0 rounded-full" style="background-color: var(<%= report_row_color(row) %>)" aria-hidden="true"></span><% end %>
+      <% unless child || row.uncategorized? %><span aria-hidden="true"><%= row.category.emoji %></span><% end %>
+      <% name = report_row_name(row) %>
+      <% if month && !row.uncategorized? %>
+        <%= link_to name, transactions_path(month: month.strftime("%Y-%m"), category_id: row.category.id), class: "underline decoration-line underline-offset-2 hover:decoration-current" %>
+      <% else %>
+        <%= name %>
+      <% end %>
+    </span>
+  </th>
+  <td class="py-1.5 text-right tabular-nums"><%= report_money(row.cents, report.currency) %></td>
+  <td class="py-1.5 text-right tabular-nums text-slate-600 dark:text-slate-400"><%= report_percent(total.positive? ? Rational(row.cents * 100, total) : nil) %></td>
+</tr>

@@ -1,0 +1,33 @@
+<%# Ingresos por categoría (US-0305): padres con sus hijas y "Sin categoría". Locals: report, rows, total, month (opcional) %>
+<section aria-labelledby="report_incomes" class="mt-8">
+  <h2 id="report_incomes" class="text-lg font-semibold text-ink dark:text-slate-100"><%= t("reports.incomes.title") %></h2>
+  <% if rows.empty? %>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= t("reports.incomes.empty") %></p>
+  <% else %>
+    <table class="mt-3 w-full text-sm">
+      <caption class="sr-only"><%= t("reports.incomes.title") %></caption>
+      <thead>
+        <tr class="text-left text-xs text-slate-600 dark:text-slate-400">
+          <th scope="col" class="py-1 font-medium"><%= t("reports.table.category") %></th>
+          <th scope="col" class="py-1 text-right font-medium"><%= t("reports.table.amount") %></th>
+          <th scope="col" class="w-14 py-1 text-right font-medium"><%= t("reports.table.share") %></th>
+        </tr>
+      </thead>
+      <tbody class="border-t border-line">
+        <% rows.each do |row| %>
+          <%= render "reports/category_row", row: row, report: report, total: total, month: local_assigns[:month], child: false %>
+          <% row.children.each do |child| %>
+            <%= render "reports/category_row", row: child, report: report, total: total, month: local_assigns[:month], child: true %>
+          <% end %>
+        <% end %>
+      </tbody>
+      <tfoot class="border-t-2 border-line">
+        <tr class="font-semibold text-ink dark:text-slate-100">
+          <th scope="row" class="pt-2 text-left"><%= t("reports.table.total") %></th>
+          <td class="pt-2 text-right tabular-nums"><%= report_money(total, report.currency) %></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  <% end %>
+</section>
