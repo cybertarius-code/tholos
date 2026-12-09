@@ -115,6 +115,62 @@ class Goal < ApplicationRecord
     [ target_cents - current_cents, 0 ].max
   end
 
+  # --- Progreso (US-0403) ---
+
+  # Días de un mes para el ritmo necesario (PRD-F4 §5)
+  DAYS_PER_MONTH = BigDecimal("30.44")
+
+  def reached?
+    progress >= 1
+  end
+
+  # Días hasta la fecha objetivo (negativos si ya pasó); nil sin fecha
+  def days_left(today = Date.current)
+    (target_on - today).to_i if target_on
+  end
+
+  # Lo que hay que apartar (o amortizar) al mes para llegar a tiempo: restante
+  # / meses hasta target_on. nil sin fecha, completada o con la fecha pasada.
+  def required_monthly_cents(today = Date.current)
+    days = days_left(today)
+    return if days.nil? || !days.positive? || completed? || reached?
+
+    (remaining_cents * DAYS_PER_MONTH / days).ceil
+  end
+
+  # Retrasada: por debajo del progreso esperado en línea recta entre starts_on
+  # y target_on (PRD-F4 §10). Solo con las dos fechas; se calcula, no se guarda.
+  def behind?(today = Date.current)
+    return false unless starts_on && target_on && today >= starts_on
+
+    span = (target_on - starts_on).to_i
+    expected = span.zero? || today >= target_on ? 1 : Rational((today - starts_on).to_i, span)
+    progress < expected
+  end
+
+  # Estado que se enseña: archivada, pausada, completada (guardada o al 100 %),
+  # retrasada o en curso
+  def state(today = Date.current)
+    return status if archived? || paused?
+    return "completed" if completed? || reached?
+
+    behind?(today) ? "behind" : "on_track"
+  end
+
+  # Las activas que han llegado al 100 % pasan a completadas (una consulta, solo
+  # si hay alguna). No se deshace solo: una hucha se gasta después de llenarse.
+  def self.complete_reached!(goals)
+    reached = goals.select { |goal| goal.active? && goal.reached? }
+    return goals if reached.empty?
+
+    where(id: reached.map(&:id), status: "active").update_all(status: "completed", updated_at: Time.current)
+    reached.each do |goal|
+      goal.status = "completed"
+      goal.clear_attribute_changes([ :status ])
+    end
+    goals
+  end
+
   # --- Formulario ---
 
   # Importes del formulario, en positivo y con coma decimal ("10.000", "1.234,56")

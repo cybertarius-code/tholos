@@ -44,6 +44,14 @@ en:
   goals:
     create:
       success: Goal created.
+    days_left:
+      future:
+        one: 1 day left
+        other: "%{count} days left"
+      past:
+        one: Due 1 day ago
+        other: Due %{count} days ago
+      today: Due today
     destroy:
       success: Goal deleted.
     edit:
@@ -102,14 +110,42 @@ en:
     new:
       intro: A savings target, a debt to pay off or a sinking fund for a planned expense.
       title: New goal
+    pace:
+      build_up: Save ~%{amount}/month
+      pay_down: Pay down ~%{amount}/month
     priorities:
       high: High
       low: Low
       medium: Medium
+    show:
+      back: "← Goals"
+      behind_help: You are below the expected progress for this date on a straight line between the start and the target date.
+      edit: Edit
+      from_contributions: grows with contributions
+      pace: Pace needed
+      priority: "%{priority} priority"
+      remaining:
+        build_up: Left
+        pay_down: Left to pay down
+      tab:
+        aportaciones: Contributions
+        hitos: Milestones
+        plan: Plan
+      tabs: Goal sections
+    states:
+      archived: Archived
+      behind: Behind
+      completed: Completed
+      on_track: On track
+      paused: Paused
     statuses:
       active: Active
       archived: Archived
       completed: Completed
       paused: Paused
+    tabs:
+      contributions:
+        empty: No contributions yet.
+        from_account: Progress follows the balance of %{account}; contributions do not count.
     update:
       success: Goal saved.

@@ -47,7 +47,8 @@ RSpec.describe "Goals", type: :system do
     click_button I18n.t("goals.form.submit")
 
     expect(page).to have_content(I18n.t("goals.update.success"))
-    expect(page).to have_css("##{ActionView::RecordIdentifier.dom_id(goal)}[data-status='paused']", text: "Pausada")
+    expect(page).to have_current_path(goal_path(goal))
+    expect(page).to have_css("[data-state='paused']", text: "Pausada")
   end
 
   it "vincula una meta de amortización a un préstamo: solo ofrece tarjetas y préstamos (US-0402)" do
@@ -82,5 +83,22 @@ RSpec.describe "Goals", type: :system do
     expect(page).to have_content(I18n.t("goals.form.source_change.to_contributions", account: "Ahorro"))
     choose "Hucha", allow_label_click: true
     expect(page).to have_no_content(I18n.t("activerecord.attributes.goal.progress_source"))
+  end
+
+  it "abre el detalle desde la galería: retrasada, con el ritmo y las pestañas (US-0403)" do
+    travel_to Date.new(2026, 12, 10)
+    create(:goal, household: household, name: "Entrada piso", target_cents: 3_000_000, starting_cents: 200_000,
+                  starts_on: Date.new(2026, 1, 1), target_on: Date.new(2028, 1, 1))
+    sign_in
+    visit goals_path
+    within("[data-state='behind']") { expect(page).to have_content("Retrasada") }
+    click_link "Entrada piso"
+
+    expect(page).to have_css("[data-figure='percent']", text: "6 %")
+    expect(page).to have_css("[data-figure='pace']", text: "Ahorra ~2.202 €/mes")
+    expect(page).to have_content(I18n.t("goals.show.behind_help"))
+    click_link "Plan"
+    expect(page).to have_css("a[aria-current='page']", text: "Plan")
+    expect(page).to have_content(I18n.t("coming_soon.message"))
   end
 end

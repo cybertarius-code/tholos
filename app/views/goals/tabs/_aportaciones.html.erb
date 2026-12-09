@@ -1,0 +1,6 @@
+<%# Pestaña Aportaciones (US-0406). Locals: goal %>
+<% if goal.from_account? %>
+  <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.contributions.from_account", account: goal.account.name) %></p>
+<% else %>
+  <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.contributions.empty") %></p>
+<% end %>

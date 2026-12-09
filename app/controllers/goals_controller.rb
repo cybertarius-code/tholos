@@ -1,13 +1,22 @@
-# Metas y huchas (US-0401): galería, alta, edición, archivo y borrado
+# Metas y huchas (US-0401): galería, detalle con el progreso (US-0403), alta,
+# edición, archivo y borrado
 class GoalsController < ApplicationController
-  before_action :set_goal, only: %i[ edit update destroy ]
+  TABS = %w[ aportaciones plan hitos ].freeze
+
+  before_action :set_goal, only: %i[ show edit update destroy ]
 
   # Las archivadas, aparte (?archivadas=1)
   def index
     @archived = params[:archivadas].present?
     scope = Current.household.goals
     @archived_count = scope.archived.count unless @archived
-    @goals = Goal.load_progress((@archived ? scope.archived : scope.visible).ordered.to_a)
+    @goals = Goal.complete_reached!(Goal.load_progress((@archived ? scope.archived : scope.visible).ordered.to_a))
+  end
+
+  # Pestañas Aportaciones / Plan / Hitos (?pestana=); Plan e Hitos llegan en IT-12
+  def show
+    @tab = params[:pestana].presence_in(TABS) || TABS.first
+    Goal.complete_reached!(Goal.load_progress([ @goal ]))
   end
 
   def new
@@ -29,7 +38,7 @@ class GoalsController < ApplicationController
 
   def update
     if @goal.update(goal_params)
-      redirect_to goals_path, success: t(".success")
+      redirect_to goal_path(@goal), success: t(".success")
     else
       render :edit, status: :unprocessable_content
     end
