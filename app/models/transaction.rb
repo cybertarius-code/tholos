@@ -19,6 +19,8 @@ class Transaction < ApplicationRecord
   belongs_to :transfer, optional: true, inverse_of: :legs
   # El pago recurrente que lo generó (US-0203)
   belongs_to :recurring_payment, optional: true
+  # Aportación a una meta enlazada a este movimiento (US-0406); la FK la borra con él
+  has_one :contribution, inverse_of: :linked_transaction
 
   has_one_attached :receipt do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 200, 200 ]

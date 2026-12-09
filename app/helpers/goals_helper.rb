@@ -1,4 +1,7 @@
 module GoalsHelper
+  # Movimientos que ofrece el selector de una aportación enlazada
+  CONTRIBUTION_TRANSACTIONS = 50
+
   def goal_kind_options
     Goal::KINDS.map { |kind| [ t("goals.kinds.#{kind}"), kind ] }
   end
@@ -77,5 +80,24 @@ module GoalsHelper
     elsif days.zero? then t("goals.days_left.today")
     else t("goals.days_left.past", count: -days)
     end
+  end
+
+  # Movimientos recientes que se pueden enlazar (US-0406); al fallar el alta,
+  # también el elegido
+  def contribution_transaction_options(goal, contribution)
+    movements = Contribution.linkable_transactions(goal).recent_first.limit(CONTRIBUTION_TRANSACTIONS)
+      .includes(:account, :category).to_a
+    options = movements.map do |movement|
+      tag.option(contribution_transaction_label(movement), value: movement.id, selected: movement.id == contribution.transaction_id)
+    end
+    safe_join([ tag.option(t("goals.tabs.contributions.no_transaction"), value: ""), *options ])
+  end
+
+  # "12 dic 2026 · Mercadona · Corriente · −45,30 €"
+  def contribution_transaction_label(movement)
+    name = movement.payee.presence || movement.category&.name ||
+      (movement.transfer? ? t("goals.tabs.contributions.transfer") : t("goals.tabs.contributions.no_category"))
+    [ l(movement.date, format: :short), name, movement.account.name,
+      MoneyComponent.new(cents: movement.amount_cents, currency: movement.currency).formatted_amount ].join(" · ")
   end
 end

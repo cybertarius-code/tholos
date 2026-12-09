@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -110,6 +110,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
     t.check_constraint "kind::text = ANY (ARRAY['expense'::character varying, 'income'::character varying]::text[])", name: "categories_kind_check"
     t.check_constraint "parent_id IS NULL OR report_group IS NULL", name: "categories_report_group_only_on_parents"
     t.check_constraint "report_group IS NULL OR (report_group::text = ANY (ARRAY['essentials'::character varying, 'lifestyle'::character varying, 'growth'::character varying, 'work'::character varying, 'finance'::character varying, 'other'::character varying]::text[]))", name: "categories_report_group_check"
+  end
+
+  create_table "contributions", force: :cascade do |t|
+    t.bigint "goal_id", null: false
+    t.bigint "amount_cents", null: false
+    t.date "date", null: false
+    t.bigint "transaction_id"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["goal_id", "date"], name: "index_contributions_on_goal_id_and_date"
+    t.index ["transaction_id"], name: "index_contributions_on_transaction_id", unique: true
+    t.check_constraint "amount_cents <> 0", name: "contributions_importe_no_cero"
   end
 
   create_table "goals", force: :cascade do |t|
@@ -309,6 +322,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
   add_foreign_key "budgets", "households"
   add_foreign_key "categories", "categories", column: ["parent_id", "kind"], primary_key: ["id", "kind"], name: "categories_parent_kind_fk", on_delete: :restrict
   add_foreign_key "categories", "households"
+  add_foreign_key "contributions", "goals"
+  add_foreign_key "contributions", "transactions", on_delete: :cascade
   add_foreign_key "goals", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "goals_account_currency_fk", on_delete: :restrict
   add_foreign_key "goals", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "goals_account_household_fk", on_delete: :restrict
   add_foreign_key "goals", "households"

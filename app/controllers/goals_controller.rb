@@ -3,20 +3,19 @@
 class GoalsController < ApplicationController
   TABS = %w[ aportaciones plan hitos ].freeze
 
-  before_action :set_goal, only: %i[ show edit update destroy ]
+  before_action :set_goal, only: %i[ edit update destroy ]
 
   # Las archivadas, aparte (?archivadas=1)
   def index
     @archived = params[:archivadas].present?
     scope = Current.household.goals
     @archived_count = scope.archived.count unless @archived
-    @goals = Goal.complete_reached!(Goal.load_progress((@archived ? scope.archived : scope.visible).ordered.to_a))
+    @goals = Goal.with_progress((@archived ? scope.archived : scope.visible).ordered)
   end
 
   # Pestañas Aportaciones / Plan / Hitos (?pestana=); Plan e Hitos llegan en IT-12
   def show
-    @tab = params[:pestana].presence_in(TABS) || TABS.first
-    Goal.complete_reached!(Goal.load_progress([ @goal ]))
+    load_goal_page(params[:id])
   end
 
   def new
@@ -53,6 +52,16 @@ class GoalsController < ApplicationController
   end
 
   private
+    # La meta con su avance, sus aportaciones y el formulario de una nueva
+    # (también lo usa Goals::ContributionsController al fallar el alta)
+    def load_goal_page(id, tab: params[:pestana], contribution: nil)
+      @tab = tab.presence_in(TABS) || TABS.first
+      @goal = Goal.with_progress(Current.household.goals.where(id: id)).first || raise(ActiveRecord::RecordNotFound)
+      @contributions = Contribution.where(goal_id: @goal.id).recent_first
+        .includes(linked_transaction: %i[ account category ]).to_a
+      @contribution = contribution || (Contribution.new(goal: @goal) if @goal.from_contributions?)
+    end
+
     def set_goal
       @goal = Current.household.goals.find(params[:id])
     end

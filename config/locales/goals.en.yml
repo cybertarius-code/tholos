@@ -2,8 +2,16 @@
 en:
   activerecord:
     attributes:
+      account:
+        goals: goals
+      contribution:
+        amount: Amount
+        date: Date
+        notes: Note
+        transaction_id: Movement
       goal:
         account_id: Account
+        contributions: contributions
         currency: Currency
         direction: Direction
         kind: Type
@@ -18,6 +26,17 @@ en:
         target_on: Target date
     errors:
       models:
+        contribution:
+          attributes:
+            amount:
+              cannot_be_zero: cannot be zero
+            goal:
+              follows_account: follows an account balance; contributions do not count
+            transaction_id:
+              currency_mismatch: is in a different currency than the goal
+              not_linkable: cannot be linked (an adjustment or the outgoing side of a transfer)
+              scheduled: is scheduled; link it once it is real
+              taken: is already linked to a contribution
         goal:
           attributes:
             account_id:
@@ -38,10 +57,18 @@ en:
             target_on:
               before_start: must be after the start date
     models:
+      contribution:
+        one: Contribution
+        other: Contributions
       goal:
         one: Goal
         other: Goals
   goals:
+    contributions:
+      create:
+        success: Contribution saved.
+      destroy:
+        success: Contribution deleted.
     create:
       success: Goal created.
     days_left:
@@ -145,7 +172,19 @@ en:
       paused: Paused
     tabs:
       contributions:
+        amount_help: For a withdrawal, as a negative amount (−50). With a movement and empty, its own with its sign.
+        contribution: Contribution
+        date_help: 'Empty: the movement''s or, without one, today.'
+        destroy: Delete the contribution of %{date}
+        destroy_confirm: Delete this contribution? The linked movement does not change.
         empty: No contributions yet.
         from_account: Progress follows the balance of %{account}; contributions do not count.
+        new: New contribution
+        no_category: Uncategorized
+        no_transaction: None (manual contribution)
+        submit: Save contribution
+        transaction_help: Optional. A transfer into savings adds up; an expense paid from the fund is a withdrawal.
+        transfer: Transfer
+        withdrawal: Withdrawal
     update:
       success: Goal saved.
