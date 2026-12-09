@@ -12,7 +12,7 @@ RSpec.describe "Navigation", type: :request do
     expect(response.body).to include(I18n.t("recurring_payments.upcoming.title"))
   end
 
-  %i[ goals net_worth settings ].each do |section|
+  %i[ net_worth settings ].each do |section|
     it "renders #{section} as coming soon" do
       get public_send("#{section}_path")
 
@@ -21,7 +21,7 @@ RSpec.describe "Navigation", type: :request do
     end
   end
 
-  %i[ accounts transactions ].each do |section|
+  %i[ accounts transactions goals ].each do |section|
     it "renders #{section} as a real section, not coming soon" do
       get public_send("#{section}_path")
 

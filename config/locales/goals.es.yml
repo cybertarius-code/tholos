@@ -1,0 +1,96 @@
+---
+es:
+  activerecord:
+    attributes:
+      goal:
+        account_id: Cuenta
+        currency: Moneda
+        direction: Dirección
+        kind: Tipo
+        name: Nombre
+        notes: Notas
+        priority: Prioridad
+        progress_source: Fuente del progreso
+        starting: Importe inicial
+        starts_on: Fecha de inicio
+        status: Estado
+        target: Objetivo
+        target_on: Fecha objetivo
+    errors:
+      models:
+        goal:
+          attributes:
+            account_id:
+              present: solo se usa si el progreso sigue una cuenta
+            currency:
+              mismatch: no es la de la cuenta
+            direction:
+              kind_mismatch: no corresponde al tipo de meta
+            progress_source:
+              sinking_fund: de una hucha son siempre las aportaciones
+            starting:
+              negative: no puede ser negativo
+            target:
+              must_be_positive: debe ser mayor que cero
+            target_on:
+              before_start: debe ser posterior a la fecha de inicio
+    models:
+      goal:
+        one: Meta
+        other: Metas
+  goals:
+    create:
+      success: Meta creada.
+    destroy:
+      success: Meta eliminada.
+    edit:
+      destroy: Eliminar meta
+      destroy_confirm: "¿Eliminar «%{name}»? No se puede deshacer."
+      destroy_help: Si ya no la sigues pero quieres conservarla, archívala desde el estado.
+      title: Editar meta
+    form:
+      cancel: Cancelar
+      kind_help:
+        debt_payoff: Reducir una deuda; el objetivo es lo que quieres amortizar.
+        other: Cualquier otro objetivo que se mida en dinero.
+        savings: Acumular dinero hasta el objetivo, como un fondo de emergencia.
+        sinking_fund: Dinero apartado para un gasto previsto; avanza con aportaciones.
+      no_priority: Sin prioridad
+      starting_help: Lo que ya tienes ahorrado o, si amortizas, la deuda al empezar.
+      status_help: Archiva las metas que ya no sigues; se completan solas al llegar al 100 %.
+      submit: Guardar meta
+      target_help: En positivo.
+      target_on_help: Opcional. Con fecha se calcula cuánto apartar al mes.
+    goal:
+      of: "%{current} de %{target}"
+      progress: Progreso de %{name}
+    index:
+      archived_empty: No hay metas archivadas.
+      archived_link:
+        one: Ver 1 meta archivada
+        other: Ver %{count} metas archivadas
+      archived_title: Metas archivadas
+      back: Volver a las metas
+      empty: Crea tu primera meta o hucha para seguir cuánto te falta y a qué ritmo.
+      empty_title: Todavía no tienes metas
+      new: Nueva meta
+      title: Metas
+    kinds:
+      debt_payoff: Amortizar deuda
+      other: Otra
+      savings: Ahorro
+      sinking_fund: Hucha
+    new:
+      intro: Un objetivo de ahorro, una deuda que amortizar o una hucha para un gasto previsto.
+      title: Nueva meta
+    priorities:
+      high: Alta
+      low: Baja
+      medium: Media
+    statuses:
+      active: En curso
+      archived: Archivada
+      completed: Completada
+      paused: Pausada
+    update:
+      success: Meta guardada.

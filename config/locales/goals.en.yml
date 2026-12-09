@@ -1,0 +1,96 @@
+---
+en:
+  activerecord:
+    attributes:
+      goal:
+        account_id: Account
+        currency: Currency
+        direction: Direction
+        kind: Type
+        name: Name
+        notes: Notes
+        priority: Priority
+        progress_source: Progress source
+        starting: Starting amount
+        starts_on: Start date
+        status: Status
+        target: Target
+        target_on: Target date
+    errors:
+      models:
+        goal:
+          attributes:
+            account_id:
+              present: is only used when progress follows an account
+            currency:
+              mismatch: is not the account's currency
+            direction:
+              kind_mismatch: does not match the goal type
+            progress_source:
+              sinking_fund: of a sinking fund is always its contributions
+            starting:
+              negative: cannot be negative
+            target:
+              must_be_positive: must be greater than zero
+            target_on:
+              before_start: must be after the start date
+    models:
+      goal:
+        one: Goal
+        other: Goals
+  goals:
+    create:
+      success: Goal created.
+    destroy:
+      success: Goal deleted.
+    edit:
+      destroy: Delete goal
+      destroy_confirm: Delete "%{name}"? This cannot be undone.
+      destroy_help: If you no longer track it but want to keep it, archive it from the status.
+      title: Edit goal
+    form:
+      cancel: Cancel
+      kind_help:
+        debt_payoff: Reduce a debt; the target is what you want to pay off.
+        other: Any other goal measured in money.
+        savings: Build up money up to the target, like an emergency fund.
+        sinking_fund: Money set aside for a planned expense; it grows with contributions.
+      no_priority: No priority
+      starting_help: What you have already saved or, when paying down, the debt at the start.
+      status_help: Archive the goals you no longer track; they complete on their own at 100%.
+      submit: Save goal
+      target_help: As a positive amount.
+      target_on_help: Optional. With a date, the monthly amount needed is calculated.
+    goal:
+      of: "%{current} of %{target}"
+      progress: Progress of %{name}
+    index:
+      archived_empty: There are no archived goals.
+      archived_link:
+        one: See 1 archived goal
+        other: See %{count} archived goals
+      archived_title: Archived goals
+      back: Back to goals
+      empty: Create your first goal or sinking fund to track how much is left and at what pace.
+      empty_title: You have no goals yet
+      new: New goal
+      title: Goals
+    kinds:
+      debt_payoff: Pay off debt
+      other: Other
+      savings: Savings
+      sinking_fund: Sinking fund
+    new:
+      intro: A savings target, a debt to pay off or a sinking fund for a planned expense.
+      title: New goal
+    priorities:
+      high: High
+      low: Low
+      medium: Medium
+    statuses:
+      active: Active
+      archived: Archived
+      completed: Completed
+      paused: Paused
+    update:
+      success: Goal saved.
