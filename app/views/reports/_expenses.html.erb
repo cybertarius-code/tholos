@@ -1,0 +1,68 @@
+<%# Gasto por categoría (US-0305): donut por padre y tabla por grupo de informe,
+    que hace de leyenda y de alternativa accesible al gráfico.
+    Locals: report, rows (padres y "Sin categoría", para el donut), groups,
+    uncategorized, total, period (nombre del periodo), month (para enlazar a los movimientos; opcional) %>
+<% month = local_assigns[:month] %>
+<% chart_rows = rows.select { |row| row.cents.positive? } %>
+<section aria-labelledby="report_expenses" class="mt-8">
+  <h2 id="report_expenses" class="text-lg font-semibold text-ink dark:text-slate-100"><%= t("reports.expenses.title") %></h2>
+  <% if rows.empty? %>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= t("reports.expenses.empty") %></p>
+  <% else %>
+    <div class="mt-3 grid items-start gap-6 lg:grid-cols-[15rem_1fr]">
+      <% if chart_rows.any? %>
+        <% top = chart_rows.first %>
+        <% summary = t("reports.expenses.chart_summary", period: period, total: report_money(total, report.currency),
+                       top: report_row_name(top), amount: report_money(top.cents, report.currency),
+                       percent: report_percent(total.positive? ? Rational(top.cents * 100, total) : nil)) %>
+        <figure class="mx-auto w-full max-w-60">
+          <div class="relative h-56 w-full" data-controller="report-chart" data-report-chart-kind-value="doughnut"
+               data-report-chart-currency-value="<%= report.currency %>"
+               data-report-chart-labels-value="<%= chart_rows.map { |row| report_row_name(row) }.to_json %>"
+               data-report-chart-datasets-value="<%= [ { data: chart_rows.map(&:cents), colors: chart_rows.map { |row| report_row_color(row) } } ].to_json %>">
+            <canvas role="img" aria-label="<%= summary %>" data-report-chart-target="canvas"></canvas>
+          </div>
+          <figcaption class="mt-2 text-center text-xs text-slate-600 dark:text-slate-400"><%= summary %></figcaption>
+        </figure>
+      <% end %>
+
+      <table class="w-full text-sm">
+        <caption class="sr-only"><%= t("reports.expenses.title") %></caption>
+        <thead>
+          <tr class="text-left text-xs text-slate-600 dark:text-slate-400">
+            <th scope="col" class="py-1 font-medium"><%= t("reports.table.category") %></th>
+            <th scope="col" class="py-1 text-right font-medium"><%= t("reports.table.amount") %></th>
+            <th scope="col" class="w-14 py-1 text-right font-medium"><%= t("reports.table.share") %></th>
+          </tr>
+        </thead>
+        <% groups.each do |group| %>
+          <tbody class="border-t border-line" data-report-group="<%= group.report_group %>">
+            <tr>
+              <th scope="rowgroup" class="pt-3 pb-1 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400"><%= category_report_group_label(group.report_group) %></th>
+              <td class="pt-3 pb-1 text-right text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-400"><%= report_money(group.cents, report.currency) %></td>
+              <td class="pt-3 pb-1 text-right text-xs tabular-nums text-slate-600 dark:text-slate-400"><%= report_percent(total.positive? ? Rational(group.cents * 100, total) : nil) %></td>
+            </tr>
+            <% group.rows.each do |row| %>
+              <%= render "reports/category_row", row: row, report: report, total: total, month: month, child: false %>
+              <% row.children.each do |child| %>
+                <%= render "reports/category_row", row: child, report: report, total: total, month: month, child: true %>
+              <% end %>
+            <% end %>
+          </tbody>
+        <% end %>
+        <% if uncategorized %>
+          <tbody class="border-t border-line">
+            <%= render "reports/category_row", row: uncategorized, report: report, total: total, month: month, child: false %>
+          </tbody>
+        <% end %>
+        <tfoot class="border-t-2 border-line">
+          <tr class="font-semibold text-ink dark:text-slate-100">
+            <th scope="row" class="pt-2 text-left"><%= t("reports.table.total") %></th>
+            <td class="pt-2 text-right tabular-nums"><%= report_money(total, report.currency) %></td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  <% end %>
+</section>

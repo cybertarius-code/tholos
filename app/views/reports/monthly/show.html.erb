@@ -1,0 +1,24 @@
+<% month_name = l(@report.month, format: :month_year) %>
+<section class="rounded-xl border border-line bg-surface p-4 dark:bg-slate-900 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t("reports.title") %></h1>
+    <%= render "reports/tabs", tabs: [ [ :monthly, monthly_report_path(@report.month.strftime("%Y-%m")) ] ], current: :monthly %>
+  </div>
+  <div class="mt-4">
+    <%= render "reports/monthly/month_nav", month: @report.month %>
+  </div>
+
+  <%= render "reports/notes", report: @report %>
+
+  <% if @report.empty? %>
+    <div class="mt-6 rounded-lg border border-dashed border-line px-4 py-8 text-center">
+      <p class="font-medium text-ink dark:text-slate-100"><%= t(".empty", month: month_name) %></p>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".empty_text") %></p>
+    </div>
+  <% else %>
+    <%= render "reports/monthly/summary", report: @report %>
+    <%= render "reports/expenses", report: @report, rows: @report.expense_rows, groups: @report.expense_groups,
+                                   uncategorized: @report.uncategorized_expense, total: @report.expense_cents, period: month_name, month: @report.month %>
+    <%= render "reports/incomes", report: @report, rows: @report.income_rows, total: @report.income_cents, month: @report.month %>
+  <% end %>
+</section>

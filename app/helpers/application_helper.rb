@@ -17,7 +17,8 @@ module ApplicationHelper
   # compact: celdas estrechas de la barra inferior móvil (grid-cols-4, ~83 px a
   # 360 px): etiqueta centrada, padding mínimo y text-xs por debajo de sm (IX-0010)
   def nav_link_to(label, path, compact: false)
-    active = current_page?(path)
+    # También en sus páginas interiores: /presupuesto/2026-12 marca Presupuesto
+    active = current_page?(path) || request.path.start_with?("#{path}/")
 
     link_to label, path,
       aria: (active ? { current: "page" } : {}),

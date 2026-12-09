@@ -8,6 +8,9 @@ Rails.application.routes.draw do
       module: :budgets
     resource :copy, only: :create, path: "copia", module: :budgets
   end
+  # Informes (US-0305): /informes redirige al mes en curso
+  get "informes", to: "reports#index", as: :reports
+  get "informes/mensual/:month", to: "reports/monthly#show", as: :monthly_report, constraints: { month: /\d{4}-\d{2}/ }
   get "metas", to: "coming_soon#show", defaults: { section: "goals" }, as: :goals
   get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth
   get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings
