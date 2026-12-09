@@ -1,0 +1,20 @@
+---
+en:
+  dashboard:
+    balance:
+      empty: No open accounts yet.
+      liabilities: 'Cards and loans: %{amounts}'
+      link: See accounts
+      title: Available balance
+    budget:
+      all_good: All budget lines are on track.
+      at_risk: Lines close to or over their limit
+      link: See budget
+      none: No budget for %{month}.
+      title: Budget
+    month:
+      link: See report
+    recent:
+      empty: No transactions yet.
+      link: See all
+      title: Latest transactions

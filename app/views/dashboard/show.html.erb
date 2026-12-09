@@ -4,5 +4,16 @@
     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= Current.household.name %></p>
   </header>
 
-  <%= render UpcomingPaymentsComponent.new(upcoming: @upcoming, days: @days) %>
+  <% if @overview %>
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <%= render "dashboard/balance", overview: @overview %>
+      <%= render "dashboard/month", overview: @overview %>
+      <%= render "dashboard/budget", overview: @overview %>
+    </div>
+  <% end %>
+
+  <div class="grid items-start gap-4 lg:grid-cols-2">
+    <%= render UpcomingPaymentsComponent.new(upcoming: @upcoming, days: @days) %>
+    <%= render "dashboard/recent", overview: @overview if @overview %>
+  </div>
 </div>

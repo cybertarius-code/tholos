@@ -45,8 +45,12 @@ class BudgetOverview
 
   attr_reader :budget
 
-  def initialize(budget)
+  # categories (las de gasto del hogar) y spent_by_category ({ id => céntimos }
+  # del mes, como Reports::Monthly#expense_by_category): si ya están calculados
+  def initialize(budget, categories: nil, spent_by_category: nil)
     @budget = budget
+    @categories = categories
+    @spent_by_category = spent_by_category
   end
 
   # Partidas por categoría (el gasto)

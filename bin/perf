@@ -141,6 +141,7 @@ pages = {
   "Movimientos, todo el texto (sin cuenta)" => "/movimientos?month=#{ids[:month]}&q=a",
   "Cuentas" => "/cuentas",
   "Detalle de una cuenta" => "/cuentas/#{ids[:account_id]}",
+  "Dashboard (US-0307)" => "/dashboard?dias=30",
   # Informes (US-0305, US-0306): el anual, sobre todo el año del seed
   "Informe mensual" => "/informes/mensual/#{ids[:month]}",
   "Informe anual" => "/informes/anual/#{ids[:month][0, 4]}"

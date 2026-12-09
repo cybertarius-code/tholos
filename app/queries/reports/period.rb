@@ -96,6 +96,11 @@ module Reports
       @income_rows ||= [ *category_rows("income"), uncategorized_row("income") ].compact
     end
 
+    # Gasto por categoría (sin "Sin categoría"): { category_id => céntimos }
+    def expense_by_category
+      cents_by_category("expense").except(nil)
+    end
+
     # Fuera del informe por estar en otra moneda: { "USD" => { income: 250000, expense: 1200 } }
     def other_currencies
       @other_currencies ||= entries.reject { |entry| entry.currency == currency }.group_by(&:currency).sort.to_h do |code, list|

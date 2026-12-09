@@ -1,0 +1,20 @@
+---
+es:
+  dashboard:
+    balance:
+      empty: Aún no hay cuentas abiertas.
+      liabilities: 'Tarjetas y préstamos: %{amounts}'
+      link: Ver cuentas
+      title: Saldo disponible
+    budget:
+      all_good: Todas las partidas van en rango.
+      at_risk: Partidas cerca del límite o excedidas
+      link: Ver presupuesto
+      none: Sin presupuesto para %{month}.
+      title: Presupuesto
+    month:
+      link: Ver informe
+    recent:
+      empty: Aún no hay movimientos.
+      link: Ver todos
+      title: Últimos movimientos
