@@ -47,8 +47,9 @@ class Goal < ApplicationRecord
 
   before_validation :derive_direction
   before_validation :drop_account_without_source
-  before_validation :default_currency
+  before_validation :set_currency
   before_validation :apply_amount_inputs
+  before_validation :propose_from_debt
   after_save :forget_inputs
 
   # La galería: las que están en marcha primero, por prioridad y nombre
@@ -61,9 +62,46 @@ class Goal < ApplicationRecord
 
   # --- Avance (PRD-F4 §5) ---
 
-  # Lo conseguido hasta hoy, en céntimos y en positivo cuando avanza
+  # Lo conseguido hasta hoy, en céntimos y en positivo cuando avanza. Los
+  # pasivos tienen saldo negativo: la deuda actual es −saldo.
+  #
+  #   build_up + cuenta         saldo actual de la cuenta
+  #   pay_down + cuenta         deuda al empezar − deuda actual
+  #   build_up + aportaciones   importe inicial + Σ aportaciones
+  #   pay_down + aportaciones   Σ aportaciones (lo amortizado)
   def current_cents
-    build_up? ? starting_cents : 0
+    if from_account?
+      build_up? ? account_balance_cents : starting_cents + account_balance_cents
+    else
+      build_up? ? starting_cents : 0
+    end
+  end
+
+  # Saldo actual de la cuenta vinculada; en lote, con Goal.load_progress
+  attr_writer :account_balance_cents
+
+  def account_balance_cents
+    @account_balance_cents ||= Account.balances_for([ account_record ]).fetch(account_id).first
+  end
+
+  # Prepara el avance de varias metas sin N+1: la cuenta (reutilizando las ya
+  # cargadas) y los saldos de todas en una consulta. `balances` admite los ya
+  # calculados ({ account_id => [actual, proyectado] }, Account.balances_for).
+  def self.load_progress(goals, accounts: nil, balances: {})
+    linked = goals.select(&:from_account?)
+    return goals if linked.empty?
+
+    ActiveRecord::Associations::Preloader.new(records: linked, associations: :account, available_records: accounts.to_a).call
+    missing = linked.map(&:account).uniq.reject { |account| balances.key?(account.id) }
+    balances = balances.merge(Account.balances_for(missing)) if missing.any?
+    linked.each { |goal| goal.account_balance_cents = balances.fetch(goal.account_id).first }
+    goals
+  end
+
+  # Cuentas que puede seguir una meta: abiertas, de activo para acumular y
+  # tarjetas o préstamos para amortizar
+  def self.eligible_account?(account, direction)
+    account.open? && account.liability? == (direction.to_s == "pay_down")
   end
 
   # Avance / objetivo, como Rational (1 = 100 %); puede pasar de 1
@@ -103,7 +141,7 @@ class Goal < ApplicationRecord
       return @inputs[name] if @inputs&.key?(name)
 
       cents = public_send(:"#{name}_cents")
-      return if cents.nil? || (name == :target && new_record? && cents.zero?)
+      return if cents.nil? || (new_record? && cents.zero?)
 
       format("%.#{subunit_digits}f", cents.to_d / subunit_to_unit).tr(".", ",")
     end
@@ -153,8 +191,40 @@ class Goal < ApplicationRecord
       self.account_id = nil unless from_account?
     end
 
-    def default_currency
-      self.currency = household.base_currency if currency.blank? && household
+    # La de la cuenta vinculada o, sin cuenta, la base del hogar
+    def set_currency
+      if account_record
+        self.currency = account_record.currency
+      elsif household && (currency.blank? || account_id_changed?)
+        self.currency = household.base_currency
+      end
+    end
+
+    # Al vincular una cuenta para amortizar se propone la deuda actual como
+    # importe inicial y, si no hay objetivo, liquidarla entera
+    def propose_from_debt
+      return unless pay_down? && from_account? && account_record && (new_record? || account_id_changed?)
+
+      debt = [ -account_record_balance, 0 ].max
+      self.starting_cents = debt if starting_cents.to_i.zero? && parsed_input(:starting) != :invalid
+      return unless parsed_input(:target) == :blank || (parsed_input(:target) == :absent && target_cents.to_i.zero?)
+
+      @inputs&.delete(:target)
+      self.target_cents = starting_cents
+    end
+
+    def account_record_balance
+      @account_balance_cents = nil
+      account_balance_cents
+    end
+
+    # Sin pasar por la asociación: con strict_loading no se carga perezosamente
+    def account_record
+      return if account_id.nil?
+      return account if association(:account).loaded? && account&.id == account_id
+
+      @account_record = nil if @account_record&.id != account_id
+      @account_record ||= Account.find_by(id: account_id)
     end
 
     def direction_matches_kind
@@ -167,12 +237,19 @@ class Goal < ApplicationRecord
       errors.add(:target_on, :before_start) if starts_on && target_on && target_on < starts_on
     end
 
-    # La elección de cuenta se completa en US-0402; aquí, lo que exige la BD
+    # Cuenta del hogar, abierta al vincularla y del tipo que pide la dirección
     def account_is_valid
       errors.add(:progress_source, :sinking_fund) if sinking_fund? && from_account?
       return unless from_account?
 
-      errors.add(:account_id, :blank) if account_id.nil?
+      candidate = account_record
+      if candidate.nil? || candidate.household_id != household_id
+        errors.add(:account_id, account_id.nil? ? :blank : :invalid)
+      elsif candidate.closed? && (new_record? || account_id_changed?)
+        errors.add(:account_id, :closed)
+      elsif direction.in?(DIRECTIONS) && candidate.liability? != pay_down?
+        errors.add(:account_id, pay_down? ? :not_a_liability : :not_an_asset)
+      end
     end
 
     def money_currency

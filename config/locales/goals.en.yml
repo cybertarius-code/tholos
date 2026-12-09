@@ -21,6 +21,9 @@ en:
         goal:
           attributes:
             account_id:
+              closed: is closed
+              not_a_liability: must be a credit card or a loan to pay down
+              not_an_asset: cannot be a credit card or a loan to build up
               present: is only used when progress follows an account
             currency:
               mismatch: is not the account's currency
@@ -49,19 +52,35 @@ en:
       destroy_help: If you no longer track it but want to keep it, archive it from the status.
       title: Edit goal
     form:
+      account_groups:
+        build_up: Cash and banks
+        pay_down: Cards and loans
+      account_help: Its currency becomes the goal's. When paying down, the current debt is suggested.
       cancel: Cancel
+      choose_account: Choose an account
       kind_help:
         debt_payoff: Reduce a debt; the target is what you want to pay off.
         other: Any other goal measured in money.
         savings: Build up money up to the target, like an emergency fund.
         sinking_fund: Money set aside for a planned expense; it grows with contributions.
       no_priority: No priority
+      source_change:
+        to_account: Progress will follow the account balance; contributions are kept but no longer count.
+        to_contributions: It will stop following the balance of %{account}; progress will be the starting amount plus contributions.
+      sources:
+        account:
+          help: Progress follows the balance of an account (the bank's).
+          label: Linked account
+        contributions:
+          help: Progress is the starting amount plus what you contribute.
+          label: Contributions
       starting_help: What you have already saved or, when paying down, the debt at the start.
       status_help: Archive the goals you no longer track; they complete on their own at 100%.
       submit: Save goal
-      target_help: As a positive amount.
+      target_help: As a positive amount. When paying down an account and left empty, the target is the whole debt.
       target_on_help: Optional. With a date, the monthly amount needed is calculated.
     goal:
+      follows: follows %{account}
       of: "%{current} of %{target}"
       progress: Progress of %{name}
     index:

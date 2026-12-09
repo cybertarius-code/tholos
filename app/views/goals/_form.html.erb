@@ -21,6 +21,43 @@
     <% end %>
   </fieldset>
 
+  <%# Fuente del progreso (US-0402): una hucha avanza siempre con aportaciones %>
+  <div data-goal-form-target="section" data-kinds="savings debt_payoff other">
+    <fieldset class="mb-5">
+      <legend class="mb-2 block text-sm font-medium text-ink"><%= t("activerecord.attributes.goal.progress_source") %></legend>
+      <div class="grid gap-2 sm:grid-cols-2">
+        <% Goal::PROGRESS_SOURCES.reverse_each do |source| %>
+          <label class="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border border-line p-3 text-sm has-[:checked]:border-ink has-[:checked]:ring-1 has-[:checked]:ring-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent dark:has-[:checked]:border-slate-100 dark:has-[:checked]:ring-slate-100">
+            <%= form.radio_button :progress_source, source, class: "mt-0.5 size-4",
+                  data: { goal_form_target: "source", action: "goal-form#update" } %>
+            <span>
+              <span class="block font-medium text-ink"><%= t("goals.form.sources.#{source}.label") %></span>
+              <span class="block text-slate-600 dark:text-slate-400"><%= t("goals.form.sources.#{source}.help") %></span>
+            </span>
+          </label>
+        <% end %>
+      </div>
+      <% if goal.errors[:progress_source].any? %>
+        <p class="mt-2 text-sm text-error"><%= goal.errors[:progress_source].first %></p>
+      <% end %>
+      <% if goal.persisted? %>
+        <%# Aviso al cambiar de fuente: data-original es la guardada %>
+        <p class="mt-2 text-sm text-warning" role="status" hidden data-goal-form-target="sourceWarning"
+           data-original="<%= goal.progress_source_in_database %>"
+           data-to-account="<%= t("goals.form.source_change.to_account") %>"
+           data-to-contributions="<%= goal_source_change_warning(goal) %>"></p>
+      <% end %>
+    </fieldset>
+
+    <div data-goal-form-target="accountField">
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :account_id, label: t("activerecord.attributes.goal.account_id"),
+        input_type: :select, choices: goal_account_options(goal), help_text: t("goals.form.account_help"),
+        error: goal.errors[:account_id].first, input_options: { data: { goal_form_target: "account" } }
+      ) %>
+    </div>
+  </div>
+
   <%= render FormFieldComponent.new(
     form: form, attribute: :name, label: t("activerecord.attributes.goal.name"), error: goal.errors[:name].first,
     input_options: { required: true, maxlength: 100, autocomplete: "off", autofocus: goal.new_record? }
@@ -31,7 +68,7 @@
       form: form, attribute: :target_input, label: t("activerecord.attributes.goal.target"),
       help_text: t("goals.form.target_help"),
       error: goal.errors[:target].first || goal.errors[:currency].first,
-      input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+      input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
     ) %>
 
     <%= render FormFieldComponent.new(

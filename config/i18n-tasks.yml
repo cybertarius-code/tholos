@@ -64,3 +64,4 @@ ignore_unused:
   # Claves dinámicas: t("goals.kinds.#{kind}"), etc.
   - "goals.{kinds,priorities,statuses}.*"
   - "goals.form.kind_help.*"
+  - "goals.form.{sources,account_groups}.*"

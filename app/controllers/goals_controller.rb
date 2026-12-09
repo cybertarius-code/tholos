@@ -7,7 +7,7 @@ class GoalsController < ApplicationController
     @archived = params[:archivadas].present?
     scope = Current.household.goals
     @archived_count = scope.archived.count unless @archived
-    @goals = (@archived ? scope.archived : scope.visible).ordered.to_a
+    @goals = Goal.load_progress((@archived ? scope.archived : scope.visible).ordered.to_a)
   end
 
   def new
@@ -49,6 +49,7 @@ class GoalsController < ApplicationController
     end
 
     def goal_params
-      params.expect(goal: %i[ name kind target_input starting_input priority starts_on target_on status notes ])
+      params.expect(goal: %i[ name kind progress_source account_id target_input starting_input priority starts_on target_on
+                                status notes ])
     end
 end

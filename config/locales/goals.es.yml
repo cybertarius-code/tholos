@@ -21,6 +21,9 @@ es:
         goal:
           attributes:
             account_id:
+              closed: está cerrada
+              not_a_liability: debe ser una tarjeta o un préstamo para amortizar
+              not_an_asset: no puede ser una tarjeta ni un préstamo para acumular
               present: solo se usa si el progreso sigue una cuenta
             currency:
               mismatch: no es la de la cuenta
@@ -49,19 +52,35 @@ es:
       destroy_help: Si ya no la sigues pero quieres conservarla, archívala desde el estado.
       title: Editar meta
     form:
+      account_groups:
+        build_up: Efectivo y bancos
+        pay_down: Tarjetas y préstamos
+      account_help: Su moneda pasa a ser la de la meta. Al amortizar se propone la deuda actual.
       cancel: Cancelar
+      choose_account: Elige una cuenta
       kind_help:
         debt_payoff: Reducir una deuda; el objetivo es lo que quieres amortizar.
         other: Cualquier otro objetivo que se mida en dinero.
         savings: Acumular dinero hasta el objetivo, como un fondo de emergencia.
         sinking_fund: Dinero apartado para un gasto previsto; avanza con aportaciones.
       no_priority: Sin prioridad
+      source_change:
+        to_account: El progreso pasará a ser el saldo de la cuenta; las aportaciones se conservan, pero dejan de contar.
+        to_contributions: Dejará de seguir el saldo de %{account}; el progreso será el importe inicial más las aportaciones.
+      sources:
+        account:
+          help: El progreso sigue el saldo de una cuenta (el del banco).
+          label: Cuenta vinculada
+        contributions:
+          help: El progreso es el importe inicial más lo que vayas aportando.
+          label: Aportaciones
       starting_help: Lo que ya tienes ahorrado o, si amortizas, la deuda al empezar.
       status_help: Archiva las metas que ya no sigues; se completan solas al llegar al 100 %.
       submit: Guardar meta
-      target_help: En positivo.
+      target_help: En positivo. Si amortizas una cuenta y lo dejas vacío, el objetivo es liquidar la deuda.
       target_on_help: Opcional. Con fecha se calcula cuánto apartar al mes.
     goal:
+      follows: sigue %{account}
       of: "%{current} de %{target}"
       progress: Progreso de %{name}
     index:
