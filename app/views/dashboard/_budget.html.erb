@@ -1,0 +1,29 @@
+<%# Presupuesto (US-0307): las 5 partidas con más consumo entre las cerca del
+    límite o excedidas. Locals: overview %>
+<% month = overview.today.beginning_of_month %>
+<%= render layout: "dashboard/card", locals: { id: "dashboard_budget", title: t("dashboard.budget.title"),
+                                               link_label: t("dashboard.budget.link"), link_href: budget_path(month.strftime("%Y-%m")) } do %>
+  <% if overview.budget.nil? %>
+    <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("dashboard.budget.none", month: l(month, format: :month_year)) %></p>
+  <% elsif overview.lines_at_risk.empty? %>
+    <p class="text-sm text-ink dark:text-slate-100"><span aria-hidden="true" class="text-success">✓</span> <%= t("dashboard.budget.all_good") %></p>
+  <% else %>
+    <p class="text-xs text-slate-600 dark:text-slate-400"><%= t("dashboard.budget.at_risk") %></p>
+    <ul class="mt-2 space-y-2.5">
+      <% overview.lines_at_risk.each do |row| %>
+        <% over = row.state == "over" %>
+        <li data-state="<%= row.state %>">
+          <div class="flex items-baseline justify-between gap-2 text-sm">
+            <span class="truncate text-ink dark:text-slate-100"><%= row.category.name %></span>
+            <span class="shrink-0 tabular-nums <%= over ? "font-medium text-error" : "text-slate-700 dark:text-slate-300" %>">
+              <%= row.percent ? number_to_percentage(row.percent, precision: 0) : t("budgets.states.over") %>
+            </span>
+          </div>
+          <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-slate-800" aria-hidden="true">
+            <div class="h-full rounded-full <%= over ? "bg-error" : "bg-warning" %>" style="width: <%= [ row.percent.to_f, 100 ].min.clamp(0, 100).round(1) %>%"></div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

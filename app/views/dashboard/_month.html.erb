@@ -1,0 +1,19 @@
+<%# Mes en curso (US-0307): balance, ingresos y gastos de Reports::Monthly. Locals: overview %>
+<% report = overview.month %>
+<%= render layout: "dashboard/card", locals: { id: "dashboard_month", title: l(report.month, format: :month_year).upcase_first,
+                                               link_label: t("dashboard.month.link"), link_href: monthly_report_path(report.month.strftime("%Y-%m")) } do %>
+  <p class="text-xs text-slate-600 dark:text-slate-400"><%= t("reports.figures.balance_cents") %></p>
+  <p class="text-3xl font-semibold tabular-nums <%= report.balance_cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>">
+    <%= report_money(report.balance_cents, report.currency) %>
+  </p>
+  <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
+    <div>
+      <dt class="text-slate-600 dark:text-slate-400"><%= t("reports.figures.income_cents") %></dt>
+      <dd class="font-medium tabular-nums text-ink dark:text-slate-100"><%= report_money(report.income_cents, report.currency) %></dd>
+    </div>
+    <div>
+      <dt class="text-slate-600 dark:text-slate-400"><%= t("reports.figures.expense_cents") %></dt>
+      <dd class="font-medium tabular-nums text-ink dark:text-slate-100"><%= report_money(report.expense_cents, report.currency) %></dd>
+    </div>
+  </dl>
+<% end %>

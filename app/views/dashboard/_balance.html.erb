@@ -1,0 +1,20 @@
+<%# Saldo total disponible (US-0307): cuentas abiertas de activo, por moneda. Locals: overview %>
+<% available = overview.available_by_currency %>
+<% liabilities = overview.liabilities_by_currency %>
+<%= render layout: "dashboard/card", locals: { id: "dashboard_balance", title: t("dashboard.balance.title"),
+                                               link_label: t("dashboard.balance.link"), link_href: accounts_path } do %>
+  <% if available.empty? && liabilities.empty? %>
+    <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("dashboard.balance.empty") %></p>
+  <% else %>
+    <% available.each_with_index do |(currency, cents), index| %>
+      <p class="<%= index.zero? ? "text-3xl font-semibold" : "mt-1 text-lg font-medium" %> tabular-nums <%= cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>">
+        <%= MoneyComponent.new(cents: cents, currency: currency).formatted_amount %>
+      </p>
+    <% end %>
+    <% if liabilities.any? %>
+      <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">
+        <%= t("dashboard.balance.liabilities", amounts: liabilities.map { |currency, cents| MoneyComponent.new(cents: cents, currency: currency).formatted_amount }.to_sentence) %>
+      </p>
+    <% end %>
+  <% end %>
+<% end %>

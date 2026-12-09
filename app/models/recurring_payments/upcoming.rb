@@ -45,12 +45,15 @@ module RecurringPayments
     attr_reader :from, :to, :today
 
     # recurring_payment: solo los de ese pago (su ficha)
-    def initialize(household, to:, from: nil, today: Date.current, recurring_payment: nil)
+    # accounts, categories: las del hogar si ya están cargadas (el dashboard),
+    # para no volver a pedirlas
+    def initialize(household, to:, from: nil, today: Date.current, recurring_payment: nil, accounts: nil, categories: nil)
       @household = household
       @recurring_payment = recurring_payment
       @from = from
       @to = to
       @today = today
+      @available = [ *accounts, *categories ]
     end
 
     # Por fecha (los vencidos, primero) y nombre
@@ -80,8 +83,10 @@ module RecurringPayments
     private
       def scheduled_items
         scheduled = @household.transactions.scheduled.where.not(recurring_payment_id: nil).where(date: from..to)
-          .includes(recurring_payment: %i[ account to_account category ])
         scheduled = scheduled.where(recurring_payment_id: @recurring_payment.id) if @recurring_payment
+        scheduled = scheduled.to_a
+        # Los pagos activos ya cargados sirven; solo se piden los pausados o cancelados
+        preload(scheduled, { recurring_payment: %i[ account to_account category ] }, available: active_payments)
         scheduled.map do |transaction|
           Item.new(date: transaction.date, recurring_payment: transaction.recurring_payment,
                    transaction: transaction, today: today)
@@ -89,9 +94,7 @@ module RecurringPayments
       end
 
       def pending_items
-        payments = @household.recurring_payments.active.includes(:account, :to_account, :category, :skips)
-        payments = payments.where(id: @recurring_payment.id) if @recurring_payment
-        payments.flat_map do |payment|
+        active_payments.flat_map do |payment|
           # Como el job: lo de hace más de MAX_OVERDUE_DAYS no se genera, ni lo saltado
           start = [ payment.next_due_on, from, today - RecurringPayment::MAX_OVERDUE_DAYS ].compact.max
           payment.occurrences_between(start, to).reject { |day| payment.skipped?(day) || payment.in_trial?(day) }.map do |day|
@@ -102,6 +105,20 @@ module RecurringPayments
 
       def sum(items)
         items.sum(&:amount_cents)
+      end
+
+      def active_payments
+        @active_payments ||= begin
+          payments = @household.recurring_payments.active.includes(:skips)
+          payments = payments.where(id: @recurring_payment.id) if @recurring_payment
+          payments.to_a.tap { |list| preload(list, %i[ account to_account category ]) }
+        end
+      end
+
+      # Precarga con lo que ya hay en memoria (Preloader con available_records)
+      def preload(records, associations, available: [])
+        ActiveRecord::Associations::Preloader.new(records: records, associations: associations,
+                                                  available_records: [ *@available, *available ]).call
       end
   end
 end
