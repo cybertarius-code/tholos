@@ -56,6 +56,7 @@ ignore_unused:
   - "budgets.states.*"
   - "reports.figures.*"
   - "reports.tabs.*"
+  - "reports.csv.*"
   - "budgets.lines.summary.*"
   # Claves dinámicas: t("imports.new.problems.#{problem}"), t("imports.row.kinds.#{kind}")
   - "imports.new.problems.*"

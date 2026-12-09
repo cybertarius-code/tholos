@@ -2,10 +2,36 @@
 en:
   reports:
     adjustments: 'Adjustments in this period: %{amount}. They are neither income nor expense.'
+    csv:
+      amount: Amount
+      category: Category
+      cumulative: Cumulative balance
+      currency: Currency
+      figure: Figure
+      figures:
+        adjustments_cents: Adjustments
+        balance_cents: Balance
+        debt_payment_cents: Debt payments
+        expense_cents: Spending
+        income_cents: Income
+        savings_cents: Savings and investments
+      flow: Type
+      flows:
+        expense: Expense
+        income: Income
+      group: Group
+      month: Month
+      other_currency: Left out (%{currency})
+      other_currency_totals: income %{income}; spending %{expense}
+      savings_rate: Savings rate (%)
+      share: "% of total"
+      subcategory: Subcategory
+      title: Report
     expenses:
       chart_summary: 'Spending in %{period}: %{total}. The largest category is %{top}, with %{amount} (%{percent}).'
       empty: No spending in this period.
       title: Spending by category
+    export_csv: Export CSV
     figures:
       balance_cents: Balance
       debt_payment_cents: Debt payments
