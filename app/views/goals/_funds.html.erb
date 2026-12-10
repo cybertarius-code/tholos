@@ -1,0 +1,24 @@
+<%# Galería de huchas (US-0407): lo asignado, las activas y las completas
+    aparte. Locals: funds (con su avance) %>
+<% if funds.any? %>
+  <% active, completed = funds.partition { |fund| fund.state != "completed" } %>
+  <p class="mt-4 text-sm text-slate-600 dark:text-slate-400" data-figure="assigned">
+    <%= t("goals.funds.assigned") %>
+    <% funds.group_by(&:currency).each_with_index do |(currency, group), index| %>
+      <%= "·" if index.positive? %>
+      <span class="font-medium tabular-nums text-ink dark:text-slate-100"><%= MoneyComponent.new(cents: group.sum(&:current_cents), currency: currency).formatted_amount %></span>
+    <% end %>
+  </p>
+  <% { "active" => active, "completed" => completed }.each do |group, list| %>
+    <% next if list.empty? %>
+    <section class="mt-6" aria-labelledby="funds_<%= group %>">
+      <h2 id="funds_<%= group %>" class="text-base font-semibold text-ink dark:text-slate-100"><%= t("goals.funds.#{group}", count: list.size) %></h2>
+      <ul class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-group="<%= group %>">
+        <%= render partial: "goals/goal", collection: list %>
+      </ul>
+    </section>
+  <% end %>
+<% else %>
+  <%= render EmptyStateComponent.new(icon: "◎", title: t("goals.funds.empty_title"), text: t("goals.funds.empty"),
+                                     action_label: t("goals.index.new_fund"), action_href: new_goal_path(kind: "sinking_fund")) %>
+<% end %>

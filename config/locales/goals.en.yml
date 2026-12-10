@@ -132,6 +132,16 @@ en:
       submit: Save goal
       target_help: As a positive amount. When paying down an account and left empty, the target is the whole debt.
       target_on_help: Optional. With a date, the monthly amount needed is calculated.
+    funds:
+      active:
+        one: Active (1)
+        other: Active (%{count})
+      assigned: 'Assigned to sinking funds:'
+      completed:
+        one: Complete (1)
+        other: Complete (%{count})
+      empty: A sinking fund sets money aside for a planned expense, such as car insurance or holiday gifts.
+      empty_title: You have no sinking funds yet
     goal:
       follows: follows %{account}
       of: "%{current} of %{target}"
@@ -146,7 +156,12 @@ en:
       empty: Create your first goal or sinking fund to track how much is left and at what pace.
       empty_title: You have no goals yet
       new: New goal
+      new_fund: New sinking fund
       title: Goals
+      type:
+        huchas: Sinking funds
+        metas: Goals
+      types: Goal types
     kinds:
       debt_payoff: Pay off debt
       other: Other

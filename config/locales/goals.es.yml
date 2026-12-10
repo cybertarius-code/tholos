@@ -132,6 +132,16 @@ es:
       submit: Guardar meta
       target_help: En positivo. Si amortizas una cuenta y lo dejas vacío, el objetivo es liquidar la deuda.
       target_on_help: Opcional. Con fecha se calcula cuánto apartar al mes.
+    funds:
+      active:
+        one: Activa (1)
+        other: Activas (%{count})
+      assigned: 'Asignado a huchas:'
+      completed:
+        one: Completa (1)
+        other: Completas (%{count})
+      empty: Una hucha aparta dinero para un gasto previsto, como el seguro del coche o los regalos de Navidad.
+      empty_title: Todavía no tienes huchas
     goal:
       follows: sigue %{account}
       of: "%{current} de %{target}"
@@ -146,7 +156,12 @@ es:
       empty: Crea tu primera meta o hucha para seguir cuánto te falta y a qué ritmo.
       empty_title: Todavía no tienes metas
       new: Nueva meta
+      new_fund: Nueva hucha
       title: Metas
+      type:
+        huchas: Huchas
+        metas: Metas
+      types: Tipos de meta
     kinds:
       debt_payoff: Amortizar deuda
       other: Otra

@@ -2,15 +2,18 @@
 # edición, archivo y borrado
 class GoalsController < ApplicationController
   TABS = %w[ aportaciones plan hitos ].freeze
+  TYPES = %w[ metas huchas ].freeze
 
   before_action :set_goal, only: %i[ edit update destroy ]
 
-  # Las archivadas, aparte (?archivadas=1)
+  # Pestañas Metas / Huchas (?tipo=huchas, US-0407): las huchas son una vista
+  # filtrada, activas y completas aparte. Las archivadas, juntas (?archivadas=1).
   def index
     @archived = params[:archivadas].present?
+    @type = @archived ? nil : params[:tipo].presence_in(TYPES) || TYPES.first
     scope = Current.household.goals
     @archived_count = scope.archived.count unless @archived
-    @goals = Goal.with_progress((@archived ? scope.archived : scope.visible).ordered)
+    @goals = Goal.with_progress(index_scope(scope).ordered)
   end
 
   # Pestañas Aportaciones / Plan / Hitos (?pestana=)
@@ -26,7 +29,7 @@ class GoalsController < ApplicationController
     @goal = Current.household.goals.new(goal_params)
 
     if @goal.save
-      redirect_to goals_path, success: t(".success")
+      redirect_to goals_path(tipo: ("huchas" if @goal.sinking_fund?)), success: t(".success")
     else
       render :new, status: :unprocessable_content
     end
@@ -45,13 +48,21 @@ class GoalsController < ApplicationController
 
   def destroy
     if @goal.destroy
-      redirect_to goals_path, success: t(".success")
+      redirect_to goals_path(tipo: ("huchas" if @goal.sinking_fund?)), success: t(".success")
     else
       redirect_to edit_goal_path(@goal), error: @goal.errors.full_messages.to_sentence
     end
   end
 
   private
+    def index_scope(scope)
+      case @type
+      when "huchas" then scope.visible.sinking_funds
+      when "metas" then scope.visible.excluding_sinking_funds
+      else scope.archived
+      end
+    end
+
     # La meta con su avance y los datos de la pestaña abierta: las aportaciones
     # y el formulario de una nueva, o las tareas del plan o los hitos con el
     # alta y el que se edita en línea (?editar=). También lo usan las acciones
