@@ -62,6 +62,7 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
     # El seed trae metas y huchas con aportaciones (US-0410): también salen en los dashboards
     "Metas (US-0401)" => ->(_) { goals_path },
     "Huchas (US-0407)" => ->(_) { goals_path(tipo: "huchas") },
+    "Deseos (US-0408)" => ->(_) { wishlist_items_path(estado: "todos") },
     "Detalle de una hucha con aportaciones (US-0406)" => ->(spec) { goal_path(Goal.find_by!(household_id: spec.household.id, name: "Vacaciones")) },
     "Detalle de una meta que sigue un préstamo (US-0403)" =>
       ->(spec) { goal_path(Goal.find_by!(household_id: spec.household.id, name: "Amortizar préstamo coche")) },

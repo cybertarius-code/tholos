@@ -25,6 +25,8 @@ class Category < ApplicationRecord
   has_many :recurring_payments, dependent: :restrict_with_error
   # Partidas de presupuesto (US-0301); una categoría solo se borra sin movimientos
   has_many :budget_lines, dependent: :delete_all
+  # Los deseos (US-0408) se quedan sin categoría
+  has_many :wishlist_items, dependent: :nullify
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :report_group, REPORT_GROUPS.index_with(&:itself), prefix: true, validate: { allow_nil: true }

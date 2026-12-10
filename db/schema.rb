@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -338,6 +338,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "wishlist_items", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", null: false
+    t.bigint "cost_cents"
+    t.string "currency", limit: 3, null: false
+    t.string "priority", default: "want", null: false
+    t.bigint "category_id"
+    t.string "store"
+    t.string "url"
+    t.string "status", default: "wished", null: false
+    t.bigint "goal_id"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_wishlist_items_on_category_id"
+    t.index ["goal_id"], name: "index_wishlist_items_on_goal_id"
+    t.index ["household_id", "status"], name: "index_wishlist_items_on_household_id_and_status"
+    t.check_constraint "cost_cents IS NULL OR cost_cents > 0", name: "wishlist_items_coste_positivo"
+    t.check_constraint "priority::text = ANY (ARRAY['need'::character varying, 'want'::character varying, 'nice'::character varying]::text[])", name: "wishlist_items_priority_check"
+    t.check_constraint "status::text = ANY (ARRAY['wished'::character varying, 'purchased'::character varying, 'discarded'::character varying]::text[])", name: "wishlist_items_status_check"
+    t.check_constraint "url IS NULL OR url::text ~* '^https?://'::text", name: "wishlist_items_url_http"
+  end
+
   add_foreign_key "accounts", "households"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
@@ -377,4 +400,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
   add_foreign_key "transactions", "recurring_payments", on_delete: :restrict
   add_foreign_key "transactions", "transfers", on_delete: :restrict
   add_foreign_key "transfers", "households"
+  add_foreign_key "wishlist_items", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "wishlist_items_category_household_fk", on_delete: :restrict
+  add_foreign_key "wishlist_items", "goals", on_delete: :nullify
+  add_foreign_key "wishlist_items", "households"
 end

@@ -21,6 +21,8 @@ class Goal < ApplicationRecord
   # El plan de acción (US-0404) y los hitos (US-0405) van con la meta
   has_many :tasks, class_name: "GoalTask", dependent: :delete_all
   has_many :milestones, dependent: :delete_all
+  # El deseo del que salió (US-0409) queda sin enlazar (también lo hace la FK)
+  has_many :wishlist_items, dependent: :nullify
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :direction, DIRECTIONS.index_with(&:itself), validate: true

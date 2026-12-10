@@ -21,7 +21,7 @@ RSpec.describe "Navigation", type: :request do
     end
   end
 
-  %i[ accounts transactions goals ].each do |section|
+  %i[ accounts transactions goals wishlist_items ].each do |section|
     it "renders #{section} as a real section, not coming soon" do
       get public_send("#{section}_path")
 

@@ -71,4 +71,6 @@ ignore_unused:
   - "goals.tabs.milestones.statuses.*"
   - "goals.index.type.*"
   - "goals.funds.{active,completed}.*"
+  - "wishlist_items.{priorities,statuses}.*"
+  - "wishlist_items.index.statuses.*"
   - "dashboard.goals.counts.*"

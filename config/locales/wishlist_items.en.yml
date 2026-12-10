@@ -1,0 +1,87 @@
+---
+en:
+  activerecord:
+    attributes:
+      wishlist_item:
+        category_id: Category
+        cost: Cost
+        currency: Currency
+        image: Image
+        name: Name
+        notes: Notes
+        priority: Priority
+        status: Status
+        store: Store
+        url: Link
+    errors:
+      models:
+        wishlist_item:
+          attributes:
+            category_id:
+              not_expense: must be an expense category
+            cost:
+              must_be_positive: must be greater than zero
+            image:
+              content_type: must be a JPEG, PNG, HEIC or WebP image
+              too_large: cannot be larger than %{size} MB
+            url:
+              not_http: must start with http:// or https://
+    models:
+      wishlist_item:
+        one: Wish
+        other: Wishes
+  wishlist_items:
+    create:
+      success: Wish saved.
+    destroy:
+      success: Wish deleted.
+    edit:
+      destroy: Delete wish
+      destroy_confirm: Delete “%{name}”? This cannot be undone.
+      title: Edit wish
+    form:
+      cancel: Cancel
+      category_help: Optional. The expense it will be once bought.
+      cost_help: Optional, as a positive amount.
+      current_image: Image
+      current_image_alt: Image of %{name}
+      image_help: Photo or screenshot (JPEG, PNG, HEIC or WebP), up to %{size} MB.
+      no_category: No category
+      remove_image: Remove the image
+      remove_image_confirm: Remove the image from this wish?
+      replace_image: Change the image
+      submit: Save wish
+    images:
+      destroy:
+        success: Image removed.
+    index:
+      all_priorities: All
+      empty: Write down what you want to buy and decide what deserves to become a goal.
+      empty_title: Your wishlist is empty
+      filtered_empty: No wishes match these filters.
+      new: New wish
+      priority_filter: Filter by priority
+      status_filter: Filter by status
+      statuses:
+        discarded: Discarded
+        purchased: Purchased
+        todos: All
+        wished: Wished
+      title: Wishlist
+    item:
+      no_cost: No cost
+      open_url: View in store ↗
+      open_url_named: View %{name} in the store (opens in a new tab)
+    new:
+      intro: Something you want to buy, with its cost, priority and where to find it.
+      title: New wish
+    priorities:
+      need: Need
+      nice: Nice to have
+      want: Want
+    statuses:
+      discarded: Discarded
+      purchased: Purchased
+      wished: Wished
+    update:
+      success: Wish saved.

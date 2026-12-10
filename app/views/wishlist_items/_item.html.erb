@@ -1,0 +1,40 @@
+<%# Tarjeta de un deseo (US-0408): imagen, coste, prioridad, tienda y enlace.
+    Locals: item %>
+<li id="<%= dom_id(item) %>" class="flex flex-col overflow-hidden rounded-lg border border-line" data-status="<%= item.status %>" data-priority="<%= item.priority %>">
+  <% if item.image.attached? %>
+    <%= image_tag wishlist_item_image_path(item, size: "thumb"), alt: "", loading: "lazy",
+          class: "aspect-[4/3] w-full bg-stone-100 object-contain dark:bg-slate-800" %>
+  <% else %>
+    <div class="flex h-20 w-full items-center justify-center bg-stone-100 text-3xl sm:aspect-[4/3] sm:h-auto sm:text-4xl text-slate-400 dark:bg-slate-800 dark:text-slate-500" aria-hidden="true">♡</div>
+  <% end %>
+  <div class="flex flex-1 flex-col p-4">
+    <div class="flex items-start justify-between gap-2">
+      <%= link_to item.name, edit_wishlist_item_path(item),
+            class: class_names("min-w-0 font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink dark:text-slate-100", "line-through": item.discarded?) %>
+      <span class="flex shrink-0 flex-wrap justify-end gap-1 whitespace-nowrap">
+        <%= wishlist_item_priority_badge(item) %>
+        <% unless item.wished? %>
+          <%= render BadgeComponent.new(variant: item.purchased? ? :success : :neutral) do %><%= t("wishlist_items.statuses.#{item.status}") %><% end %>
+        <% end %>
+      </span>
+    </div>
+    <p class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100">
+      <% if item.cost_cents %>
+        <%= MoneyComponent.new(cents: item.cost_cents, currency: item.currency).formatted_amount %>
+      <% else %>
+        <span class="text-sm font-normal text-slate-600 dark:text-slate-400"><%= t("wishlist_items.item.no_cost") %></span>
+      <% end %>
+    </p>
+    <% details = [ item.store, item.category&.name ].compact %>
+    <% if details.any? %>
+      <p class="text-sm text-slate-600 dark:text-slate-400"><%= details.join(" · ") %></p>
+    <% end %>
+    <% if (url = wishlist_item_safe_url(item)) %>
+      <p class="mt-auto pt-3 text-sm">
+        <%= link_to t("wishlist_items.item.open_url"), url, target: "_blank", rel: "noopener noreferrer",
+              aria: { label: t("wishlist_items.item.open_url_named", name: item.name) },
+              class: "text-accent underline underline-offset-2 hover:no-underline" %>
+      </p>
+    <% end %>
+  </div>
+</li>
