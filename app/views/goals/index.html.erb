@@ -1,10 +1,27 @@
+<%# Galería de metas (US-0401) con las pestañas Metas / Huchas (US-0407); las
+    archivadas, aparte %>
+<% funds = @type == "huchas" %>
 <section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= @archived ? t(".archived_title") : t(".title") %></h1>
-    <%= render ButtonComponent.new(href: new_goal_path) do %><%= t(".new") %><% end %>
+    <%= render ButtonComponent.new(href: funds ? new_goal_path(kind: "sinking_fund") : new_goal_path) do %><%= funds ? t(".new_fund") : t(".new") %><% end %>
   </div>
 
-  <% if @goals.any? %>
+  <% unless @archived %>
+    <nav aria-label="<%= t(".types") %>" class="mt-4 flex border-b border-line">
+      <% GoalsController::TYPES.each do |type| %>
+        <%= link_to goals_path(tipo: (type unless type == GoalsController::TYPES.first)), aria: (type == @type ? { current: "page" } : {}),
+              class: class_names("-mb-px inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-1 text-sm font-medium sm:flex-none sm:px-3",
+                                 type == @type ? "border-ink text-ink dark:border-slate-100 dark:text-slate-100" : "border-transparent text-slate-600 hover:text-ink dark:text-slate-400 dark:hover:text-slate-100") do %>
+          <%= t(".type.#{type}") %>
+        <% end %>
+      <% end %>
+    </nav>
+  <% end %>
+
+  <% if funds %>
+    <%= render "goals/funds", funds: @goals %>
+  <% elsif @goals.any? %>
     <ul class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <%= render partial: "goals/goal", collection: @goals %>
     </ul>

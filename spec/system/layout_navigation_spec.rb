@@ -16,7 +16,7 @@ RSpec.describe "Layout navigation", type: :system do
     sign_in
 
     expect(page).to have_css('aside nav[aria-label="Principal"]', visible: true)
-    %w[Dashboard Movimientos Cuentas Presupuesto Metas Patrimonio Ajustes].each do |label|
+    %w[Dashboard Movimientos Cuentas Presupuesto Metas Deseos Patrimonio Ajustes].each do |label|
       expect(page).to have_css('aside nav a', text: label, visible: true)
     end
     expect(page).to have_css('aside nav a[aria-current="page"]', text: "Dashboard")

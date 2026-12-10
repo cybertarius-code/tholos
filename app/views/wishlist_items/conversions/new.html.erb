@@ -1,0 +1,31 @@
+<%# Convertir un deseo sin coste (o con un objetivo distinto) en hucha o meta (US-0409) %>
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title", name: @item.name) %></h1>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".intro") %></p>
+
+  <%= form_with url: wishlist_item_conversion_path(@item), class: "max-w-xl" do |form| %>
+    <% if @goal.errors[:base].any? %>
+      <p class="mt-4 text-sm text-error" role="alert"><%= @goal.errors[:base].to_sentence %></p>
+    <% end %>
+    <fieldset class="my-5">
+      <legend class="mb-2 block text-sm font-medium text-ink"><%= t(".to") %></legend>
+      <div class="grid grid-cols-2 gap-1 rounded-lg border border-line p-1">
+        <% WishlistItem::CONVERSIONS.each_key do |to| %>
+          <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-1 text-center text-sm font-medium text-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent dark:has-[:checked]:bg-slate-100 dark:has-[:checked]:text-slate-900">
+            <%= form.radio_button :tipo, to, checked: @to == to, class: "sr-only" %>
+            <%= t(".options.#{to}") %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :target_input, label: t("activerecord.attributes.goal.target"),
+      help_text: t(".target_help", currency: @item.currency), error: @goal.errors[:target].first,
+      input_options: { value: @goal.target_input, required: true, inputmode: "decimal", autocomplete: "off", autofocus: true, placeholder: "0,00" }
+    ) %>
+    <div class="flex flex-wrap gap-3">
+      <%= render ButtonComponent.new(type: "submit") do %><%= t(".submit") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, href: wishlist_items_path) do %><%= t("wishlist_items.form.cancel") %><% end %>
+    </div>
+  <% end %>
+</section>

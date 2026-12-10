@@ -2,18 +2,21 @@
 # edición, archivo y borrado
 class GoalsController < ApplicationController
   TABS = %w[ aportaciones plan hitos ].freeze
+  TYPES = %w[ metas huchas ].freeze
 
   before_action :set_goal, only: %i[ edit update destroy ]
 
-  # Las archivadas, aparte (?archivadas=1)
+  # Pestañas Metas / Huchas (?tipo=huchas, US-0407): las huchas son una vista
+  # filtrada, activas y completas aparte. Las archivadas, juntas (?archivadas=1).
   def index
     @archived = params[:archivadas].present?
+    @type = @archived ? nil : params[:tipo].presence_in(TYPES) || TYPES.first
     scope = Current.household.goals
     @archived_count = scope.archived.count unless @archived
-    @goals = Goal.with_progress((@archived ? scope.archived : scope.visible).ordered)
+    @goals = Goal.with_progress(index_scope(scope).ordered)
   end
 
-  # Pestañas Aportaciones / Plan / Hitos (?pestana=); Plan e Hitos llegan en IT-12
+  # Pestañas Aportaciones / Plan / Hitos (?pestana=)
   def show
     load_goal_page(params[:id])
   end
@@ -26,7 +29,7 @@ class GoalsController < ApplicationController
     @goal = Current.household.goals.new(goal_params)
 
     if @goal.save
-      redirect_to goals_path, success: t(".success")
+      redirect_to goals_path(tipo: ("huchas" if @goal.sinking_fund?)), success: t(".success")
     else
       render :new, status: :unprocessable_content
     end
@@ -45,21 +48,45 @@ class GoalsController < ApplicationController
 
   def destroy
     if @goal.destroy
-      redirect_to goals_path, success: t(".success")
+      redirect_to goals_path(tipo: ("huchas" if @goal.sinking_fund?)), success: t(".success")
     else
       redirect_to edit_goal_path(@goal), error: @goal.errors.full_messages.to_sentence
     end
   end
 
   private
-    # La meta con su avance, sus aportaciones y el formulario de una nueva
-    # (también lo usa Goals::ContributionsController al fallar el alta)
-    def load_goal_page(id, tab: params[:pestana], contribution: nil)
+    def index_scope(scope)
+      case @type
+      when "huchas" then scope.visible.sinking_funds
+      when "metas" then scope.visible.excluding_sinking_funds
+      else scope.archived
+      end
+    end
+
+    # La meta con su avance y los datos de la pestaña abierta: las aportaciones
+    # y el formulario de una nueva, o las tareas del plan o los hitos con el
+    # alta y el que se edita en línea (?editar=). También lo usan las acciones
+    # anidadas al fallar, con el registro que no se pudo guardar.
+    def load_goal_page(id, tab: params[:pestana], contribution: nil, new_step: nil, editing: nil)
       @tab = tab.presence_in(TABS) || TABS.first
       @goal = Goal.with_progress(Current.household.goals.where(id: id)).first || raise(ActiveRecord::RecordNotFound)
-      @contributions = Contribution.where(goal_id: @goal.id).recent_first
-        .includes(linked_transaction: %i[ account category ]).to_a
-      @contribution = contribution || (Contribution.new(goal: @goal) if @goal.from_contributions?)
+      case @tab
+      when "aportaciones"
+        @contributions = Contribution.where(goal_id: @goal.id).recent_first
+          .includes(linked_transaction: %i[ account category ]).to_a
+        @contribution = contribution || (Contribution.new(goal: @goal) if @goal.from_contributions?)
+      when "plan" then load_steps(GoalTask, new_step, editing)
+      when "hitos" then load_steps(Milestone, new_step, editing)
+      end
+    end
+
+    # Tareas o hitos de la meta, el formulario de alta y el que se edita: el
+    # que falló al guardar (con sus errores) o el de ?editar=
+    def load_steps(model, new_step, failed)
+      @steps = model.where(goal_id: @goal.id).ordered.to_a
+      @editing = failed || @steps.find { |step| step.id.to_s == params[:editar].to_s }
+      @steps.map! { |step| step.id == failed.id ? failed : step } if failed
+      @new_step = new_step || model.new(goal: @goal)
     end
 
     def set_goal

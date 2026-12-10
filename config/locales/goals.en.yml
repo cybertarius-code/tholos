@@ -15,6 +15,7 @@ en:
         currency: Currency
         direction: Direction
         kind: Type
+        milestones: milestones
         name: Name
         notes: Notes
         priority: Priority
@@ -24,6 +25,17 @@ en:
         status: Status
         target: Target
         target_on: Target date
+        tasks: tasks
+      goal_task:
+        due_on: Date
+        kind: Type
+        name: Task
+        notes: Notes
+        status: Status
+      milestone:
+        due_on: Date
+        name: Milestone
+        status: Status
     errors:
       models:
         contribution:
@@ -63,6 +75,12 @@ en:
       goal:
         one: Goal
         other: Goals
+      goal_task:
+        one: Task
+        other: Tasks
+      milestone:
+        one: Milestone
+        other: Milestones
   goals:
     contributions:
       create:
@@ -114,6 +132,16 @@ en:
       submit: Save goal
       target_help: As a positive amount. When paying down an account and left empty, the target is the whole debt.
       target_on_help: Optional. With a date, the monthly amount needed is calculated.
+    funds:
+      active:
+        one: Active (1)
+        other: Active (%{count})
+      assigned: 'Assigned to sinking funds:'
+      completed:
+        one: Complete (1)
+        other: Complete (%{count})
+      empty: A sinking fund sets money aside for a planned expense, such as car insurance or holiday gifts.
+      empty_title: You have no sinking funds yet
     goal:
       follows: follows %{account}
       of: "%{current} of %{target}"
@@ -128,12 +156,24 @@ en:
       empty: Create your first goal or sinking fund to track how much is left and at what pace.
       empty_title: You have no goals yet
       new: New goal
+      new_fund: New sinking fund
       title: Goals
+      type:
+        huchas: Sinking funds
+        metas: Goals
+      types: Goal types
     kinds:
       debt_payoff: Pay off debt
       other: Other
       savings: Savings
       sinking_fund: Sinking fund
+    milestones:
+      create:
+        success: Milestone added.
+      destroy:
+        success: Milestone deleted.
+      update:
+        success: Milestone saved.
     new:
       intro: A savings target, a debt to pay off or a sinking fund for a planned expense.
       title: New goal
@@ -186,5 +226,54 @@ en:
         transaction_help: Optional. A transfer into savings adds up; an expense paid from the fund is a withdrawal.
         transfer: Transfer
         withdrawal: Withdrawal
+      milestones:
+        cancel: Cancel
+        destroy: Delete milestone
+        destroy_confirm: Delete the milestone “%{name}”?
+        due_on_help: Optional.
+        edit: Edit
+        edit_named: Edit the milestone %{name}
+        empty: There are no milestones yet. Mark stages along the way to celebrate progress.
+        intro: Stages on the way to the target, with their date.
+        mark_done: Reached
+        mark_done_named: Mark %{name} as reached
+        name_placeholder: Halfway there
+        new: New milestone
+        overdue: Pending since %{date}
+        statuses:
+          discarded: Discarded
+          done: Reached
+          todo: Pending
+        submit: Save milestone
+      plan:
+        cancel: Cancel
+        destroy: Delete task
+        destroy_confirm: Delete the task “%{name}”?
+        due_on_help: Optional.
+        edit: Edit
+        edit_named: Edit the task %{name}
+        empty: There are no tasks in the plan yet.
+        intro: Break down how to reach the target. A recurring task is only a label; to move money every month, use a recurring transfer payment.
+        kind_help: Recurring is only a label; it does not create transactions.
+        kinds:
+          one_time: One-time
+          recurring: Recurring
+        mark_done: Done
+        mark_done_named: Mark %{name} as done
+        name_placeholder: Open a savings account
+        new: New task
+        overdue: Overdue since %{date}
+        statuses:
+          discarded: Discarded
+          done: Done
+          todo: To do
+        submit: Save task
+    tasks:
+      create:
+        success: Task added to the plan.
+      destroy:
+        success: Task deleted.
+      update:
+        success: Task saved.
     update:
       success: Goal saved.

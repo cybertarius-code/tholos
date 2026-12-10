@@ -15,6 +15,7 @@ es:
         currency: Moneda
         direction: Dirección
         kind: Tipo
+        milestones: hitos
         name: Nombre
         notes: Notas
         priority: Prioridad
@@ -24,6 +25,17 @@ es:
         status: Estado
         target: Objetivo
         target_on: Fecha objetivo
+        tasks: tareas
+      goal_task:
+        due_on: Fecha
+        kind: Tipo
+        name: Tarea
+        notes: Notas
+        status: Estado
+      milestone:
+        due_on: Fecha
+        name: Hito
+        status: Estado
     errors:
       models:
         contribution:
@@ -63,6 +75,12 @@ es:
       goal:
         one: Meta
         other: Metas
+      goal_task:
+        one: Tarea
+        other: Tareas
+      milestone:
+        one: Hito
+        other: Hitos
   goals:
     contributions:
       create:
@@ -114,6 +132,16 @@ es:
       submit: Guardar meta
       target_help: En positivo. Si amortizas una cuenta y lo dejas vacío, el objetivo es liquidar la deuda.
       target_on_help: Opcional. Con fecha se calcula cuánto apartar al mes.
+    funds:
+      active:
+        one: Activa (1)
+        other: Activas (%{count})
+      assigned: 'Asignado a huchas:'
+      completed:
+        one: Completa (1)
+        other: Completas (%{count})
+      empty: Una hucha aparta dinero para un gasto previsto, como el seguro del coche o los regalos de Navidad.
+      empty_title: Todavía no tienes huchas
     goal:
       follows: sigue %{account}
       of: "%{current} de %{target}"
@@ -128,12 +156,24 @@ es:
       empty: Crea tu primera meta o hucha para seguir cuánto te falta y a qué ritmo.
       empty_title: Todavía no tienes metas
       new: Nueva meta
+      new_fund: Nueva hucha
       title: Metas
+      type:
+        huchas: Huchas
+        metas: Metas
+      types: Tipos de meta
     kinds:
       debt_payoff: Amortizar deuda
       other: Otra
       savings: Ahorro
       sinking_fund: Hucha
+    milestones:
+      create:
+        success: Hito añadido.
+      destroy:
+        success: Hito eliminado.
+      update:
+        success: Hito guardado.
     new:
       intro: Un objetivo de ahorro, una deuda que amortizar o una hucha para un gasto previsto.
       title: Nueva meta
@@ -186,5 +226,54 @@ es:
         transaction_help: Opcional. Una transferencia al ahorro suma; un gasto pagado con la hucha es una retirada.
         transfer: Transferencia
         withdrawal: Retirada
+      milestones:
+        cancel: Cancelar
+        destroy: Eliminar hito
+        destroy_confirm: "¿Eliminar el hito «%{name}»?"
+        due_on_help: Opcional.
+        edit: Editar
+        edit_named: Editar el hito %{name}
+        empty: Todavía no hay hitos. Marca tramos del camino para celebrar el avance.
+        intro: Tramos del camino hacia el objetivo, con su fecha.
+        mark_done: Conseguido
+        mark_done_named: Marcar como conseguido %{name}
+        name_placeholder: Mitad del objetivo
+        new: Nuevo hito
+        overdue: Pendiente desde el %{date}
+        statuses:
+          discarded: Descartado
+          done: Conseguido
+          todo: Pendiente
+        submit: Guardar hito
+      plan:
+        cancel: Cancelar
+        destroy: Eliminar tarea
+        destroy_confirm: "¿Eliminar la tarea «%{name}»?"
+        due_on_help: Opcional.
+        edit: Editar
+        edit_named: Editar la tarea %{name}
+        empty: Todavía no hay tareas en el plan.
+        intro: Desglosa cómo llegar al objetivo. Una tarea recurrente es solo una marca; para mover dinero cada mes, usa un pago recurrente de transferencia.
+        kind_help: Recurrente es solo una marca; no crea movimientos.
+        kinds:
+          one_time: Puntual
+          recurring: Recurrente
+        mark_done: Hecha
+        mark_done_named: Marcar como hecha %{name}
+        name_placeholder: Abrir cuenta de ahorro
+        new: Nueva tarea
+        overdue: Vencida el %{date}
+        statuses:
+          discarded: Descartada
+          done: Hecha
+          todo: Pendiente
+        submit: Guardar tarea
+    tasks:
+      create:
+        success: Tarea añadida al plan.
+      destroy:
+        success: Tarea eliminada.
+      update:
+        success: Tarea guardada.
     update:
       success: Meta guardada.

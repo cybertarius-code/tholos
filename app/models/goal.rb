@@ -18,6 +18,11 @@ class Goal < ApplicationRecord
   belongs_to :account, optional: true
   # Con aportaciones no se borra: se archiva (US-0401)
   has_many :contributions, dependent: :restrict_with_error
+  # El plan de acción (US-0404) y los hitos (US-0405) van con la meta
+  has_many :tasks, class_name: "GoalTask", dependent: :delete_all
+  has_many :milestones, dependent: :delete_all
+  # El deseo del que salió (US-0409) queda sin enlazar (también lo hace la FK)
+  has_many :wishlist_items, dependent: :nullify
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :direction, DIRECTIONS.index_with(&:itself), validate: true
@@ -25,7 +30,8 @@ class Goal < ApplicationRecord
   enum :priority, PRIORITIES.index_with(&:itself), prefix: true, validate: { allow_nil: true }
   enum :status, STATUSES.index_with(&:itself), default: :active, validate: true
 
-  monetize :target_cents, :starting_cents, with_model_currency: :currency
+  # Sin las validaciones de money-rails: amounts_are_valid ya las cubre con mejores mensajes
+  monetize :target_cents, :starting_cents, with_model_currency: :currency, disable_validation: true
 
   constraint_error "goals_objetivo_positivo", :target, :must_be_positive
   constraint_error "goals_inicial_no_negativo", :starting, :negative
@@ -61,6 +67,9 @@ class Goal < ApplicationRecord
           :name, :id)
   }
   scope :visible, -> { where.not(status: "archived") }
+  # Huchas (US-0407): sinking_fund, que siempre avanza con aportaciones (CHECK)
+  scope :sinking_funds, -> { where(kind: "sinking_fund", progress_source: "contributions") }
+  scope :excluding_sinking_funds, -> { where.not(kind: "sinking_fund") }
   # Con la suma de sus aportaciones en la misma consulta (contributed_cents)
   scope :with_contributed, -> {
     select("goals.*", "(SELECT COALESCE(SUM(contributions.amount_cents), 0) FROM contributions " \

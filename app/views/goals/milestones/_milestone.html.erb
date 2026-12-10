@@ -1,0 +1,28 @@
+<%# Un hito (US-0405): estado y fecha.
+    Locals: goal, milestone %>
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <div class="min-w-0 flex-1">
+    <p class="flex flex-wrap items-center gap-2">
+      <span class="<%= class_names("font-medium text-ink dark:text-slate-100", "text-slate-500 line-through dark:text-slate-500": milestone.discarded?) %>"><%= milestone.name %></span>
+      <% unless milestone.todo? %>
+        <%= render BadgeComponent.new(variant: milestone.done? ? :success : :neutral) do %><%= t("goals.tabs.milestones.statuses.#{milestone.status}") %><% end %>
+      <% end %>
+    </p>
+    <% if milestone.due_on %>
+      <p class="<%= class_names("text-sm", milestone.overdue? ? "text-warning" : "text-slate-600 dark:text-slate-400") %>">
+        <%= milestone.overdue? ? t("goals.tabs.milestones.overdue", date: l(milestone.due_on, format: :short)) : l(milestone.due_on, format: :short) %>
+      </p>
+    <% end %>
+  </div>
+  <div class="flex shrink-0 items-center gap-1">
+    <% if milestone.todo? %>
+      <%= button_to t("goals.tabs.milestones.mark_done"), goal_milestone_path(goal, milestone), method: :patch,
+            params: { milestone: { status: "done" } }, form: { data: { turbo_frame: "_top" } },
+            aria: { label: t("goals.tabs.milestones.mark_done_named", name: milestone.name) },
+            class: "inline-flex min-h-11 items-center rounded-md border border-line px-3 text-sm font-medium text-ink hover:bg-stone-50 dark:text-slate-100 dark:hover:bg-slate-800" %>
+    <% end %>
+    <%= link_to t("goals.tabs.milestones.edit"), goal_path(goal, pestana: "hitos", editar: milestone.id),
+          aria: { label: t("goals.tabs.milestones.edit_named", name: milestone.name) },
+          class: "inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink dark:text-slate-100" %>
+  </div>
+</div>
