@@ -15,6 +15,10 @@ es:
         url: Enlace
     errors:
       models:
+        goal:
+          attributes:
+            base:
+              already_converted: Este deseo ya se ha convertido en una meta o hucha.
         wishlist_item:
           attributes:
             category_id:
@@ -31,6 +35,20 @@ es:
         one: Deseo
         other: Deseos
   wishlist_items:
+    conversions:
+      create:
+        success:
+          hucha: Hucha creada desde «%{name}». Ya puedes registrar aportaciones.
+          meta: Meta creada desde «%{name}».
+      new:
+        intro: El objetivo es lo que cuesta; si no lo apuntaste, indícalo aquí.
+        options:
+          hucha: Hucha
+          meta: Meta de ahorro
+        submit: Crear
+        target_help: En %{currency}, en positivo.
+        title: Ahorrar para «%{name}»
+        to: Convertir en
     create:
       success: Deseo guardado.
     destroy:
@@ -69,9 +87,17 @@ es:
         wished: Deseados
       title: Deseos
     item:
+      convert:
+        hucha: Convertir en hucha
+        meta: Convertir en meta
+      convert_named:
+        hucha: Convertir %{name} en hucha
+        meta: Convertir %{name} en meta
       no_cost: Sin coste
       open_url: Ver en la tienda ↗
       open_url_named: Ver %{name} en la tienda (se abre en otra pestaña)
+      saving: Ahorrando
+      view_goal: ver la meta
     new:
       intro: Algo que quieres comprar, con su coste, prioridad y dónde encontrarlo.
       title: Nuevo deseo

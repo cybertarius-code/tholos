@@ -49,4 +49,29 @@ RSpec.describe "Wishlist", type: :system do
     expect(page).to have_css("a[aria-current='page']", text: "Comprados")
     expect(page).to have_css("#wishlist_item_#{item.id}[data-status='purchased']", text: "Comprado")
   end
+
+  it "convierte un deseo en hucha y desde la hucha se vuelve a ver enlazado (US-0409)" do
+    wish = household.wishlist_items.create!(name: "Portátil", cost_input: "1.500", priority: "need")
+    free = household.wishlist_items.create!(name: "Auriculares")
+    sign_in
+    visit wishlist_items_path
+
+    within("#wishlist_item_#{wish.id}") { click_button "Convertir en hucha" }
+    expect(page).to have_content("Hucha creada desde «Portátil»")
+    expect(page).to have_css("[data-figure='percent']", text: "0 %")
+    expect(page).to have_content("Hucha · prioridad alta")
+
+    visit wishlist_items_path
+    within("#wishlist_item_#{wish.id}") do
+      expect(page).to have_content("Ahorrando")
+      expect(page).to have_no_button("Convertir en hucha")
+    end
+
+    within("#wishlist_item_#{free.id}") { click_link "Convertir en meta" }
+    expect(page).to have_checked_field("Meta de ahorro", visible: :all)
+    fill_in "Objetivo", with: "200"
+    click_button "Crear"
+    expect(page).to have_content("Meta creada desde «Auriculares»")
+    expect(page).to have_content("0,00 € de 200,00 €")
+  end
 end

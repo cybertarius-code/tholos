@@ -12,7 +12,7 @@ class WishlistItemsController < ApplicationController
     @any = @status != "wished" || @priority || scope.exists?
     scope = scope.where(status: @status) unless @status == ALL
     scope = scope.where(priority: @priority) if @priority
-    @items = scope.ordered.with_attached_image.includes(:category, :goal).to_a
+    @items = scope.ordered.with_attached_image.includes(:category).to_a
   end
 
   def new
