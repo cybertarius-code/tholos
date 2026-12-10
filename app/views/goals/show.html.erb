@@ -1,0 +1,81 @@
+<%# Detalle de una meta (US-0403): el progreso grande y las pestañas %>
+<div class="space-y-6">
+  <section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900" data-state="<%= @goal.state %>">
+    <p class="text-sm"><%= link_to t(".back"), goals_path, class: "text-accent underline underline-offset-2 hover:no-underline" %></p>
+    <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= @goal.name %></h1>
+          <%= goal_state_badge(@goal) %>
+        </div>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <%= t("goals.kinds.#{@goal.kind}") %>
+          <% if @goal.priority %>· <%= t(".priority", priority: t("goals.priorities.#{@goal.priority}").downcase) %><% end %>
+          · <%= @goal.from_account? ? t("goals.goal.follows", account: @goal.account.name) : t(".from_contributions") %>
+        </p>
+      </div>
+      <%= render ButtonComponent.new(variant: :secondary, href: edit_goal_path(@goal)) do %><%= t(".edit") %><% end %>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <p class="text-5xl font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="percent"><%= goal_percent(@goal) %></p>
+      <p class="text-lg tabular-nums text-ink dark:text-slate-100">
+        <%= t("goals.goal.of", current: goal_money(@goal.current_cents, @goal), target: goal_money(@goal.target_cents, @goal)) %>
+      </p>
+    </div>
+    <div class="mt-3 h-3 overflow-hidden rounded-full bg-stone-200 dark:bg-slate-800" role="progressbar"
+         aria-label="<%= t("goals.goal.progress", name: @goal.name) %>" aria-valuemin="0" aria-valuemax="100"
+         aria-valuenow="<%= goal_bar_width(@goal).round %>">
+      <div class="h-full rounded-full <%= goal_bar_class(@goal) %>" style="width: <%= goal_bar_width(@goal) %>%"></div>
+    </div>
+
+    <dl class="mt-6 grid grid-cols-2 gap-4 text-sm lg:grid-cols-4">
+      <div data-figure="remaining">
+        <dt class="text-slate-600 dark:text-slate-400"><%= t(".remaining.#{@goal.direction}") %></dt>
+        <dd class="mt-1 text-lg font-medium tabular-nums text-ink dark:text-slate-100"><%= goal_money(@goal.remaining_cents, @goal) %></dd>
+      </div>
+      <% if @goal.target_on %>
+        <div data-figure="target_on">
+          <dt class="text-slate-600 dark:text-slate-400"><%= t("activerecord.attributes.goal.target_on") %></dt>
+          <dd class="mt-1 text-lg font-medium text-ink dark:text-slate-100"><%= l(@goal.target_on, format: :short) %></dd>
+          <% if (days = goal_days_left(@goal)) %>
+            <dd class="text-slate-600 dark:text-slate-400"><%= days %></dd>
+          <% end %>
+        </div>
+      <% end %>
+      <% if (pace = goal_pace(@goal)) %>
+        <div data-figure="pace">
+          <dt class="text-slate-600 dark:text-slate-400"><%= t(".pace") %></dt>
+          <dd class="mt-1 text-lg font-medium tabular-nums text-ink dark:text-slate-100"><%= pace %></dd>
+        </div>
+      <% end %>
+      <% if @goal.starts_on %>
+        <div>
+          <dt class="text-slate-600 dark:text-slate-400"><%= t("activerecord.attributes.goal.starts_on") %></dt>
+          <dd class="mt-1 text-lg font-medium text-ink dark:text-slate-100"><%= l(@goal.starts_on, format: :short) %></dd>
+        </div>
+      <% end %>
+    </dl>
+    <% if @goal.state == "behind" %>
+      <p class="mt-4 text-sm text-warning"><%= t(".behind_help") %></p>
+    <% end %>
+    <% if @goal.notes %>
+      <p class="mt-4 whitespace-pre-line text-sm text-slate-700 dark:text-slate-300"><%= @goal.notes %></p>
+    <% end %>
+  </section>
+
+  <section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+    <nav aria-label="<%= t(".tabs") %>" class="flex border-b border-line">
+      <% GoalsController::TABS.each do |tab| %>
+        <%= link_to goal_path(@goal, pestana: tab), aria: (tab == @tab ? { current: "page" } : {}),
+              class: class_names("-mb-px inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap border-b-2 px-1 text-sm font-medium sm:flex-none sm:px-3",
+                                 tab == @tab ? "border-ink text-ink dark:border-slate-100 dark:text-slate-100" : "border-transparent text-slate-600 hover:text-ink dark:text-slate-400 dark:hover:text-slate-100") do %>
+          <%= t(".tab.#{tab}") %>
+        <% end %>
+      <% end %>
+    </nav>
+    <div class="mt-4">
+      <%= render "goals/tabs/#{@tab}", goal: @goal %>
+    </div>
+  </section>
+</div>

@@ -11,6 +11,19 @@
         <%= MoneyComponent.new(cents: cents, currency: currency).formatted_amount %>
       </p>
     <% end %>
+    <%# Huchas (US-0410, PRD-F4 §9): informativo, no mueve saldos %>
+    <% if overview.sinking_funds? %>
+      <dl class="mt-3 space-y-1 text-sm" data-sinking-funds>
+        <div class="flex justify-between gap-3">
+          <dt class="text-slate-600 dark:text-slate-400"><%= t("dashboard.balance.assigned") %></dt>
+          <dd class="tabular-nums text-ink dark:text-slate-100"><%= MoneyComponent.new(cents: overview.assigned_to_sinking_funds_cents, currency: Current.household.base_currency).formatted_amount %></dd>
+        </div>
+        <div class="flex justify-between gap-3">
+          <dt class="text-slate-600 dark:text-slate-400"><%= t("dashboard.balance.without_sinking_funds") %></dt>
+          <dd class="font-medium tabular-nums <%= overview.available_without_sinking_funds_cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>"><%= MoneyComponent.new(cents: overview.available_without_sinking_funds_cents, currency: Current.household.base_currency).formatted_amount %></dd>
+        </div>
+      </dl>
+    <% end %>
     <% if liabilities.any? %>
       <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">
         <%= t("dashboard.balance.liabilities", amounts: liabilities.map { |currency, cents| MoneyComponent.new(cents: cents, currency: currency).formatted_amount }.to_sentence) %>

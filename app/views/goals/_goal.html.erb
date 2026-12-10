@@ -1,0 +1,33 @@
+<%# Tarjeta de la galería de metas (US-0401). Locals: goal %>
+<li id="<%= dom_id(goal) %>" class="flex flex-col rounded-lg border border-line p-4" data-status="<%= goal.status %>" data-state="<%= goal.state %>">
+  <div class="flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <%= link_to goal.name, goal_path(goal),
+            class: "font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink dark:text-slate-100" %>
+      <p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+        <%= t("goals.kinds.#{goal.kind}") %>
+        <% if goal.priority %>· <%= t("goals.priorities.#{goal.priority}") %><% end %>
+        <% if goal.from_account? %>· <%= t("goals.goal.follows", account: goal.account.name) %><% end %>
+      </p>
+    </div>
+    <span class="shrink-0 whitespace-nowrap">
+      <%= goal_state_badge(goal) %>
+    </span>
+  </div>
+
+  <div class="mt-4 flex items-baseline justify-between gap-2 text-sm">
+    <span class="tabular-nums text-ink dark:text-slate-100">
+      <%= t("goals.goal.of", current: goal_money(goal.current_cents, goal), target: goal_money(goal.target_cents, goal)) %>
+    </span>
+    <span class="shrink-0 font-medium tabular-nums text-ink dark:text-slate-100"><%= goal_percent(goal) %></span>
+  </div>
+  <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-slate-800" role="progressbar"
+       aria-label="<%= t("goals.goal.progress", name: goal.name) %>" aria-valuemin="0" aria-valuemax="100"
+       aria-valuenow="<%= goal_bar_width(goal).round %>">
+    <div class="h-full rounded-full <%= goal_bar_class(goal) %>" style="width: <%= goal_bar_width(goal) %>%"></div>
+  </div>
+  <% details = [ goal_pace(goal), goal_days_left(goal) ].compact %>
+  <% if details.any? %>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= details.join(" · ") %></p>
+  <% end %>
+</li>

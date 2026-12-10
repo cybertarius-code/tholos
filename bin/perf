@@ -58,8 +58,9 @@ def fixture_ids
     abort "NO_SEED" unless household && Transaction.exists?(household_id: household.id)
     account = Account.find_by!(household_id: household.id, name: "Corriente BBVA")
     food = Category.find_by!(household_id: household.id, name: "Alimentación", parent_id: nil)
+    goal = Goal.find_by!(household_id: household.id, name: "Vacaciones")
     month = Transaction.where(household_id: household.id).where(date: ..Date.current).maximum(:date).strftime("%Y-%m")
-    puts({ account_id: account.id, category_id: food.id, month: month }.to_json)
+    puts({ account_id: account.id, category_id: food.id, month: month, goal_id: goal.id }.to_json)
   RUBY
   output, status = Open3.capture2e({ "RAILS_ENV" => "development" }, "bin/rails", "runner", script, chdir: APP_ROOT)
   abort "bin/perf: no hay datos. Ejecuta antes bin/rails perf:seed" if output.include?("NO_SEED")
@@ -144,7 +145,10 @@ pages = {
   "Dashboard (US-0307)" => "/dashboard?dias=30",
   # Informes (US-0305, US-0306): el anual, sobre todo el año del seed
   "Informe mensual" => "/informes/mensual/#{ids[:month]}",
-  "Informe anual" => "/informes/anual/#{ids[:month][0, 4]}"
+  "Informe anual" => "/informes/anual/#{ids[:month][0, 4]}",
+  # Metas y huchas (IT-11): la galería y una hucha con 24 aportaciones
+  "Metas" => "/metas",
+  "Detalle de una hucha" => "/metas/#{ids[:goal_id]}"
 }
 
 puts "bin/perf: preparando BD de apoyo y arrancando RAILS_ENV=production en :#{PORT}…"

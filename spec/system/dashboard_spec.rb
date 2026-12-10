@@ -39,6 +39,8 @@ RSpec.describe "Dashboard", type: :system do
     budget = household.budgets.create!(month: Date.new(2026, 12, 1))
     budget.lines.create!(category_id: groceries.id, amount_cents: 10_000)
     budget.lines.create!(category_id: restaurants.id, amount_cents: 5_000)
+    fund = create(:goal, :sinking_fund, household: household, name: "Seguro del coche", target_cents: 60_000)
+    Contribution.create!(goal: fund, amount_input: "50", date: Date.new(2026, 12, 1))
   end
 
   it "enseña las tarjetas y cada una lleva a su detalle; en 390 px sin scroll horizontal" do
@@ -60,6 +62,14 @@ RSpec.describe "Dashboard", type: :system do
       expect(page.all("li").map { |item| item.text.split("\n").first }).to eq(%w[ Restaurantes Alimentación ])
     end
     within("[data-card='dashboard_recent']") { expect(page).to have_content("Mercadona") }
+    within("[data-card='dashboard_goals']") do
+      expect(page).to have_css("[data-count='on_track']", text: "1 en curso")
+      expect(page).to have_css("li[data-state='on_track']", text: "Seguro del coche")
+    end
+    within("[data-card='dashboard_balance']") do
+      expect(page).to have_content("Asignado a huchas\n50,00 €")
+      expect(page).to have_content("Disponible sin huchas\n3.800,00 €")
+    end
     expect(page).to have_css("#upcoming_payments_title")
 
     scroll_width, inner_width = page.evaluate_script("document.documentElement.scrollWidth + ',' + window.innerWidth").split(",").map(&:to_i)
@@ -75,5 +85,14 @@ RSpec.describe "Dashboard", type: :system do
 
     expect(page).to have_current_path(dashboard_path(dias: 30))
     expect(page).to have_css("[data-card='dashboard_balance']")
+  end
+
+  it "sin metas, la tarjeta ofrece crear la primera (US-0410)" do
+    Contribution.delete_all
+    Goal.delete_all
+    sign_in
+
+    within("[data-card='dashboard_goals']") { click_link I18n.t("dashboard.goals.new") }
+    expect(page).to have_current_path(new_goal_path)
   end
 end

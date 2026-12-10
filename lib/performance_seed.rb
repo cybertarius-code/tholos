@@ -61,10 +61,46 @@ class PerformanceSeed
 
       create_accounts
       insert_movements
-    end
+    end.tap { create_goals }
   end
 
+  # Metas y huchas (US-0410): con cuenta, con aportaciones y huchas con dos
+  # años de aportaciones mensuales. Solo si el hogar aún no tiene metas.
+  GOALS = [
+    { name: "Fondo de emergencia", kind: "savings", target: 2_000_000, account: "Ahorro", priority: "high" },
+    { name: "Amortizar préstamo coche", kind: "debt_payoff", target: 1_200_000, account: "Préstamo coche", priority: "medium" },
+    { name: "Liquidar Visa", kind: "debt_payoff", target: 45_000, account: "Visa" },
+    { name: "Entrada piso", kind: "savings", target: 3_000_000, starting: 500_000, years: 2 },
+    { name: "Jubilación", kind: "other", target: 10_000_000, account: "Fondo indexado", priority: "low" },
+    { name: "Viaje a Japón", kind: "savings", target: 400_000, starting: 50_000 },
+    { name: "Seguro del coche", kind: "sinking_fund", target: 60_000, monthly: 5_000 },
+    { name: "Regalos de Navidad", kind: "sinking_fund", target: 80_000, monthly: 7_000 },
+    { name: "Mantenimiento casa", kind: "sinking_fund", target: 150_000, monthly: 10_000 },
+    { name: "Vacaciones", kind: "sinking_fund", target: 250_000, monthly: 20_000 }
+  ].freeze
+
   private
+    def create_goals
+      return if Goal.exists?(household_id: @household.id)
+
+      accounts = Account.where(household_id: @household.id).index_by(&:name)
+      GOALS.each do |attributes|
+        account = accounts[attributes[:account]]
+        goal = Goal.create!(household: @household, name: attributes[:name], kind: attributes[:kind],
+                            target_cents: attributes[:target], starting_cents: attributes[:starting].to_i,
+                            priority: attributes[:priority], progress_source: account ? "account" : "contributions",
+                            account: account, starts_on: today.prev_year(attributes.fetch(:years, 1)),
+                            target_on: today.next_year(attributes.fetch(:years, 1)))
+        next unless attributes[:monthly]
+
+        rows = (0..23).map do |month|
+          { goal_id: goal.id, amount_cents: attributes[:monthly], date: today.prev_month(month).beginning_of_month,
+            created_at: Time.current, updated_at: Time.current }
+        end
+        Contribution.insert_all!(rows)
+      end
+    end
+
     def find_or_create_household
       user = User.includes(:households).find_by(email_address: EMAIL)
       user ||= User.create_with_household!(email: EMAIL, password: @password, household_name: HOUSEHOLD_NAME).then do |created|

@@ -84,4 +84,52 @@ RSpec.describe DashboardOverview do
     expect(overview.account_for(recent)).to eq(checking)
     expect(overview.category_for(recent)).to eq(groceries)
   end
+
+  describe "metas y huchas (US-0410)" do
+    let(:savings) { create(:account, household: household, name: "Ahorro", kind: "savings", opening_balance_cents: 400_000) }
+
+    def goals!
+      create(:goal, household: household, name: "Fondo", priority: "high", progress_source: "account", account_id: savings.id)
+      create(:goal, household: household, name: "Piso", target_cents: 3_000_000, starting_cents: 0,
+                    starts_on: today - 100, target_on: today + 100)
+      fund = create(:goal, :sinking_fund, household: household, name: "Seguro", target_cents: 60_000)
+      Contribution.create!(goal: fund, amount_input: "600", date: today)
+      create(:goal, household: household, name: "Bici", status: "paused")
+      create(:goal, household: household, name: "Vieja", status: "archived")
+      vacation = create(:goal, :sinking_fund, household: household, name: "Vacaciones", target_cents: 100_000)
+      Contribution.create!(goal: vacation, amount_input: "250", date: today)
+    end
+
+    it "cuenta por estado y enseña las que siguen en marcha, por prioridad" do
+      goals!
+
+      expect(overview.goal_counts).to include("on_track" => 2, "behind" => 1, "completed" => 1, "paused" => 1)
+      expect(overview.top_goals.map(&:name)).to eq(%w[ Fondo Piso Vacaciones ])
+      expect(overview.top_goals.first.progress).to eq(Rational(2, 5))
+    end
+
+    it "asignado a huchas y disponible sin huchas, en moneda base" do
+      checking
+      goals!
+
+      expect(overview.assigned_to_sinking_funds_cents).to eq(85_000)
+      expect(overview.available_without_sinking_funds_cents).to eq(500_000 - 85_000)
+      expect(overview).to be_sinking_funds
+    end
+
+    it "sin metas, vacío y sin huchas" do
+      expect(overview.goals).to be_empty
+      expect(overview).not_to be_sinking_funds
+    end
+
+    it "las metas salen de una sola consulta, con los saldos que ya tiene el dashboard" do
+      goals!
+      overview.available_by_currency
+
+      queries = 0
+      counter = ->(*, payload) { queries += 1 unless payload[:name].in?(%w[ SCHEMA TRANSACTION ]) || payload[:cached] }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { overview.goals.map(&:current_cents) }
+      expect(queries).to eq(1)
+    end
+  end
 end

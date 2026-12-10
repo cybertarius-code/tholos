@@ -1,0 +1,65 @@
+<%# Pestaña Aportaciones (US-0406): alta manual o enlazada a un movimiento y
+    la lista, de la más reciente a la más antigua. Locals: goal %>
+<% if goal.from_account? %>
+  <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.contributions.from_account", account: goal.account.name) %></p>
+<% end %>
+
+<% if @contribution %>
+  <%= form_with model: @contribution, url: goal_contributions_path(goal), class: "max-w-2xl rounded-lg border border-line p-4" do |form| %>
+    <h2 class="text-base font-semibold text-ink dark:text-slate-100"><%= t("goals.tabs.contributions.new") %></h2>
+    <% if @contribution.errors[:goal].any? %>
+      <p class="mt-2 text-sm text-error" role="alert"><%= @contribution.errors.full_messages_for(:goal).to_sentence %></p>
+    <% end %>
+    <div class="grid gap-x-4 sm:grid-cols-2">
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :amount_input, label: t("activerecord.attributes.contribution.amount"),
+        help_text: t("goals.tabs.contributions.amount_help"), error: @contribution.errors[:amount].first,
+        input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+      ) %>
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :date, label: t("activerecord.attributes.contribution.date"), input_type: :date,
+        help_text: t("goals.tabs.contributions.date_help"), error: @contribution.errors[:date].first
+      ) %>
+    </div>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :transaction_id, label: t("activerecord.attributes.contribution.transaction_id"),
+      input_type: :select, choices: contribution_transaction_options(goal, @contribution),
+      help_text: t("goals.tabs.contributions.transaction_help"), error: @contribution.errors[:transaction_id].first
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :notes, label: t("activerecord.attributes.contribution.notes"),
+      input_options: { autocomplete: "off", maxlength: 200 }
+    ) %>
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("goals.tabs.contributions.submit") %><% end %>
+  <% end %>
+<% end %>
+
+<% if @contributions.any? %>
+  <ul class="mt-6 divide-y divide-line" aria-label="<%= t("goals.show.tab.aportaciones") %>">
+    <% @contributions.each do |contribution| %>
+      <li id="<%= dom_id(contribution) %>" class="flex items-center justify-between gap-3 py-3">
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-ink dark:text-slate-100">
+            <%= contribution.amount_cents.negative? ? t("goals.tabs.contributions.withdrawal") : t("goals.tabs.contributions.contribution") %>
+            · <%= l(contribution.date, format: :short) %>
+          </p>
+          <% details = [ contribution.notes, (contribution_transaction_label(contribution.linked_transaction) if contribution.linked_transaction) ].compact %>
+          <% if details.any? %>
+            <p class="truncate text-sm text-slate-600 dark:text-slate-400"><%= details.join(" · ") %></p>
+          <% end %>
+        </div>
+        <div class="flex shrink-0 items-center gap-3">
+          <span class="font-medium tabular-nums"><%= render MoneyComponent.new(cents: contribution.amount_cents, currency: goal.currency) %></span>
+          <%= button_to goal_contribution_path(goal, contribution), method: :delete,
+                form: { data: { turbo_confirm: t("goals.tabs.contributions.destroy_confirm") } },
+                aria: { label: t("goals.tabs.contributions.destroy", date: l(contribution.date, format: :short)) },
+                class: "inline-flex size-11 items-center justify-center rounded-md text-slate-600 hover:bg-stone-100 hover:text-error dark:text-slate-400 dark:hover:bg-slate-800" do %>
+            <span aria-hidden="true">✕</span>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+<% elsif goal.from_contributions? %>
+  <p class="mt-6 text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.contributions.empty") %></p>
+<% end %>

@@ -61,3 +61,10 @@ ignore_unused:
   # Claves dinámicas: t("imports.new.problems.#{problem}"), t("imports.row.kinds.#{kind}")
   - "imports.new.problems.*"
   - "imports.row.kinds.*"
+  # Claves dinámicas: t("goals.kinds.#{kind}"), etc.
+  - "goals.{kinds,priorities,statuses}.*"
+  - "goals.form.kind_help.*"
+  - "goals.form.{sources,account_groups}.*"
+  - "goals.{states,pace,days_left}.*"
+  - "goals.show.{remaining,tab}.*"
+  - "dashboard.goals.counts.*"

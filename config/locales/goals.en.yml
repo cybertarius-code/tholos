@@ -1,0 +1,190 @@
+---
+en:
+  activerecord:
+    attributes:
+      account:
+        goals: goals
+      contribution:
+        amount: Amount
+        date: Date
+        notes: Note
+        transaction_id: Movement
+      goal:
+        account_id: Account
+        contributions: contributions
+        currency: Currency
+        direction: Direction
+        kind: Type
+        name: Name
+        notes: Notes
+        priority: Priority
+        progress_source: Progress source
+        starting: Starting amount
+        starts_on: Start date
+        status: Status
+        target: Target
+        target_on: Target date
+    errors:
+      models:
+        contribution:
+          attributes:
+            amount:
+              cannot_be_zero: cannot be zero
+            goal:
+              follows_account: follows an account balance; contributions do not count
+            transaction_id:
+              currency_mismatch: is in a different currency than the goal
+              not_linkable: cannot be linked (an adjustment or the outgoing side of a transfer)
+              scheduled: is scheduled; link it once it is real
+              taken: is already linked to a contribution
+        goal:
+          attributes:
+            account_id:
+              closed: is closed
+              not_a_liability: must be a credit card or a loan to pay down
+              not_an_asset: cannot be a credit card or a loan to build up
+              present: is only used when progress follows an account
+            currency:
+              mismatch: is not the account's currency
+            direction:
+              kind_mismatch: does not match the goal type
+            progress_source:
+              sinking_fund: of a sinking fund is always its contributions
+            starting:
+              negative: cannot be negative
+            target:
+              must_be_positive: must be greater than zero
+            target_on:
+              before_start: must be after the start date
+    models:
+      contribution:
+        one: Contribution
+        other: Contributions
+      goal:
+        one: Goal
+        other: Goals
+  goals:
+    contributions:
+      create:
+        success: Contribution saved.
+      destroy:
+        success: Contribution deleted.
+    create:
+      success: Goal created.
+    days_left:
+      future:
+        one: 1 day left
+        other: "%{count} days left"
+      past:
+        one: Due 1 day ago
+        other: Due %{count} days ago
+      today: Due today
+    destroy:
+      success: Goal deleted.
+    edit:
+      destroy: Delete goal
+      destroy_confirm: Delete "%{name}"? This cannot be undone.
+      destroy_help: If you no longer track it but want to keep it, archive it from the status.
+      title: Edit goal
+    form:
+      account_groups:
+        build_up: Cash and banks
+        pay_down: Cards and loans
+      account_help: Its currency becomes the goal's. When paying down, the current debt is suggested.
+      cancel: Cancel
+      choose_account: Choose an account
+      kind_help:
+        debt_payoff: Reduce a debt; the target is what you want to pay off.
+        other: Any other goal measured in money.
+        savings: Build up money up to the target, like an emergency fund.
+        sinking_fund: Money set aside for a planned expense; it grows with contributions.
+      no_priority: No priority
+      source_change:
+        to_account: Progress will follow the account balance; contributions are kept but no longer count.
+        to_contributions: It will stop following the balance of %{account}; progress will be the starting amount plus contributions.
+      sources:
+        account:
+          help: Progress follows the balance of an account (the bank's).
+          label: Linked account
+        contributions:
+          help: Progress is the starting amount plus what you contribute.
+          label: Contributions
+      starting_help: What you have already saved or, when paying down, the debt at the start.
+      status_help: Archive the goals you no longer track; they complete on their own at 100%.
+      submit: Save goal
+      target_help: As a positive amount. When paying down an account and left empty, the target is the whole debt.
+      target_on_help: Optional. With a date, the monthly amount needed is calculated.
+    goal:
+      follows: follows %{account}
+      of: "%{current} of %{target}"
+      progress: Progress of %{name}
+    index:
+      archived_empty: There are no archived goals.
+      archived_link:
+        one: See 1 archived goal
+        other: See %{count} archived goals
+      archived_title: Archived goals
+      back: Back to goals
+      empty: Create your first goal or sinking fund to track how much is left and at what pace.
+      empty_title: You have no goals yet
+      new: New goal
+      title: Goals
+    kinds:
+      debt_payoff: Pay off debt
+      other: Other
+      savings: Savings
+      sinking_fund: Sinking fund
+    new:
+      intro: A savings target, a debt to pay off or a sinking fund for a planned expense.
+      title: New goal
+    pace:
+      build_up: Save ~%{amount}/month
+      pay_down: Pay down ~%{amount}/month
+    priorities:
+      high: High
+      low: Low
+      medium: Medium
+    show:
+      back: "← Goals"
+      behind_help: You are below the expected progress for this date on a straight line between the start and the target date.
+      edit: Edit
+      from_contributions: grows with contributions
+      pace: Pace needed
+      priority: "%{priority} priority"
+      remaining:
+        build_up: Left
+        pay_down: Left to pay down
+      tab:
+        aportaciones: Contributions
+        hitos: Milestones
+        plan: Plan
+      tabs: Goal sections
+    states:
+      archived: Archived
+      behind: Behind
+      completed: Completed
+      on_track: On track
+      paused: Paused
+    statuses:
+      active: Active
+      archived: Archived
+      completed: Completed
+      paused: Paused
+    tabs:
+      contributions:
+        amount_help: For a withdrawal, as a negative amount (−50). With a movement and empty, its own with its sign.
+        contribution: Contribution
+        date_help: 'Empty: the movement''s or, without one, today.'
+        destroy: Delete the contribution of %{date}
+        destroy_confirm: Delete this contribution? The linked movement does not change.
+        empty: No contributions yet.
+        from_account: Progress follows the balance of %{account}; contributions do not count.
+        new: New contribution
+        no_category: Uncategorized
+        no_transaction: None (manual contribution)
+        submit: Save contribution
+        transaction_help: Optional. A transfer into savings adds up; an expense paid from the fund is a withdrawal.
+        transfer: Transfer
+        withdrawal: Withdrawal
+    update:
+      success: Goal saved.

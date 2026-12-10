@@ -1,0 +1,26 @@
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= @archived ? t(".archived_title") : t(".title") %></h1>
+    <%= render ButtonComponent.new(href: new_goal_path) do %><%= t(".new") %><% end %>
+  </div>
+
+  <% if @goals.any? %>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <%= render partial: "goals/goal", collection: @goals %>
+    </ul>
+  <% elsif @archived %>
+    <p class="mt-6 text-sm text-slate-600 dark:text-slate-400"><%= t(".archived_empty") %></p>
+  <% else %>
+    <%= render EmptyStateComponent.new(icon: "◎", title: t(".empty_title"), text: t(".empty"),
+                                       action_label: t(".new"), action_href: new_goal_path) %>
+  <% end %>
+
+  <p class="mt-6 text-sm">
+    <% if @archived %>
+      <%= link_to t(".back"), goals_path, class: "text-accent underline underline-offset-2 hover:no-underline" %>
+    <% elsif @archived_count.positive? %>
+      <%= link_to t(".archived_link", count: @archived_count), goals_path(archivadas: 1),
+            class: "text-accent underline underline-offset-2 hover:no-underline" %>
+    <% end %>
+  </p>
+</section>
