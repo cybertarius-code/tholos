@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   resources :goals, path: "metas", path_names: { new: "nueva", edit: "editar" } do
     resources :contributions, only: %i[ create destroy ], path: "aportaciones", module: :goals
     resources :tasks, only: %i[ create update destroy ], path: "plan", module: :goals
+    resources :milestones, only: %i[ create update destroy ], path: "hitos", module: :goals
   end
   get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth
   get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings

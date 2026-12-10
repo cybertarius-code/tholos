@@ -15,6 +15,7 @@ es:
         currency: Moneda
         direction: Dirección
         kind: Tipo
+        milestones: hitos
         name: Nombre
         notes: Notas
         priority: Prioridad
@@ -30,6 +31,10 @@ es:
         kind: Tipo
         name: Tarea
         notes: Notas
+        status: Estado
+      milestone:
+        due_on: Fecha
+        name: Hito
         status: Estado
     errors:
       models:
@@ -73,6 +78,9 @@ es:
       goal_task:
         one: Tarea
         other: Tareas
+      milestone:
+        one: Hito
+        other: Hitos
   goals:
     contributions:
       create:
@@ -144,6 +152,13 @@ es:
       other: Otra
       savings: Ahorro
       sinking_fund: Hucha
+    milestones:
+      create:
+        success: Hito añadido.
+      destroy:
+        success: Hito eliminado.
+      update:
+        success: Hito guardado.
     new:
       intro: Un objetivo de ahorro, una deuda que amortizar o una hucha para un gasto previsto.
       title: Nueva meta
@@ -196,6 +211,25 @@ es:
         transaction_help: Opcional. Una transferencia al ahorro suma; un gasto pagado con la hucha es una retirada.
         transfer: Transferencia
         withdrawal: Retirada
+      milestones:
+        cancel: Cancelar
+        destroy: Eliminar hito
+        destroy_confirm: "¿Eliminar el hito «%{name}»?"
+        due_on_help: Opcional.
+        edit: Editar
+        edit_named: Editar el hito %{name}
+        empty: Todavía no hay hitos. Marca tramos del camino para celebrar el avance.
+        intro: Tramos del camino hacia el objetivo, con su fecha.
+        mark_done: Conseguido
+        mark_done_named: Marcar como conseguido %{name}
+        name_placeholder: Mitad del objetivo
+        new: Nuevo hito
+        overdue: Pendiente desde el %{date}
+        statuses:
+          discarded: Descartado
+          done: Conseguido
+          todo: Pendiente
+        submit: Guardar hito
       plan:
         cancel: Cancelar
         destroy: Eliminar tarea

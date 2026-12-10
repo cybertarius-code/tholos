@@ -1,0 +1,42 @@
+<%# Formulario de un hito (US-0405): alta debajo de la lista o
+    edición en línea. Locals: goal, milestone %>
+<%# Ids propios en la edición: el alta y la edición conviven en la página %>
+<% field_id = ->(attribute) { "#{dom_id(milestone)}_#{attribute}" if milestone.persisted? } %>
+<%= form_with model: milestone, url: milestone.persisted? ? goal_milestone_path(goal, milestone) : goal_milestones_path(goal),
+      data: { turbo_frame: "_top" },
+      class: "rounded-lg border border-line p-4" do |form| %>
+  <% unless milestone.persisted? %>
+    <h2 class="text-base font-semibold text-ink dark:text-slate-100"><%= t("goals.tabs.milestones.new") %></h2>
+  <% end %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :name, label: t("activerecord.attributes.milestone.name"), error: milestone.errors[:name].first,
+    input_options: { id: field_id.(:name), required: true, maxlength: 100, autocomplete: "off", autofocus: milestone.persisted?,
+                     placeholder: (t("goals.tabs.milestones.name_placeholder") unless milestone.persisted?) }
+  ) %>
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :due_on, label: t("activerecord.attributes.milestone.due_on"), input_type: :date,
+      help_text: t("goals.tabs.milestones.due_on_help"), error: milestone.errors[:due_on].first,
+      input_options: { id: field_id.(:due_on) }
+    ) %>
+    <% if milestone.persisted? %>
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :status, label: t("activerecord.attributes.milestone.status"), input_type: :select,
+        choices: Milestone::STATUSES.map { |status| [ t("goals.tabs.milestones.statuses.#{status}"), status ] },
+        error: milestone.errors[:status].first,
+        input_options: { id: field_id.(:status) }
+      ) %>
+    <% end %>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("goals.tabs.milestones.submit") %><% end %>
+    <% if milestone.persisted? %>
+      <%= render ButtonComponent.new(variant: :ghost, href: goal_path(goal, pestana: "hitos"), data: { turbo_frame: dom_id(milestone) }) do %><%= t("goals.tabs.milestones.cancel") %><% end %>
+    <% end %>
+  </div>
+<% end %>
+<% if milestone.persisted? %>
+  <%= button_to t("goals.tabs.milestones.destroy"), goal_milestone_path(goal, milestone), method: :delete, form_class: "mt-2",
+        data: { turbo_frame: "_top", turbo_confirm: t("goals.tabs.milestones.destroy_confirm", name: milestone.name_was || milestone.name) },
+        class: "rounded-lg px-2 py-1 text-sm font-medium text-error hover:bg-red-50 dark:hover:bg-slate-800" %>
+<% end %>

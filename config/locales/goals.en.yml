@@ -15,6 +15,7 @@ en:
         currency: Currency
         direction: Direction
         kind: Type
+        milestones: milestones
         name: Name
         notes: Notes
         priority: Priority
@@ -30,6 +31,10 @@ en:
         kind: Type
         name: Task
         notes: Notes
+        status: Status
+      milestone:
+        due_on: Date
+        name: Milestone
         status: Status
     errors:
       models:
@@ -73,6 +78,9 @@ en:
       goal_task:
         one: Task
         other: Tasks
+      milestone:
+        one: Milestone
+        other: Milestones
   goals:
     contributions:
       create:
@@ -144,6 +152,13 @@ en:
       other: Other
       savings: Savings
       sinking_fund: Sinking fund
+    milestones:
+      create:
+        success: Milestone added.
+      destroy:
+        success: Milestone deleted.
+      update:
+        success: Milestone saved.
     new:
       intro: A savings target, a debt to pay off or a sinking fund for a planned expense.
       title: New goal
@@ -196,6 +211,25 @@ en:
         transaction_help: Optional. A transfer into savings adds up; an expense paid from the fund is a withdrawal.
         transfer: Transfer
         withdrawal: Withdrawal
+      milestones:
+        cancel: Cancel
+        destroy: Delete milestone
+        destroy_confirm: Delete the milestone “%{name}”?
+        due_on_help: Optional.
+        edit: Edit
+        edit_named: Edit the milestone %{name}
+        empty: There are no milestones yet. Mark stages along the way to celebrate progress.
+        intro: Stages on the way to the target, with their date.
+        mark_done: Reached
+        mark_done_named: Mark %{name} as reached
+        name_placeholder: Halfway there
+        new: New milestone
+        overdue: Pending since %{date}
+        statuses:
+          discarded: Discarded
+          done: Reached
+          todo: Pending
+        submit: Save milestone
       plan:
         cancel: Cancel
         destroy: Delete task

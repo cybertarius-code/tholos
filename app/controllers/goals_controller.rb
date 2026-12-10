@@ -52,10 +52,11 @@ class GoalsController < ApplicationController
   end
 
   private
-    # La meta con su avance y los datos de la pestaña abierta: aportaciones y el
-    # formulario de una nueva, o las tareas del plan (con la que se edita en
-    # línea, ?editar=). También lo usan las acciones anidadas al fallar.
-    def load_goal_page(id, tab: params[:pestana], contribution: nil, new_task: nil, editing: nil)
+    # La meta con su avance y los datos de la pestaña abierta: las aportaciones
+    # y el formulario de una nueva, o las tareas del plan o los hitos con el
+    # alta y el que se edita en línea (?editar=). También lo usan las acciones
+    # anidadas al fallar, con el registro que no se pudo guardar.
+    def load_goal_page(id, tab: params[:pestana], contribution: nil, new_step: nil, editing: nil)
       @tab = tab.presence_in(TABS) || TABS.first
       @goal = Goal.with_progress(Current.household.goals.where(id: id)).first || raise(ActiveRecord::RecordNotFound)
       case @tab
@@ -63,18 +64,18 @@ class GoalsController < ApplicationController
         @contributions = Contribution.where(goal_id: @goal.id).recent_first
           .includes(linked_transaction: %i[ account category ]).to_a
         @contribution = contribution || (Contribution.new(goal: @goal) if @goal.from_contributions?)
-      when "plan"
-        @tasks = GoalTask.where(goal_id: @goal.id).ordered.to_a
-        load_editing(@tasks, editing)
-        @new_task = new_task || GoalTask.new(goal: @goal)
+      when "plan" then load_steps(GoalTask, new_step, editing)
+      when "hitos" then load_steps(Milestone, new_step, editing)
       end
     end
 
-    # La tarea (o el hito) que se edita en línea: la que falló al guardar, con
-    # sus errores, o la de ?editar=
-    def load_editing(records, failed)
-      @editing = failed || records.find { |record| record.id.to_s == params[:editar].to_s }
-      records.map! { |record| record.id == @editing.id ? @editing : record } if failed
+    # Tareas o hitos de la meta, el formulario de alta y el que se edita: el
+    # que falló al guardar (con sus errores) o el de ?editar=
+    def load_steps(model, new_step, failed)
+      @steps = model.where(goal_id: @goal.id).ordered.to_a
+      @editing = failed || @steps.find { |step| step.id.to_s == params[:editar].to_s }
+      @steps.map! { |step| step.id == failed.id ? failed : step } if failed
+      @new_step = new_step || model.new(goal: @goal)
     end
 
     def set_goal

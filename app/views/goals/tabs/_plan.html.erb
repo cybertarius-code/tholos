@@ -2,9 +2,9 @@
     (Turbo Frame por tarea), y el alta de una nueva. Locals: goal %>
 <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.plan.intro") %></p>
 
-<% if @tasks.any? %>
+<% if @steps.any? %>
   <ul class="mt-4 divide-y divide-line" aria-label="<%= t("goals.show.tab.plan") %>">
-    <% @tasks.each do |task| %>
+    <% @steps.each do |task| %>
       <li id="<%= dom_id(task, :item) %>" class="py-3" data-status="<%= task.status %>">
         <%= turbo_frame_tag dom_id(task) do %>
           <% if task == @editing %>
@@ -21,5 +21,5 @@
 <% end %>
 
 <div class="mt-6 max-w-2xl">
-  <%= render "goals/tasks/form", goal: goal, task: @new_task %>
+  <%= render "goals/tasks/form", goal: goal, task: @new_step %>
 </div>

@@ -68,4 +68,5 @@ ignore_unused:
   - "goals.{states,pace,days_left}.*"
   - "goals.show.{remaining,tab}.*"
   - "goals.tabs.plan.{kinds,statuses}.*"
+  - "goals.tabs.milestones.statuses.*"
   - "dashboard.goals.counts.*"
