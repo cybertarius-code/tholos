@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Goals", type: :system do
+  include ActionView::RecordIdentifier
+
   let(:password) { "password1234" }
   let(:user) { User.create_with_household!(email: "goals@example.com", password: password) }
   let(:household) { Household.joins(:memberships).find_by!(memberships: { user_id: user.id }) }
@@ -99,7 +101,7 @@ RSpec.describe "Goals", type: :system do
     expect(page).to have_content(I18n.t("goals.show.behind_help"))
     click_link "Plan"
     expect(page).to have_css("a[aria-current='page']", text: "Plan")
-    expect(page).to have_content(I18n.t("coming_soon.message"))
+    expect(page).to have_content(I18n.t("goals.tabs.plan.empty"))
   end
 
   it "aporta a una hucha a mano, enlaza un gasto como retirada y la borra (US-0406)" do
@@ -122,5 +124,29 @@ RSpec.describe "Goals", type: :system do
 
     accept_confirm { find("button[aria-label^='Eliminar la aportación']", match: :first).click }
     expect(page).to have_content(I18n.t("goals.contributions.destroy.success"))
+  end
+
+  it "arma el plan de acción: añade, edita en línea y marca hecha una tarea (US-0404)" do
+    goal = create(:goal, household: household, name: "Fondo de emergencia")
+    sign_in
+    visit goal_path(goal, pestana: "plan")
+
+    fill_in "Tarea", with: "Transferir 500 €"
+    select "Recurrente", from: "Tipo"
+    click_button I18n.t("goals.tabs.plan.submit")
+    expect(page).to have_content(I18n.t("goals.tasks.create.success"))
+    task = GoalTask.last
+    within("##{dom_id(task, :item)}") { expect(page).to have_content("Transferir 500 €\nRecurrente") }
+
+    within("##{dom_id(task, :item)}") do
+      click_link "Editar"
+      fill_in "Tarea", with: "Transferir 600 €"
+      click_button I18n.t("goals.tabs.plan.submit")
+    end
+    expect(page).to have_content(I18n.t("goals.tasks.update.success"))
+
+    within("##{dom_id(task, :item)}") { click_button "Hecha" }
+    expect(page).to have_css("##{dom_id(task, :item)}[data-status='done']", text: "Transferir 600 €")
+    expect(task.reload).to have_attributes(name: "Transferir 600 €", status: "done", kind: "recurring")
   end
 end

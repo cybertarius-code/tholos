@@ -24,6 +24,13 @@ es:
         status: Estado
         target: Objetivo
         target_on: Fecha objetivo
+        tasks: tareas
+      goal_task:
+        due_on: Fecha
+        kind: Tipo
+        name: Tarea
+        notes: Notas
+        status: Estado
     errors:
       models:
         contribution:
@@ -63,6 +70,9 @@ es:
       goal:
         one: Meta
         other: Metas
+      goal_task:
+        one: Tarea
+        other: Tareas
   goals:
     contributions:
       create:
@@ -186,5 +196,35 @@ es:
         transaction_help: Opcional. Una transferencia al ahorro suma; un gasto pagado con la hucha es una retirada.
         transfer: Transferencia
         withdrawal: Retirada
+      plan:
+        cancel: Cancelar
+        destroy: Eliminar tarea
+        destroy_confirm: "¿Eliminar la tarea «%{name}»?"
+        due_on_help: Opcional.
+        edit: Editar
+        edit_named: Editar la tarea %{name}
+        empty: Todavía no hay tareas en el plan.
+        intro: Desglosa cómo llegar al objetivo. Una tarea recurrente es solo una marca; para mover dinero cada mes, usa un pago recurrente de transferencia.
+        kind_help: Recurrente es solo una marca; no crea movimientos.
+        kinds:
+          one_time: Puntual
+          recurring: Recurrente
+        mark_done: Hecha
+        mark_done_named: Marcar como hecha %{name}
+        name_placeholder: Abrir cuenta de ahorro
+        new: Nueva tarea
+        overdue: Vencida el %{date}
+        statuses:
+          discarded: Descartada
+          done: Hecha
+          todo: Pendiente
+        submit: Guardar tarea
+    tasks:
+      create:
+        success: Tarea añadida al plan.
+      destroy:
+        success: Tarea eliminada.
+      update:
+        success: Tarea guardada.
     update:
       success: Meta guardada.

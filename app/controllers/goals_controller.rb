@@ -13,7 +13,7 @@ class GoalsController < ApplicationController
     @goals = Goal.with_progress((@archived ? scope.archived : scope.visible).ordered)
   end
 
-  # Pestañas Aportaciones / Plan / Hitos (?pestana=); Plan e Hitos llegan en IT-12
+  # Pestañas Aportaciones / Plan / Hitos (?pestana=)
   def show
     load_goal_page(params[:id])
   end
@@ -52,14 +52,29 @@ class GoalsController < ApplicationController
   end
 
   private
-    # La meta con su avance, sus aportaciones y el formulario de una nueva
-    # (también lo usa Goals::ContributionsController al fallar el alta)
-    def load_goal_page(id, tab: params[:pestana], contribution: nil)
+    # La meta con su avance y los datos de la pestaña abierta: aportaciones y el
+    # formulario de una nueva, o las tareas del plan (con la que se edita en
+    # línea, ?editar=). También lo usan las acciones anidadas al fallar.
+    def load_goal_page(id, tab: params[:pestana], contribution: nil, new_task: nil, editing: nil)
       @tab = tab.presence_in(TABS) || TABS.first
       @goal = Goal.with_progress(Current.household.goals.where(id: id)).first || raise(ActiveRecord::RecordNotFound)
-      @contributions = Contribution.where(goal_id: @goal.id).recent_first
-        .includes(linked_transaction: %i[ account category ]).to_a
-      @contribution = contribution || (Contribution.new(goal: @goal) if @goal.from_contributions?)
+      case @tab
+      when "aportaciones"
+        @contributions = Contribution.where(goal_id: @goal.id).recent_first
+          .includes(linked_transaction: %i[ account category ]).to_a
+        @contribution = contribution || (Contribution.new(goal: @goal) if @goal.from_contributions?)
+      when "plan"
+        @tasks = GoalTask.where(goal_id: @goal.id).ordered.to_a
+        load_editing(@tasks, editing)
+        @new_task = new_task || GoalTask.new(goal: @goal)
+      end
+    end
+
+    # La tarea (o el hito) que se edita en línea: la que falló al guardar, con
+    # sus errores, o la de ?editar=
+    def load_editing(records, failed)
+      @editing = failed || records.find { |record| record.id.to_s == params[:editar].to_s }
+      records.map! { |record| record.id == @editing.id ? @editing : record } if failed
     end
 
     def set_goal
