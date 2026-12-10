@@ -1,2 +1,25 @@
-<%# Plan de acción e hitos: llegan en IT-12 (US-0404, US-0405). Locals: goal %>
-<p class="text-sm text-slate-600 dark:text-slate-400"><%= t("coming_soon.message") %></p>
+<%# Pestaña Plan (US-0404): las tareas del plan de acción, editables en línea
+    (Turbo Frame por tarea), y el alta de una nueva. Locals: goal %>
+<p class="text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.plan.intro") %></p>
+
+<% if @tasks.any? %>
+  <ul class="mt-4 divide-y divide-line" aria-label="<%= t("goals.show.tab.plan") %>">
+    <% @tasks.each do |task| %>
+      <li id="<%= dom_id(task, :item) %>" class="py-3" data-status="<%= task.status %>">
+        <%= turbo_frame_tag dom_id(task) do %>
+          <% if task == @editing %>
+            <%= render "goals/tasks/form", goal: goal, task: task %>
+          <% else %>
+            <%= render "goals/tasks/task", goal: goal, task: task %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="mt-4 text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.plan.empty") %></p>
+<% end %>
+
+<div class="mt-6 max-w-2xl">
+  <%= render "goals/tasks/form", goal: goal, task: @new_task %>
+</div>

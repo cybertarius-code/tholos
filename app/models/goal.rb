@@ -18,6 +18,8 @@ class Goal < ApplicationRecord
   belongs_to :account, optional: true
   # Con aportaciones no se borra: se archiva (US-0401)
   has_many :contributions, dependent: :restrict_with_error
+  # El plan de acción (US-0404) va con la meta
+  has_many :tasks, class_name: "GoalTask", dependent: :delete_all
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :direction, DIRECTIONS.index_with(&:itself), validate: true

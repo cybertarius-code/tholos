@@ -1,0 +1,52 @@
+<%# Formulario de una tarea del plan (US-0404): alta debajo de la lista o
+    edición en línea. Locals: goal, task %>
+<%# Ids propios en la edición: el alta y la edición conviven en la página %>
+<% field_id = ->(attribute) { "#{dom_id(task)}_#{attribute}" if task.persisted? } %>
+<%= form_with model: task, url: task.persisted? ? goal_task_path(goal, task) : goal_tasks_path(goal),
+      data: { turbo_frame: "_top" },
+      class: "rounded-lg border border-line p-4" do |form| %>
+  <% unless task.persisted? %>
+    <h2 class="text-base font-semibold text-ink dark:text-slate-100"><%= t("goals.tabs.plan.new") %></h2>
+  <% end %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :name, label: t("activerecord.attributes.goal_task.name"), error: task.errors[:name].first,
+    input_options: { id: field_id.(:name), required: true, maxlength: 100, autocomplete: "off", autofocus: task.persisted?,
+                     placeholder: (t("goals.tabs.plan.name_placeholder") unless task.persisted?) }
+  ) %>
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :kind, label: t("activerecord.attributes.goal_task.kind"), input_type: :select,
+      choices: GoalTask::KINDS.map { |kind| [ t("goals.tabs.plan.kinds.#{kind}"), kind ] },
+      help_text: t("goals.tabs.plan.kind_help"), error: task.errors[:kind].first,
+      input_options: { id: field_id.(:kind) }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :due_on, label: t("activerecord.attributes.goal_task.due_on"), input_type: :date,
+      help_text: t("goals.tabs.plan.due_on_help"), error: task.errors[:due_on].first,
+      input_options: { id: field_id.(:due_on) }
+    ) %>
+  </div>
+  <% if task.persisted? %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :status, label: t("activerecord.attributes.goal_task.status"), input_type: :select,
+      choices: GoalTask::STATUSES.map { |status| [ t("goals.tabs.plan.statuses.#{status}"), status ] },
+      error: task.errors[:status].first,
+      input_options: { id: field_id.(:status) }
+    ) %>
+  <% end %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :notes, label: t("activerecord.attributes.goal_task.notes"), input_type: :text_area,
+    error: task.errors[:notes].first, input_options: { id: field_id.(:notes), rows: 2, maxlength: 1_000 }
+  ) %>
+  <div class="flex flex-wrap items-center gap-2">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("goals.tabs.plan.submit") %><% end %>
+    <% if task.persisted? %>
+      <%= render ButtonComponent.new(variant: :ghost, href: goal_path(goal, pestana: "plan"), data: { turbo_frame: dom_id(task) }) do %><%= t("goals.tabs.plan.cancel") %><% end %>
+    <% end %>
+  </div>
+<% end %>
+<% if task.persisted? %>
+  <%= button_to t("goals.tabs.plan.destroy"), goal_task_path(goal, task), method: :delete, form_class: "mt-2",
+        data: { turbo_frame: "_top", turbo_confirm: t("goals.tabs.plan.destroy_confirm", name: task.name_was || task.name) },
+        class: "rounded-lg px-2 py-1 text-sm font-medium text-error hover:bg-red-50 dark:hover:bg-slate-800" %>
+<% end %>

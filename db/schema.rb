@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -123,6 +123,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
     t.index ["goal_id", "date"], name: "index_contributions_on_goal_id_and_date"
     t.index ["transaction_id"], name: "index_contributions_on_transaction_id", unique: true
     t.check_constraint "amount_cents <> 0", name: "contributions_importe_no_cero"
+  end
+
+  create_table "goal_tasks", force: :cascade do |t|
+    t.bigint "goal_id", null: false
+    t.string "name", null: false
+    t.string "kind", default: "one_time", null: false
+    t.date "due_on"
+    t.string "status", default: "todo", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["goal_id"], name: "index_goal_tasks_on_goal_id"
+    t.check_constraint "kind::text = ANY (ARRAY['one_time'::character varying, 'recurring'::character varying]::text[])", name: "goal_tasks_kind_check"
+    t.check_constraint "status::text = ANY (ARRAY['todo'::character varying, 'done'::character varying, 'discarded'::character varying]::text[])", name: "goal_tasks_status_check"
   end
 
   create_table "goals", force: :cascade do |t|
@@ -324,6 +338,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   add_foreign_key "categories", "households"
   add_foreign_key "contributions", "goals"
   add_foreign_key "contributions", "transactions", on_delete: :cascade
+  add_foreign_key "goal_tasks", "goals", on_delete: :cascade
   add_foreign_key "goals", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "goals_account_currency_fk", on_delete: :restrict
   add_foreign_key "goals", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "goals_account_household_fk", on_delete: :restrict
   add_foreign_key "goals", "households"

@@ -24,6 +24,13 @@ en:
         status: Status
         target: Target
         target_on: Target date
+        tasks: tasks
+      goal_task:
+        due_on: Date
+        kind: Type
+        name: Task
+        notes: Notes
+        status: Status
     errors:
       models:
         contribution:
@@ -63,6 +70,9 @@ en:
       goal:
         one: Goal
         other: Goals
+      goal_task:
+        one: Task
+        other: Tasks
   goals:
     contributions:
       create:
@@ -186,5 +196,35 @@ en:
         transaction_help: Optional. A transfer into savings adds up; an expense paid from the fund is a withdrawal.
         transfer: Transfer
         withdrawal: Withdrawal
+      plan:
+        cancel: Cancel
+        destroy: Delete task
+        destroy_confirm: Delete the task “%{name}”?
+        due_on_help: Optional.
+        edit: Edit
+        edit_named: Edit the task %{name}
+        empty: There are no tasks in the plan yet.
+        intro: Break down how to reach the target. A recurring task is only a label; to move money every month, use a recurring transfer payment.
+        kind_help: Recurring is only a label; it does not create transactions.
+        kinds:
+          one_time: One-time
+          recurring: Recurring
+        mark_done: Done
+        mark_done_named: Mark %{name} as done
+        name_placeholder: Open a savings account
+        new: New task
+        overdue: Overdue since %{date}
+        statuses:
+          discarded: Discarded
+          done: Done
+          todo: To do
+        submit: Save task
+    tasks:
+      create:
+        success: Task added to the plan.
+      destroy:
+        success: Task deleted.
+      update:
+        success: Task saved.
     update:
       success: Goal saved.
