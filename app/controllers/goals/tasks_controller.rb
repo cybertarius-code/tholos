@@ -10,7 +10,7 @@ class Goals::TasksController < GoalsController
     if task.save
       redirect_to goal_path(@parent, pestana: "plan"), success: t(".success")
     else
-      render_plan(new_task: task)
+      render_tab(new_step: task)
     end
   end
 
@@ -20,7 +20,7 @@ class Goals::TasksController < GoalsController
     if task.update(task_params)
       redirect_to goal_path(@parent, pestana: "plan"), success: t(".success")
     else
-      render_plan(editing: task)
+      render_tab(editing: task)
     end
   end
 
@@ -34,7 +34,7 @@ class Goals::TasksController < GoalsController
       @parent = Current.household.goals.find(params[:goal_id])
     end
 
-    def render_plan(**forms)
+    def render_tab(**forms)
       load_goal_page(@parent.id, tab: "plan", **forms)
       render "goals/show", status: :unprocessable_content
     end

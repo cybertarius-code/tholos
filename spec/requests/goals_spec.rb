@@ -108,11 +108,15 @@ RSpec.describe "Goals", type: :request do
       expect(response.body).to include("Completada")
     end
 
-    it "las pestañas Plan e Hitos aún no tienen contenido" do
+    it "las pestañas Plan e Hitos empiezan vacías y una pestaña desconocida abre Aportaciones" do
       goal = create(:goal, household: household)
 
+      get goal_path(goal, pestana: "plan")
+      expect(response.body).to include(I18n.t("goals.tabs.plan.empty"))
       get goal_path(goal, pestana: "hitos")
-      expect(response.body).to include(I18n.t("coming_soon.message"))
+      expect(response.body).to include(I18n.t("goals.tabs.milestones.empty"))
+      get goal_path(goal, pestana: "otra")
+      expect(response.body).to include(I18n.t("goals.tabs.contributions.new"))
     end
 
     it "la de otro hogar no existe" do

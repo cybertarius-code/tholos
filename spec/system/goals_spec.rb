@@ -149,4 +149,21 @@ RSpec.describe "Goals", type: :system do
     expect(page).to have_css("##{dom_id(task, :item)}[data-status='done']", text: "Transferir 600 €")
     expect(task.reload).to have_attributes(name: "Transferir 600 €", status: "done", kind: "recurring")
   end
+
+  it "marca hitos y los consigue con un clic (US-0405)" do
+    goal = create(:goal, household: household, name: "Fondo de emergencia")
+    sign_in
+    visit goal_path(goal)
+    click_link "Hitos"
+    expect(page).to have_content(I18n.t("goals.tabs.milestones.empty"))
+
+    fill_in "Hito", with: "Mitad del objetivo"
+    fill_in "Fecha", with: Date.new(2027, 3, 1)
+    click_button I18n.t("goals.tabs.milestones.submit")
+    expect(page).to have_content(I18n.t("goals.milestones.create.success"))
+
+    milestone = Milestone.last
+    within("##{dom_id(milestone, :item)}") { click_button "Conseguido" }
+    expect(page).to have_css("##{dom_id(milestone, :item)}[data-status='done']", text: "Mitad del objetivo\nConseguido")
+  end
 end

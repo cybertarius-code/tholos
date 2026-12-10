@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -229,6 +229,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
     t.index ["user_id"], name: "index_memberships_on_user_id"
   end
 
+  create_table "milestones", force: :cascade do |t|
+    t.bigint "goal_id", null: false
+    t.string "name", null: false
+    t.date "due_on"
+    t.string "status", default: "todo", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["goal_id"], name: "index_milestones_on_goal_id"
+    t.check_constraint "status::text = ANY (ARRAY['todo'::character varying, 'done'::character varying, 'discarded'::character varying]::text[])", name: "milestones_status_check"
+  end
+
   create_table "recurring_payment_skips", force: :cascade do |t|
     t.bigint "recurring_payment_id", null: false
     t.date "date", null: false
@@ -350,6 +361,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
   add_foreign_key "imports", "households"
   add_foreign_key "memberships", "households"
   add_foreign_key "memberships", "users"
+  add_foreign_key "milestones", "goals", on_delete: :cascade
   add_foreign_key "recurring_payment_skips", "recurring_payments", on_delete: :cascade
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_account_currency_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_account_household_fk", on_delete: :restrict

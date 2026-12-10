@@ -1,2 +1,25 @@
-<%# Plan de acción e hitos: llegan en IT-12 (US-0404, US-0405). Locals: goal %>
-<p class="text-sm text-slate-600 dark:text-slate-400"><%= t("coming_soon.message") %></p>
+<%# Pestaña Hitos (US-0405): los hitos de la meta, editables en línea (Turbo
+    Frame por hito), y el alta de uno nuevo. Locals: goal %>
+<p class="text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.milestones.intro") %></p>
+
+<% if @steps.any? %>
+  <ul class="mt-4 divide-y divide-line" aria-label="<%= t("goals.show.tab.hitos") %>">
+    <% @steps.each do |milestone| %>
+      <li id="<%= dom_id(milestone, :item) %>" class="py-3" data-status="<%= milestone.status %>">
+        <%= turbo_frame_tag dom_id(milestone) do %>
+          <% if milestone == @editing %>
+            <%= render "goals/milestones/form", goal: goal, milestone: milestone %>
+          <% else %>
+            <%= render "goals/milestones/milestone", goal: goal, milestone: milestone %>
+          <% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p class="mt-4 text-sm text-slate-600 dark:text-slate-400"><%= t("goals.tabs.milestones.empty") %></p>
+<% end %>
+
+<div class="mt-6 max-w-2xl">
+  <%= render "goals/milestones/form", goal: goal, milestone: @new_step %>
+</div>
