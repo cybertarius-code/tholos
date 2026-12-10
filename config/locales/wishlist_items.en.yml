@@ -15,6 +15,10 @@ en:
         url: Link
     errors:
       models:
+        goal:
+          attributes:
+            base:
+              already_converted: This wish has already become a goal or sinking fund.
         wishlist_item:
           attributes:
             category_id:
@@ -31,6 +35,20 @@ en:
         one: Wish
         other: Wishes
   wishlist_items:
+    conversions:
+      create:
+        success:
+          hucha: Sinking fund created from “%{name}”. You can now add contributions.
+          meta: Goal created from “%{name}”.
+      new:
+        intro: The target is what it costs; if you did not write it down, enter it here.
+        options:
+          hucha: Sinking fund
+          meta: Savings goal
+        submit: Create
+        target_help: In %{currency}, as a positive amount.
+        title: Save for “%{name}”
+        to: Turn into
     create:
       success: Wish saved.
     destroy:
@@ -69,9 +87,17 @@ en:
         wished: Wished
       title: Wishlist
     item:
+      convert:
+        hucha: Turn into sinking fund
+        meta: Turn into goal
+      convert_named:
+        hucha: Turn %{name} into a sinking fund
+        meta: Turn %{name} into a goal
       no_cost: No cost
       open_url: View in store ↗
       open_url_named: View %{name} in the store (opens in a new tab)
+      saving: Saving
+      view_goal: view the goal
     new:
       intro: Something you want to buy, with its cost, priority and where to find it.
       title: New wish

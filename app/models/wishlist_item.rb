@@ -22,7 +22,7 @@ class WishlistItem < ApplicationRecord
   enum :priority, PRIORITIES.index_with(&:itself), default: :want, prefix: true, validate: true
   enum :status, STATUSES.index_with(&:itself), default: :wished, validate: true
 
-  monetize :cost_cents, with_model_currency: :currency, allow_nil: true
+  monetize :cost_cents, with_model_currency: :currency, allow_nil: true, disable_validation: true
 
   constraint_error "wishlist_items_coste_positivo", :cost, :must_be_positive
   constraint_error "wishlist_items_url_http", :url, :not_http
@@ -62,14 +62,47 @@ class WishlistItem < ApplicationRecord
     @cost_input = value.to_s.strip
   end
 
-  # Ya se está ahorrando para él (US-0409)
+  # --- Convertir en hucha o meta (US-0409) ---
+
+  CONVERSIONS = { "hucha" => "sinking_fund", "meta" => "savings" }.freeze
+  GOAL_PRIORITIES = { "need" => "high", "want" => "medium", "nice" => "low" }.freeze
+
+  # Ya se está ahorrando para él
   def converted?
     goal_id.present?
   end
 
+  def convertible?
+    wished? && !converted?
+  end
+
+  # Crea la hucha (o meta de ahorro) con los datos del deseo y la enlaza, en
+  # una transacción. El objetivo es el coste o, si no hay, el que se indique.
+  # Devuelve la meta: sin guardar y con los errores si algo falla.
+  def convert(to, target_input: nil)
+    goal = Goal.new(household: household_record, name: name, kind: CONVERSIONS.fetch(to), currency: currency, progress_source: "contributions",
+                               priority: GOAL_PRIORITIES.fetch(priority), starts_on: Date.current,
+                               target_input: target_input.presence || cost_input.to_s)
+    with_lock do
+      if convertible?
+        goal.save && update!(goal: goal)
+      else
+        goal.errors.add(:base, :already_converted)
+      end
+      raise ActiveRecord::Rollback if goal.errors.any?
+    end
+    goal
+  end
+
   private
+    # Sin pasar por la asociación si no está cargada: con strict_loading no se
+    # carga perezosamente
+    def household_record
+      association(:household).loaded? ? household : Household.find_by(id: household_id)
+    end
+
     def set_currency
-      self.currency = household.base_currency if currency.blank? && household
+      self.currency = household_record&.base_currency if currency.blank?
     end
 
     def apply_cost_input

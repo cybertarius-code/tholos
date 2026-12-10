@@ -85,3 +85,56 @@ RSpec.describe WishlistItem do
     expect(WishlistItem.where(household_id: household.id).ordered).to eq([ need, want, nice ])
   end
 end
+
+RSpec.describe WishlistItem, "#convert (US-0409)" do
+  let(:household) { create(:household) }
+  let(:wish) { household.wishlist_items.create!(name: "Portátil", cost_input: "1.500", priority: "need") }
+
+  it "en hucha: sinking_fund con aportaciones, el coste como objetivo y el deseo enlazado" do
+    goal = wish.convert("hucha")
+
+    expect(goal).to be_persisted
+    expect(goal).to have_attributes(name: "Portátil", kind: "sinking_fund", progress_source: "contributions",
+                                    target_cents: 150_000, currency: wish.currency, priority: "high", starts_on: Date.current)
+    expect(wish.reload).to have_attributes(goal_id: goal.id, status: "wished")
+    expect(wish).to be_converted
+  end
+
+  it "en meta: ahorro que acumula; quiero → media y estaría bien → baja" do
+    goal = household.wishlist_items.create!(name: "Bici", cost_input: "950", priority: "want").convert("meta")
+    expect(goal).to have_attributes(kind: "savings", direction: "build_up", priority: "medium", target_cents: 95_000)
+
+    expect(household.wishlist_items.create!(name: "Cafetera", cost_input: "300", priority: "nice").convert("meta").priority).to eq("low")
+  end
+
+  it "sin coste necesita un objetivo: sin él no crea nada" do
+    free = household.wishlist_items.create!(name: "Auriculares")
+
+    goal = free.convert("hucha")
+    expect(goal).not_to be_persisted
+    expect(goal.errors[:target]).to be_present
+    expect(free.reload.goal_id).to be_nil
+    expect(Goal.count).to eq(0)
+
+    expect(free.convert("hucha", target_input: "200").target_cents).to eq(20_000)
+  end
+
+  it "funciona con el deseo cargado sin su hogar (strict_loading)" do
+    expect(WishlistItem.find(wish.id).convert("hucha")).to be_persisted
+  end
+
+  it "no se convierte dos veces" do
+    wish.convert("hucha")
+
+    again = wish.convert("meta")
+    expect(again).not_to be_persisted
+    expect(again.errors.details[:base]).to include(error: :already_converted)
+    expect(Goal.count).to eq(1)
+  end
+
+  it "si se borra la meta, el deseo vuelve a poder convertirse" do
+    wish.convert("hucha").destroy!
+
+    expect(wish.reload).to be_convertible
+  end
+end

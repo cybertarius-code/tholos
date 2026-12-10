@@ -73,4 +73,7 @@ ignore_unused:
   - "goals.funds.{active,completed}.*"
   - "wishlist_items.{priorities,statuses}.*"
   - "wishlist_items.index.statuses.*"
+  - "wishlist_items.item.{convert,convert_named}.*"
+  - "wishlist_items.conversions.new.options.*"
+  - "wishlist_items.conversions.create.success.*"
   - "dashboard.goals.counts.*"

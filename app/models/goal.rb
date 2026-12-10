@@ -30,7 +30,8 @@ class Goal < ApplicationRecord
   enum :priority, PRIORITIES.index_with(&:itself), prefix: true, validate: { allow_nil: true }
   enum :status, STATUSES.index_with(&:itself), default: :active, validate: true
 
-  monetize :target_cents, :starting_cents, with_model_currency: :currency
+  # Sin las validaciones de money-rails: amounts_are_valid ya las cubre con mejores mensajes
+  monetize :target_cents, :starting_cents, with_model_currency: :currency, disable_validation: true
 
   constraint_error "goals_objetivo_positivo", :target, :must_be_positive
   constraint_error "goals_inicial_no_negativo", :starting, :negative

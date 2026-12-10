@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   # Lista de deseos (US-0408)
   resources :wishlist_items, path: "deseos", path_names: { new: "nuevo", edit: "editar" }, except: :show do
     resource :image, only: %i[ show destroy ], path: "imagen", module: :wishlist_items
+    resource :conversion, only: %i[ new create ], path: "conversion", path_names: { new: "nueva" }, module: :wishlist_items
   end
   get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth
   get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings

@@ -29,12 +29,35 @@
     <% if details.any? %>
       <p class="text-sm text-slate-600 dark:text-slate-400"><%= details.join(" · ") %></p>
     <% end %>
-    <% if (url = wishlist_item_safe_url(item)) %>
-      <p class="mt-auto pt-3 text-sm">
-        <%= link_to t("wishlist_items.item.open_url"), url, target: "_blank", rel: "noopener noreferrer",
-              aria: { label: t("wishlist_items.item.open_url_named", name: item.name) },
-              class: "text-accent underline underline-offset-2 hover:no-underline" %>
-      </p>
-    <% end %>
+    <div class="mt-auto space-y-2 pt-3 text-sm">
+      <% if (url = wishlist_item_safe_url(item)) %>
+        <p>
+          <%= link_to t("wishlist_items.item.open_url"), url, target: "_blank", rel: "noopener noreferrer",
+                aria: { label: t("wishlist_items.item.open_url_named", name: item.name) },
+                class: "text-accent underline underline-offset-2 hover:no-underline" %>
+        </p>
+      <% end %>
+      <%# Convertir en hucha o meta (US-0409): sin coste, el formulario pide el objetivo %>
+      <% if item.converted? %>
+        <p class="text-success" data-converted>
+          <%= t("wishlist_items.item.saving") %> ·
+          <%= link_to t("wishlist_items.item.view_goal"), goal_path(item.goal_id), class: "underline underline-offset-2 hover:no-underline" %>
+        </p>
+      <% elsif item.convertible? %>
+        <div class="flex flex-wrap gap-2">
+          <% WishlistItem::CONVERSIONS.each_key do |to| %>
+            <% label = t("wishlist_items.item.convert.#{to}") %>
+            <% aria = { label: t("wishlist_items.item.convert_named.#{to}", name: item.name) } %>
+            <% if item.cost_cents %>
+              <%= button_to label, wishlist_item_conversion_path(item), params: { tipo: to }, aria: aria,
+                    class: "inline-flex min-h-11 items-center rounded-md border border-line px-3 text-sm font-medium text-ink hover:bg-stone-50 dark:text-slate-100 dark:hover:bg-slate-800" %>
+            <% else %>
+              <%= link_to label, new_wishlist_item_conversion_path(item, tipo: to), aria: aria,
+                    class: "inline-flex min-h-11 items-center rounded-md border border-line px-3 text-sm font-medium text-ink hover:bg-stone-50 dark:text-slate-100 dark:hover:bg-slate-800" %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
   </div>
 </li>
