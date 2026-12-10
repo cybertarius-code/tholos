@@ -1,0 +1,10 @@
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+  <%= render "form", item: @item %>
+
+  <div class="mt-8 border-t border-line pt-6">
+    <%= button_to t(".destroy"), wishlist_item_path(@item), method: :delete,
+          form: { data: { turbo_confirm: t(".destroy_confirm", name: @item.name) } },
+          class: "text-sm font-medium text-error underline underline-offset-4 hover:no-underline" %>
+  </div>
+</section>

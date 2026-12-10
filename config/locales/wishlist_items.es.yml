@@ -1,0 +1,87 @@
+---
+es:
+  activerecord:
+    attributes:
+      wishlist_item:
+        category_id: Categoría
+        cost: Coste
+        currency: Moneda
+        image: Imagen
+        name: Nombre
+        notes: Notas
+        priority: Prioridad
+        status: Estado
+        store: Tienda
+        url: Enlace
+    errors:
+      models:
+        wishlist_item:
+          attributes:
+            category_id:
+              not_expense: debe ser una categoría de gasto
+            cost:
+              must_be_positive: debe ser mayor que cero
+            image:
+              content_type: debe ser una imagen JPEG, PNG, HEIC o WebP
+              too_large: no puede pasar de %{size} MB
+            url:
+              not_http: debe empezar por http:// o https://
+    models:
+      wishlist_item:
+        one: Deseo
+        other: Deseos
+  wishlist_items:
+    create:
+      success: Deseo guardado.
+    destroy:
+      success: Deseo eliminado.
+    edit:
+      destroy: Eliminar deseo
+      destroy_confirm: "¿Eliminar «%{name}»? No se puede deshacer."
+      title: Editar deseo
+    form:
+      cancel: Cancelar
+      category_help: Opcional. La del gasto que será al comprarlo.
+      cost_help: Opcional, en positivo.
+      current_image: Imagen
+      current_image_alt: Imagen de %{name}
+      image_help: Foto o captura (JPEG, PNG, HEIC o WebP), hasta %{size} MB.
+      no_category: Sin categoría
+      remove_image: Quitar la imagen
+      remove_image_confirm: "¿Quitar la imagen de este deseo?"
+      replace_image: Cambiar la imagen
+      submit: Guardar deseo
+    images:
+      destroy:
+        success: Imagen quitada.
+    index:
+      all_priorities: Todas
+      empty: Apunta lo que quieres comprar y decide qué merece convertirse en meta.
+      empty_title: Tu lista de deseos está vacía
+      filtered_empty: No hay deseos con estos filtros.
+      new: Nuevo deseo
+      priority_filter: Filtrar por prioridad
+      status_filter: Filtrar por estado
+      statuses:
+        discarded: Descartados
+        purchased: Comprados
+        todos: Todos
+        wished: Deseados
+      title: Deseos
+    item:
+      no_cost: Sin coste
+      open_url: Ver en la tienda ↗
+      open_url_named: Ver %{name} en la tienda (se abre en otra pestaña)
+    new:
+      intro: Algo que quieres comprar, con su coste, prioridad y dónde encontrarlo.
+      title: Nuevo deseo
+    priorities:
+      need: Necesito
+      nice: Estaría bien
+      want: Quiero
+    statuses:
+      discarded: Descartado
+      purchased: Comprado
+      wished: Deseado
+    update:
+      success: Deseo guardado.

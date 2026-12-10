@@ -149,6 +149,7 @@ pages = {
   # Metas y huchas (IT-11): la galería y una hucha con 24 aportaciones
   "Metas" => "/metas",
   "Huchas" => "/metas?tipo=huchas",
+  "Deseos" => "/deseos?estado=todos",
   "Detalle de una hucha" => "/metas/#{ids[:goal_id]}"
 }
 

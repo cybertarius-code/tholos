@@ -1,0 +1,88 @@
+<%# Formulario de un deseo (US-0408). Locals: item %>
+<%= form_with model: item, class: "max-w-xl" do |form| %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :name, label: t("activerecord.attributes.wishlist_item.name"), error: item.errors[:name].first,
+    input_options: { required: true, maxlength: 100, autocomplete: "off" }
+  ) %>
+  <div class="grid gap-x-4 sm:grid-cols-[1fr_8rem]">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :cost_input, label: t("activerecord.attributes.wishlist_item.cost"),
+      help_text: t("wishlist_items.form.cost_help"), error: item.errors[:cost].first,
+      input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :currency, label: t("activerecord.attributes.wishlist_item.currency"),
+      error: item.errors[:currency].first,
+      input_options: { required: true, maxlength: 3, autocapitalize: "characters", class: "uppercase" }
+    ) %>
+  </div>
+
+  <fieldset class="my-5">
+    <legend class="mb-2 block text-sm font-medium text-ink"><%= t("activerecord.attributes.wishlist_item.priority") %></legend>
+    <div class="grid grid-cols-3 gap-1 rounded-lg border border-line p-1">
+      <% WishlistItem::PRIORITIES.each do |priority| %>
+        <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-1 text-center text-sm font-medium text-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent dark:has-[:checked]:bg-slate-100 dark:has-[:checked]:text-slate-900">
+          <%= form.radio_button :priority, priority, class: "sr-only" %>
+          <%= t("wishlist_items.priorities.#{priority}") %>
+        </label>
+      <% end %>
+    </div>
+    <% if item.errors[:priority].any? %>
+      <p class="mt-2 text-sm text-error"><%= item.errors[:priority].first %></p>
+    <% end %>
+  </fieldset>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :category_id, label: t("activerecord.attributes.wishlist_item.category_id"),
+    input_type: :select, choices: wishlist_item_category_options(item),
+    help_text: t("wishlist_items.form.category_help"), error: item.errors[:category_id].first
+  ) %>
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :store, label: t("activerecord.attributes.wishlist_item.store"), error: item.errors[:store].first,
+      input_options: { maxlength: 100, autocomplete: "off" }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :url, label: t("activerecord.attributes.wishlist_item.url"), input_type: :text,
+      error: item.errors[:url].first,
+      input_options: { type: "url", inputmode: "url", autocomplete: "off", placeholder: "https://" }
+    ) %>
+  </div>
+  <% if item.persisted? %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :status, label: t("activerecord.attributes.wishlist_item.status"), input_type: :select,
+      choices: WishlistItem::STATUSES.map { |status| [ t("wishlist_items.statuses.#{status}"), status ] },
+      error: item.errors[:status].first
+    ) %>
+  <% end %>
+
+  <%# Imagen: en el móvil, accept ofrece la cámara %>
+  <% if item.persisted? && item.image.attached? && !item.attachment_changes.key?("image") %>
+    <div class="my-5">
+      <p class="text-sm font-medium text-ink"><%= t("wishlist_items.form.current_image") %></p>
+      <%= image_tag wishlist_item_image_path(item, size: "thumb"), alt: t("wishlist_items.form.current_image_alt", name: item.name),
+            class: "mt-2 max-h-40 rounded border border-line" %>
+    </div>
+  <% end %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :image,
+    label: item.persisted? && item.image.attached? ? t("wishlist_items.form.replace_image") : t("activerecord.attributes.wishlist_item.image"),
+    input_type: :file, help_text: t("wishlist_items.form.image_help", size: WishlistItem::IMAGE_MAX_SIZE / 1.megabyte),
+    error: item.errors[:image].first, input_options: { accept: WishlistItem::IMAGE_CONTENT_TYPES.join(",") }
+  ) %>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :notes, label: t("activerecord.attributes.wishlist_item.notes"), input_type: :text_area,
+    error: item.errors[:notes].first, input_options: { rows: 3, maxlength: 1_000 }
+  ) %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("wishlist_items.form.submit") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, href: wishlist_items_path) do %><%= t("wishlist_items.form.cancel") %><% end %>
+  </div>
+<% end %>
+<% if item.persisted? && item.image.attached? && !item.attachment_changes.key?("image") %>
+  <%= button_to t("wishlist_items.form.remove_image"), wishlist_item_image_path(item), method: :delete, form_class: "mt-3",
+        form: { data: { turbo_confirm: t("wishlist_items.form.remove_image_confirm") } },
+        class: "text-sm font-medium text-error underline underline-offset-4 hover:no-underline" %>
+<% end %>
