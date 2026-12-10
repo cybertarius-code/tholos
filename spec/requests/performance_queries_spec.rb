@@ -61,6 +61,7 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
     "Dashboard con presupuesto y partidas en riesgo (US-0307)" => ->(spec) { spec.with_budget && dashboard_path(dias: 30) },
     # El seed trae metas y huchas con aportaciones (US-0410): también salen en los dashboards
     "Metas (US-0401)" => ->(_) { goals_path },
+    "Huchas (US-0407)" => ->(_) { goals_path(tipo: "huchas") },
     "Detalle de una hucha con aportaciones (US-0406)" => ->(spec) { goal_path(Goal.find_by!(household_id: spec.household.id, name: "Vacaciones")) },
     "Detalle de una meta que sigue un préstamo (US-0403)" =>
       ->(spec) { goal_path(Goal.find_by!(household_id: spec.household.id, name: "Amortizar préstamo coche")) },

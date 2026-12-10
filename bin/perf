@@ -148,6 +148,7 @@ pages = {
   "Informe anual" => "/informes/anual/#{ids[:month][0, 4]}",
   # Metas y huchas (IT-11): la galería y una hucha con 24 aportaciones
   "Metas" => "/metas",
+  "Huchas" => "/metas?tipo=huchas",
   "Detalle de una hucha" => "/metas/#{ids[:goal_id]}"
 }
 

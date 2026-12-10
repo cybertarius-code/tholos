@@ -166,4 +166,23 @@ RSpec.describe "Goals", type: :system do
     within("##{dom_id(milestone, :item)}") { click_button "Conseguido" }
     expect(page).to have_css("##{dom_id(milestone, :item)}[data-status='done']", text: "Mitad del objetivo\nConseguido")
   end
+
+  it "la pestaña Huchas enseña solo las huchas y crea una nueva desde el estado vacío (US-0407)" do
+    create(:goal, household: household, name: "Fondo de emergencia")
+    sign_in
+    visit goals_path
+    click_link "Huchas"
+    expect(page).to have_css("a[aria-current='page']", text: "Huchas")
+    expect(page).to have_no_content("Fondo de emergencia")
+
+    expect(page).to have_content(I18n.t("goals.funds.empty_title"))
+    click_link I18n.t("goals.index.new_fund"), match: :first
+    expect(page).to have_checked_field("Hucha", visible: :all)
+    fill_in "Nombre", with: "Seguro del coche"
+    fill_in "Objetivo", with: "600"
+    click_button I18n.t("goals.form.submit")
+
+    expect(page).to have_current_path(goals_path(tipo: "huchas"))
+    within("[data-group='active']") { expect(page).to have_content("Seguro del coche") }
+  end
 end

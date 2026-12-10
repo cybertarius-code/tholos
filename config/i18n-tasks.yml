@@ -69,4 +69,6 @@ ignore_unused:
   - "goals.show.{remaining,tab}.*"
   - "goals.tabs.plan.{kinds,statuses}.*"
   - "goals.tabs.milestones.statuses.*"
+  - "goals.index.type.*"
+  - "goals.funds.{active,completed}.*"
   - "dashboard.goals.counts.*"

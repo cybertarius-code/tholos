@@ -64,6 +64,9 @@ class Goal < ApplicationRecord
           :name, :id)
   }
   scope :visible, -> { where.not(status: "archived") }
+  # Huchas (US-0407): sinking_fund, que siempre avanza con aportaciones (CHECK)
+  scope :sinking_funds, -> { where(kind: "sinking_fund", progress_source: "contributions") }
+  scope :excluding_sinking_funds, -> { where.not(kind: "sinking_fund") }
   # Con la suma de sus aportaciones en la misma consulta (contributed_cents)
   scope :with_contributed, -> {
     select("goals.*", "(SELECT COALESCE(SUM(contributions.amount_cents), 0) FROM contributions " \
