@@ -1,0 +1,40 @@
+<%# Formulario de un valor del catálogo (US-0501). Locals: security %>
+<%= form_with model: security, class: "max-w-xl" do |form| %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :name, label: t("activerecord.attributes.security.name"), error: security.errors[:name].first,
+    input_options: { required: true, maxlength: 100, autocomplete: "off" }
+  ) %>
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :symbol, label: t("activerecord.attributes.security.symbol"),
+      help_text: t("securities.form.symbol_help"), error: security.errors[:symbol].first,
+      input_options: { maxlength: 20, autocomplete: "off", autocapitalize: "characters", class: "uppercase" }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :isin, label: t("activerecord.attributes.security.isin"),
+      help_text: t("securities.form.isin_help"), error: security.errors[:isin].first,
+      input_options: { maxlength: 14, autocomplete: "off", autocapitalize: "characters", class: "uppercase", spellcheck: false }
+    ) %>
+  </div>
+  <div class="grid gap-x-4 sm:grid-cols-[1fr_8rem]">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :kind, label: t("activerecord.attributes.security.kind"), input_type: :select,
+      choices: Security::KINDS.map { |kind| [ t("securities.kinds.#{kind}"), kind ] }, error: security.errors[:kind].first
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :currency, label: t("activerecord.attributes.security.currency"),
+      help_text: (t("securities.form.currency_help") if security.new_record?), error: security.errors[:currency].first,
+      input_options: { required: true, maxlength: 3, autocapitalize: "characters", class: "uppercase" }
+    ) %>
+  </div>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :sector, label: t("activerecord.attributes.security.sector"),
+    help_text: t("securities.form.sector_help"), error: security.errors[:sector].first,
+    input_options: { maxlength: 60, autocomplete: "off" }
+  ) %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("securities.form.submit") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, href: securities_path) do %><%= t("securities.form.cancel") %><% end %>
+  </div>
+<% end %>

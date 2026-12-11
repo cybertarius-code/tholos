@@ -1,0 +1,62 @@
+---
+es:
+  activerecord:
+    attributes:
+      security:
+        currency: Moneda
+        isin: ISIN
+        kind: Tipo
+        name: Nombre
+        sector: Sector
+        symbol: Símbolo
+    errors:
+      models:
+        security:
+          attributes:
+            currency:
+              locked: no se puede cambiar mientras tenga posiciones
+            isin:
+              invalid: debe tener 12 caracteres, como IE00BK5BQT80
+              taken: ya está en otro valor del catálogo
+            symbol:
+              taken: ya está en otro valor del catálogo
+    models:
+      security:
+        one: Valor
+        other: Valores
+  securities:
+    create:
+      success: Valor añadido al catálogo.
+    destroy:
+      in_use: No se puede eliminar un valor con posiciones o precios.
+      success: Valor eliminado.
+    edit:
+      destroy: Eliminar valor
+      destroy_confirm: "¿Eliminar «%{name}» del catálogo?"
+      destroy_help: Solo se puede eliminar si no tiene posiciones ni precios.
+      title: Editar valor
+    form:
+      cancel: Cancelar
+      currency_help: La de sus operaciones y precios. Solo se opera desde cuentas en esta moneda.
+      isin_help: Opcional. 12 caracteres.
+      sector_help: Opcional. Por ejemplo, «Global» o «Tecnología».
+      submit: Guardar valor
+      symbol_help: Opcional. El ticker, como VWCE.
+    index:
+      empty: Da de alta las acciones, ETF, fondos, bonos o cripto que tienes para registrar sus operaciones.
+      empty_title: El catálogo está vacío
+      new: Nuevo valor
+      no_details: Sin símbolo ni ISIN
+      title: Valores
+    kinds:
+      bond: Bono
+      crypto: Cripto
+      etf: ETF
+      index_fund: Fondo indexado
+      mutual_fund: Fondo de inversión
+      stock: Acción
+    new:
+      intro: Una acción, ETF, fondo, bono o cripto que compras o vendes.
+      title: Nuevo valor
+    update:
+      success: Valor guardado.
