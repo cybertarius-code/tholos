@@ -21,6 +21,8 @@ class Transaction < ApplicationRecord
   belongs_to :recurring_payment, optional: true
   # Aportación a una meta enlazada a este movimiento (US-0406); la FK la borra con él
   has_one :contribution, inverse_of: :linked_transaction
+  # Operación de inversión que lo generó (US-0502, ADR-0020): se edita y se borra con ella
+  has_one :investment_trade, class_name: "Trade", inverse_of: :movement
 
   has_one_attached :receipt do |attachable|
     attachable.variant :thumb, resize_to_limit: [ 200, 200 ]
@@ -58,7 +60,8 @@ class Transaction < ApplicationRecord
   # pendiente, no lo programado por adelantado (PRD-F3 §10, 08/12)
   scope :actual, -> { where(status: %w[ cleared pending ]) }
   scope :on_or_before, ->(date) { where(date: ..date) }
-  scope :income_and_expense, -> { where(transfer_id: nil, adjustment: false) }
+  # Ni transferencias, ni ajustes, ni el efectivo de las operaciones de inversión (ADR-0020)
+  scope :income_and_expense, -> { where(transfer_id: nil, adjustment: false, trade: false) }
   scope :recent_first, -> { order(date: :desc, id: :desc) }
 
   # Importe escrito en positivo: "12,50" y "1.234,56" (es), "12.50"; un punto
@@ -227,7 +230,7 @@ class Transaction < ApplicationRecord
 
     # ADR-0014 A: misma regla que el CHECK transactions_un_solo_tipo
     def one_kind_only
-      kinds = [ transfer_id, (true if adjustment?), category_id ].compact
+      kinds = [ transfer_id, (true if adjustment?), (true if trade?), category_id ].compact
       errors.add(:base, :un_solo_tipo) if kinds.size > 1
     end
 

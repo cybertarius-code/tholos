@@ -1,0 +1,98 @@
+---
+es:
+  activerecord:
+    attributes:
+      holding:
+        account_id: Cuenta
+        security_id: Valor
+      trade:
+        account_id: Cuenta
+        amount: Importe
+        date: Fecha
+        fee: Comisión
+        kind: Operación
+        notes: Notas
+        quantity: Cantidad
+        security_id: Valor
+    errors:
+      models:
+        holding:
+          attributes:
+            account_id:
+              currency_mismatch: debe estar en la moneda del valor
+            security_id:
+              currency_mismatch: debe estar en la moneda de la cuenta
+              taken: ya tiene una posición en esta cuenta
+        trade:
+          attributes:
+            account_id:
+              closed: está cerrada
+              currency_mismatch: debe estar en %{currency}, la moneda del valor (sin cambio de divisa hasta F6)
+              not_investment: debe ser una cuenta de inversión
+            amount:
+              negative: no puede ser negativo
+            base:
+              position_would_go_negative: Sin esta operación, el %{date} venderías más de lo que tienes.
+            fee:
+              negative: no puede ser negativa
+            quantity:
+              exceeds_position: supera lo que tienes; el %{date} la posición quedaría en negativo
+              must_be_positive: debe ser mayor que cero
+    models:
+      holding:
+        one: Posición
+        other: Posiciones
+      trade:
+        one: Operación
+        other: Operaciones
+  holdings:
+    show:
+      average_cost: Coste medio
+      cash_help: El importe de cada operación es el efectivo que entra o sale de la cuenta, con la comisión.
+      cost: Coste total
+      fee: comisión %{fee}
+      gain: ganancia
+      new_trade: Registrar operación
+      quantity: Cantidad
+      realized_gain: Ganancia realizada
+      realized_help: Coste medio ponderado; la comisión de compra entra en el coste. La ganancia realizada es informativa, no un ingreso.
+      trade_line: "%{quantity} × %{price}"
+      trades: Operaciones
+    statuses:
+      closed: Cerrada
+  trades:
+    create:
+      success:
+        buy: Compra registrada.
+        sell: Venta registrada.
+    destroy:
+      success: Operación eliminada, con su movimiento de efectivo.
+    edit:
+      destroy: Eliminar operación
+      destroy_confirm: "¿Eliminar esta operación y su movimiento de efectivo?"
+      destroy_help: No se puede eliminar una compra si sin ella venderías más de lo que tienes.
+      title: Editar operación
+    form:
+      account_help: Una cuenta de inversión en la moneda del valor.
+      amount_help: El del extracto (cantidad × precio), sin la comisión.
+      cancel: Cancelar
+      cash_note: La operación mueve el efectivo de la cuenta con un movimiento que no cuenta como ingreso ni gasto.
+      fee_help: Opcional.
+      quantity_help: Admite decimales, como 0,5.
+      submit: Guardar operación
+    kinds:
+      buy: Compra
+      sell: Venta
+    movement_payee:
+      buy: Compra de %{security}
+      sell: Venta de %{security}
+    new:
+      intro: Compra o venta de un valor del catálogo en una cuenta de inversión.
+      new_account: Nueva cuenta de inversión
+      no_accounts: Las operaciones se registran en una cuenta de tipo Inversión (u Otra), abierta.
+      no_accounts_title: Necesitas una cuenta de inversión
+      no_securities: Da de alta en el catálogo el valor que compras o vendes.
+      no_securities_title: El catálogo de valores está vacío
+      title: Registrar operación
+    update:
+      success: Operación guardada.

@@ -1,0 +1,77 @@
+<%# Detalle de una posición (US-0502): cifras de coste medio y sus operaciones %>
+<% security = @holding.security %>
+<% currency = @holding.currency %>
+<section class="rounded-xl border border-line bg-surface p-4 sm:p-6 dark:bg-slate-900">
+  <p><%= link_to @holding.account.name, account_path(@holding.account), class: "text-sm text-accent underline hover:no-underline" %></p>
+  <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="break-words text-2xl font-semibold text-ink dark:text-slate-100"><%= security.label %></h1>
+      <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+        <%= t("securities.kinds.#{security.kind}") %> · <%= currency %>
+        <% if @holding.closed? %>
+          <%= render(BadgeComponent.new) { t("holdings.statuses.closed") } %>
+        <% end %>
+      </p>
+    </div>
+    <% if @holding.account.open? %>
+      <%= render ButtonComponent.new(href: new_trade_path(account_id: @holding.account_id, security_id: @holding.security_id)) do %>
+        <%= t(".new_trade") %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <dl class="mt-6 grid grid-cols-2 gap-4 rounded-lg border border-line p-4 text-sm lg:grid-cols-4">
+    <div>
+      <dt class="text-slate-600 dark:text-slate-400"><%= t(".quantity") %></dt>
+      <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="quantity"><%= investment_quantity(@position.quantity) %></dd>
+    </div>
+    <div>
+      <dt class="text-slate-600 dark:text-slate-400"><%= t(".average_cost") %></dt>
+      <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="average_cost">
+        <%= investment_unit_price(@position.average_cost_cents, currency) || "—" %>
+      </dd>
+    </div>
+    <div>
+      <dt class="text-slate-600 dark:text-slate-400"><%= t(".cost") %></dt>
+      <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="cost">
+        <%= MoneyComponent.new(cents: @position.cost_cents, currency: currency).formatted_amount %>
+      </dd>
+    </div>
+    <div>
+      <dt class="text-slate-600 dark:text-slate-400"><%= t(".realized_gain") %></dt>
+      <dd class="mt-1 text-lg font-semibold" data-figure="realized_gain">
+        <% if @position.sold? %>
+          <%= render MoneyComponent.new(cents: @position.realized_gain_cents, currency: currency) %>
+        <% else %>
+          <span class="text-slate-600 dark:text-slate-400">—</span>
+        <% end %>
+      </dd>
+    </div>
+  </dl>
+  <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><%= t(".realized_help") %></p>
+
+  <section class="mt-8" aria-labelledby="holding-trades">
+    <h2 id="holding-trades" class="text-lg font-medium text-ink dark:text-slate-100"><%= t(".trades") %></h2>
+    <ul class="mt-3 divide-y divide-line border-y border-line">
+      <% @trades.reverse_each do |trade| %>
+        <li id="<%= dom_id(trade) %>" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3" data-kind="<%= trade.kind %>">
+          <div class="min-w-0">
+            <p class="flex flex-wrap items-center gap-2 text-sm">
+              <%= render(BadgeComponent.new(variant: trade.buy? ? :neutral : :success)) { t("trades.kinds.#{trade.kind}") } %>
+              <%= link_to t(".trade_line", quantity: investment_quantity(trade.quantity),
+                            price: investment_unit_price(trade.unit_price_cents, currency)),
+                    edit_trade_path(trade), class: "font-medium text-ink underline-offset-2 hover:underline dark:text-slate-100" %>
+            </p>
+            <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+              <%= l(trade.date, format: :short) %>
+              <% if trade.fee_cents.positive? %> · <%= t(".fee", fee: MoneyComponent.new(cents: trade.fee_cents, currency: currency).formatted_amount) %><% end %>
+              <% if (gain = @position.gain_cents_for(trade)) %> · <%= t(".gain") %> <%= render MoneyComponent.new(cents: gain, currency: currency) %><% end %>
+            </p>
+          </div>
+          <span class="shrink-0 text-sm"><%= render MoneyComponent.new(cents: trade.cash_cents, currency: currency) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><%= t(".cash_help") %></p>
+  </section>
+</section>

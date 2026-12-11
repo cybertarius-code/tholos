@@ -18,11 +18,13 @@ class AccountsController < ApplicationController
     @projected_balance_cents = @account.projected_balance_cents
     @daily_balances = @account.daily_balances
     @transactions = @account.transactions.includes(:category, transfer: { legs: :account }).recent_first.limit(20)
+    # Cuentas de inversión (US-0502): sus posiciones, abiertas primero
+    @holdings = @account.holdings.includes(:security).order(Arel.sql("holdings.status = 'closed'"), :id).to_a if Holding::ACCOUNT_KINDS.include?(@account.kind)
   end
 
   def new
     @account = Current.household.accounts.new(
-      kind: :checking,
+      kind: params[:kind].presence_in(Account::KINDS) || "checking",
       currency: Current.household.base_currency,
       opening_date: Date.current
     )

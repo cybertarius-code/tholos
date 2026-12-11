@@ -1,0 +1,98 @@
+---
+en:
+  activerecord:
+    attributes:
+      holding:
+        account_id: Account
+        security_id: Security
+      trade:
+        account_id: Account
+        amount: Amount
+        date: Date
+        fee: Fee
+        kind: Trade
+        notes: Notes
+        quantity: Quantity
+        security_id: Security
+    errors:
+      models:
+        holding:
+          attributes:
+            account_id:
+              currency_mismatch: must be in the security currency
+            security_id:
+              currency_mismatch: must be in the account currency
+              taken: already has a holding in this account
+        trade:
+          attributes:
+            account_id:
+              closed: is closed
+              currency_mismatch: must be in %{currency}, the security currency (no currency exchange until F6)
+              not_investment: must be an investment account
+            amount:
+              negative: cannot be negative
+            base:
+              position_would_go_negative: Without this trade, on %{date} you would sell more than you own.
+            fee:
+              negative: cannot be negative
+            quantity:
+              exceeds_position: is more than you own; on %{date} the holding would go negative
+              must_be_positive: must be greater than zero
+    models:
+      holding:
+        one: Holding
+        other: Holdings
+      trade:
+        one: Trade
+        other: Trades
+  holdings:
+    show:
+      average_cost: Average cost
+      cash_help: The amount of each trade is the cash that enters or leaves the account, fee included.
+      cost: Total cost
+      fee: fee %{fee}
+      gain: gain
+      new_trade: Record trade
+      quantity: Quantity
+      realized_gain: Realized gain
+      realized_help: Weighted average cost; the buy fee is part of the cost. The realized gain is informative, not income.
+      trade_line: "%{quantity} × %{price}"
+      trades: Trades
+    statuses:
+      closed: Closed
+  trades:
+    create:
+      success:
+        buy: Buy recorded.
+        sell: Sell recorded.
+    destroy:
+      success: Trade deleted, with its cash transaction.
+    edit:
+      destroy: Delete trade
+      destroy_confirm: Delete this trade and its cash transaction?
+      destroy_help: A buy cannot be deleted if without it you would sell more than you own.
+      title: Edit trade
+    form:
+      account_help: An investment account in the security currency.
+      amount_help: The statement amount (quantity × price), without the fee.
+      cancel: Cancel
+      cash_note: The trade moves the account cash with a transaction that is neither income nor expense.
+      fee_help: Optional.
+      quantity_help: Decimals allowed, like 0.5.
+      submit: Save trade
+    kinds:
+      buy: Buy
+      sell: Sell
+    movement_payee:
+      buy: Buy %{security}
+      sell: Sell %{security}
+    new:
+      intro: Buy or sell a catalog security in an investment account.
+      new_account: New investment account
+      no_accounts: Trades are recorded in an open account of type Investment (or Other).
+      no_accounts_title: You need an investment account
+      no_securities: Add the security you buy or sell to the catalog.
+      no_securities_title: The securities catalog is empty
+      title: Record trade
+    update:
+      success: Trade saved.

@@ -78,3 +78,5 @@ ignore_unused:
   - "wishlist_items.conversions.create.success.*"
   - "dashboard.goals.counts.*"
   - "securities.kinds.*"
+  - "trades.{kinds,movement_payee}.*"
+  - "trades.create.success.*"

@@ -11,6 +11,7 @@ class Household < ApplicationRecord
   has_many :goals
   has_many :wishlist_items
   has_many :securities
+  has_many :holdings
 
   validates :name, presence: true
   validates :base_currency, presence: true, format: { with: /\A[A-Z]{3}\z/, message: "must be a valid ISO 4217 currency code" }

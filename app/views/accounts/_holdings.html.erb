@@ -1,0 +1,14 @@
+<%# Posiciones de una cuenta de inversión (US-0502). Locals: holdings %>
+<section class="mt-6" aria-labelledby="account-holdings">
+  <h2 id="account-holdings" class="text-lg font-medium text-ink dark:text-slate-100"><%= t("accounts.show.holdings") %></h2>
+  <ul class="mt-3 divide-y divide-line border-y border-line">
+    <% holdings.each do |holding| %>
+      <li class="flex items-center justify-between gap-3 py-2 text-sm">
+        <%= link_to holding.security.label, holding_path(holding), class: "font-medium text-ink underline-offset-2 hover:underline dark:text-slate-100" %>
+        <% if holding.closed? %>
+          <%= render(BadgeComponent.new) { t("holdings.statuses.closed") } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>
