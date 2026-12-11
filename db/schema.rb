@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -287,6 +287,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.check_constraint "to_account_id IS NULL OR to_account_id <> account_id", name: "recurring_payments_destino_distinto"
   end
 
+  create_table "securities", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", null: false
+    t.string "symbol"
+    t.string "isin"
+    t.string "kind", null: false
+    t.string "sector"
+    t.string "currency", limit: 3, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "isin"], name: "securities_isin_unique", unique: true, where: "(isin IS NOT NULL)"
+    t.index ["household_id", "name"], name: "index_securities_on_household_id_and_name"
+    t.index ["household_id", "symbol"], name: "securities_symbol_unique", unique: true, where: "(symbol IS NOT NULL)"
+    t.index ["id", "currency"], name: "index_securities_on_id_and_currency", unique: true
+    t.index ["id", "household_id"], name: "index_securities_on_id_and_household_id", unique: true
+    t.check_constraint "kind::text = ANY (ARRAY['stock'::character varying, 'etf'::character varying, 'mutual_fund'::character varying, 'index_fund'::character varying, 'bond'::character varying, 'crypto'::character varying]::text[])", name: "securities_kind_check"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -392,6 +410,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "recurring_payments", "accounts", column: ["to_account_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_to_account_household_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_category_household_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "households"
+  add_foreign_key "securities", "households"
   add_foreign_key "sessions", "users"
   add_foreign_key "transactions", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "transactions_account_currency_fk", on_delete: :restrict
   add_foreign_key "transactions", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "transactions_account_household_fk", on_delete: :restrict

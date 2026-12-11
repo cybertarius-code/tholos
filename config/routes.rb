@@ -24,6 +24,10 @@ Rails.application.routes.draw do
     resource :conversion, only: %i[ new create ], path: "conversion", path_names: { new: "nueva" }, module: :wishlist_items
   end
   get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth
+  # Patrimonio (PRD-F5): catálogo de valores (US-0501)
+  scope "patrimonio" do
+    resources :securities, path: "valores", except: :show, path_names: { new: "nuevo", edit: "editar" }
+  end
   get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings
   resources :accounts, path: "cuentas", path_names: { new: "nueva", edit: "editar" } do
     resource :closure, only: [ :create, :destroy ], path: "cierre", module: :accounts
