@@ -12,7 +12,7 @@ RSpec.describe "Navigation", type: :request do
     expect(response.body).to include(I18n.t("recurring_payments.upcoming.title"))
   end
 
-  %i[ net_worth settings ].each do |section|
+  %i[ settings ].each do |section|
     it "renders #{section} as coming soon" do
       get public_send("#{section}_path")
 
@@ -28,6 +28,14 @@ RSpec.describe "Navigation", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(I18n.t("coming_soon.title"))
     end
+  end
+
+  it "net worth opens the investments until the summary exists (US-0503)" do
+    get net_worth_path
+
+    expect(response).to redirect_to(holdings_path)
+    follow_redirect!
+    expect(response.body).not_to include(I18n.t("coming_soon.title"))
   end
 
   it "links to categories from settings" do

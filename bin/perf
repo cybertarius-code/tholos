@@ -59,8 +59,10 @@ def fixture_ids
     account = Account.find_by!(household_id: household.id, name: "Corriente BBVA")
     food = Category.find_by!(household_id: household.id, name: "Alimentación", parent_id: nil)
     goal = Goal.find_by!(household_id: household.id, name: "Vacaciones")
+    holding = Holding.where(household_id: household.id, status: "open").order(:id).first
+    abort "NO_SEED" unless holding
     month = Transaction.where(household_id: household.id).where(date: ..Date.current).maximum(:date).strftime("%Y-%m")
-    puts({ account_id: account.id, category_id: food.id, month: month, goal_id: goal.id }.to_json)
+    puts({ account_id: account.id, category_id: food.id, month: month, goal_id: goal.id, holding_id: holding.id, security_id: holding.security_id }.to_json)
   RUBY
   output, status = Open3.capture2e({ "RAILS_ENV" => "development" }, "bin/rails", "runner", script, chdir: APP_ROOT)
   abort "bin/perf: no hay datos. Ejecuta antes bin/rails perf:seed" if output.include?("NO_SEED")
@@ -150,7 +152,11 @@ pages = {
   "Metas" => "/metas",
   "Huchas" => "/metas?tipo=huchas",
   "Deseos" => "/deseos?estado=todos",
-  "Detalle de una hucha" => "/metas/#{ids[:goal_id]}"
+  "Detalle de una hucha" => "/metas/#{ids[:goal_id]}",
+  # Inversiones (IT-13): 12 posiciones con dos años de operaciones y precios
+  "Inversiones" => "/patrimonio/inversiones",
+  "Detalle de una posición" => "/patrimonio/inversiones/#{ids[:holding_id]}",
+  "Ficha de un valor" => "/patrimonio/valores/#{ids[:security_id]}"
 }
 
 puts "bin/perf: preparando BD de apoyo y arrancando RAILS_ENV=production en :#{PORT}…"

@@ -1,4 +1,5 @@
-<%# Detalle de una posición (US-0502): cifras de coste medio y sus operaciones %>
+<%# Detalle de una posición: cifras de coste medio (US-0502), valor de mercado,
+    G/P y ROI (US-0503), precio (US-0504) y sus operaciones %>
 <% security = @holding.security %>
 <% currency = @holding.currency %>
 <section class="rounded-xl border border-line bg-surface p-4 sm:p-6 dark:bg-slate-900">
@@ -20,33 +21,33 @@
     <% end %>
   </div>
 
-  <dl class="mt-6 grid grid-cols-2 gap-4 rounded-lg border border-line p-4 text-sm lg:grid-cols-4">
-    <div>
-      <dt class="text-slate-600 dark:text-slate-400"><%= t(".quantity") %></dt>
-      <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="quantity"><%= investment_quantity(@position.quantity) %></dd>
-    </div>
-    <div>
-      <dt class="text-slate-600 dark:text-slate-400"><%= t(".average_cost") %></dt>
-      <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="average_cost">
-        <%= investment_unit_price(@position.average_cost_cents, currency) || "—" %>
-      </dd>
-    </div>
-    <div>
-      <dt class="text-slate-600 dark:text-slate-400"><%= t(".cost") %></dt>
-      <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="cost">
-        <%= MoneyComponent.new(cents: @position.cost_cents, currency: currency).formatted_amount %>
-      </dd>
-    </div>
-    <div>
-      <dt class="text-slate-600 dark:text-slate-400"><%= t(".realized_gain") %></dt>
-      <dd class="mt-1 text-lg font-semibold" data-figure="realized_gain">
-        <% if @position.sold? %>
-          <%= render MoneyComponent.new(cents: @position.realized_gain_cents, currency: currency) %>
-        <% else %>
-          <span class="text-slate-600 dark:text-slate-400">—</span>
-        <% end %>
-      </dd>
-    </div>
+  <% figure = ->(key, &block) { tag.div { tag.dt(t(".#{key}"), class: "text-slate-600 dark:text-slate-400") + tag.dd(capture(&block), class: "mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100", data: { figure: key }) } } %>
+  <dl class="mt-6 grid grid-cols-2 gap-4 rounded-lg border border-line p-4 text-sm sm:grid-cols-3">
+    <%= figure.(:quantity) { investment_quantity(@summary.quantity) } %>
+    <%= figure.(:average_cost) { investment_unit_price(@summary.average_cost_cents, currency) || "—" } %>
+    <%= figure.(:cost) { MoneyComponent.new(cents: @summary.cost_cents, currency: currency).formatted_amount } %>
+    <%= figure.(:market_value) do %>
+      <% if @summary.priced? %>
+        <%= MoneyComponent.new(cents: @summary.market_value_cents, currency: currency).formatted_amount %>
+      <% else %>
+        <span class="text-base font-medium text-warning"><%= t(".no_price_short") %></span>
+      <% end %>
+    <% end %>
+    <%= figure.(:unrealized_gain) do %>
+      <% if @summary.priced? %>
+        <%= render MoneyComponent.new(cents: @summary.gain_cents, currency: currency) %>
+        <span class="block text-sm font-normal"><%= investment_roi(@summary.roi) %></span>
+      <% else %>
+        <span class="text-slate-600 dark:text-slate-400">—</span>
+      <% end %>
+    <% end %>
+    <%= figure.(:realized_gain) do %>
+      <% if @summary.sold? %>
+        <%= render MoneyComponent.new(cents: @summary.realized_gain_cents, currency: currency) %>
+      <% else %>
+        <span class="text-slate-600 dark:text-slate-400">—</span>
+      <% end %>
+    <% end %>
   </dl>
   <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><%= t(".realized_help") %></p>
 
@@ -56,7 +57,7 @@
       <%= link_to t(".update_price"), security_path(security), class: "text-sm text-accent underline hover:no-underline" %>
     </div>
     <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-      <% if (latest = @prices.first) %>
+      <% if (latest = @summary.price) %>
         <%= t(".price_line", price: MoneyComponent.new(cents: latest.price_cents, currency: currency).formatted_amount,
                              date: l(latest.date, format: :short)) %>
       <% else %>
@@ -83,7 +84,7 @@
             <p class="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               <%= l(trade.date, format: :short) %>
               <% if trade.fee_cents.positive? %> · <%= t(".fee", fee: MoneyComponent.new(cents: trade.fee_cents, currency: currency).formatted_amount) %><% end %>
-              <% if (gain = @position.gain_cents_for(trade)) %> · <%= t(".gain") %> <%= render MoneyComponent.new(cents: gain, currency: currency) %><% end %>
+              <% if (gain = @summary.gain_cents_for(trade)) %> · <%= t(".gain") %> <%= render MoneyComponent.new(cents: gain, currency: currency) %><% end %>
             </p>
           </div>
           <span class="shrink-0 text-sm"><%= render MoneyComponent.new(cents: trade.cash_cents, currency: currency) %></span>

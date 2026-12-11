@@ -59,7 +59,6 @@ en:
       empty_title: The catalog is empty
       new: New security
       no_details: No symbol or ISIN
-      title: Securities
     kinds:
       bond: Bond
       crypto: Crypto

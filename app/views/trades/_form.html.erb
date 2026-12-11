@@ -60,7 +60,7 @@
 
   <div class="flex flex-wrap gap-3">
     <%= render ButtonComponent.new(type: "submit") do %><%= t("trades.form.submit") %><% end %>
-    <%= render ButtonComponent.new(variant: :secondary, href: trade.persisted? ? holding_path(trade.holding_id) : net_worth_path) do %>
+    <%= render ButtonComponent.new(variant: :secondary, href: trade.persisted? ? holding_path(trade.holding_id) : holdings_path) do %>
       <%= t("trades.form.cancel") %>
     <% end %>
   </div>

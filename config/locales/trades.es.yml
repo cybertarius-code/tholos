@@ -46,14 +46,40 @@ es:
         one: Operación
         other: Operaciones
   holdings:
+    index:
+      closed:
+        one: Una posición cerrada
+        other: "%{count} posiciones cerradas"
+      columns:
+        cost: Coste
+        gain: G/P
+        holding: Posición
+        value: Valor
+      currencies_note: Cada moneda va por separado; no se convierten hasta F6.
+      empty: Registra tu primera compra para ver aquí la posición, su valor y su rentabilidad.
+      empty_title: Aún no hay inversiones
+      new_trade: Registrar operación
+      no_price: Sin precio
+      open: Posiciones abiertas
+      price_line: "%{price} · %{date}"
+      quantity_line: "%{quantity} a %{price}"
+      realized_gain: Ganancia realizada
+      total_cost: Coste
+      total_gain: G/P
+      total_value: Valor en %{currency}
+      unpriced:
+        one: Una posición sin precio no suma valor ni G/P.
+        other: "%{count} posiciones sin precio no suman valor ni G/P."
     show:
       average_cost: Coste medio
       cash_help: El importe de cada operación es el efectivo que entra o sale de la cuenta, con la comisión.
       cost: Coste total
       fee: comisión %{fee}
       gain: ganancia
+      market_value: Valor de mercado
       new_trade: Registrar operación
       no_price: 'Sin precio registrado: la posición no tiene valor de mercado.'
+      no_price_short: Sin precio
       price: Precio
       price_line: "%{price} del %{date}"
       quantity: Cantidad
@@ -61,9 +87,14 @@ es:
       realized_help: Coste medio ponderado; la comisión de compra entra en el coste. La ganancia realizada es informativa, no un ingreso.
       trade_line: "%{quantity} × %{price}"
       trades: Operaciones
+      unrealized_gain: G/P (ROI)
       update_price: Actualizar precio
     statuses:
       closed: Cerrada
+    tabs:
+      investments: Inversiones
+      label: Secciones de patrimonio
+      securities: Valores
   trades:
     create:
       success:

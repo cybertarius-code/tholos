@@ -59,7 +59,6 @@ es:
       empty_title: El catálogo está vacío
       new: Nuevo valor
       no_details: Sin símbolo ni ISIN
-      title: Valores
     kinds:
       bond: Bono
       crypto: Cripto

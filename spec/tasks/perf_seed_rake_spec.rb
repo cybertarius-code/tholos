@@ -20,7 +20,7 @@ RSpec.describe "rake perf:seed" do
 
     expect { run_task }.to output(/300 movimientos en el hogar "Rendimiento"/).to_stdout
     expect { run_task }.to output(/ya tiene movimientos; nada que hacer/).to_stdout
-    expect(Transaction.count).to eq(300)
+    expect(Transaction.where(trade: false).count).to eq(300)
   end
 
   it "en producción aborta antes de tocar la BD" do

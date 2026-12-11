@@ -23,15 +23,15 @@ Rails.application.routes.draw do
     resource :image, only: %i[ show destroy ], path: "imagen", module: :wishlist_items
     resource :conversion, only: %i[ new create ], path: "conversion", path_names: { new: "nueva" }, module: :wishlist_items
   end
-  get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth
-  # Patrimonio (PRD-F5): catálogo de valores (US-0501)
+  # Patrimonio (PRD-F5): hasta el resumen (US-0507), /patrimonio abre las inversiones (US-0503)
+  get "patrimonio", to: redirect("/patrimonio/inversiones"), as: :net_worth
   scope "patrimonio" do
     resources :securities, path: "valores", path_names: { new: "nuevo", edit: "editar" } do
       # Precios manuales con fecha (US-0504)
       resources :prices, only: %i[ create destroy ], path: "precios", module: :securities
     end
-    # Posiciones y operaciones de compra y venta (US-0502)
-    resources :holdings, path: "inversiones", only: :show
+    # Posiciones (US-0503) y operaciones de compra y venta (US-0502)
+    resources :holdings, path: "inversiones", only: %i[ index show ]
     resources :trades, path: "operaciones", only: %i[ new create edit update destroy ],
       path_names: { new: "nueva", edit: "editar" }
   end

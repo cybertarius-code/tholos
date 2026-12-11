@@ -1,0 +1,37 @@
+<%# Una posición abierta en la tabla (US-0503). Locals: summary %>
+<% currency = summary.currency %>
+<% money = ->(cents) { MoneyComponent.new(cents: cents, currency: currency).formatted_amount } %>
+<li id="<%= dom_id(summary.holding) %>" class="grid grid-cols-3 gap-x-4 gap-y-2 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_8rem_9rem_9rem] sm:items-center"
+    data-priced="<%= summary.priced? %>">
+  <div class="col-span-3 min-w-0 sm:col-span-1">
+    <%= link_to summary.security.label, holding_path(summary.holding), class: "font-medium text-ink underline-offset-2 hover:underline dark:text-slate-100" %>
+    <p class="text-xs text-slate-600 dark:text-slate-400">
+      <%= summary.account.name %> · <%= t("holdings.index.quantity_line", quantity: investment_quantity(summary.quantity),
+                                          price: investment_unit_price(summary.average_cost_cents, currency)) %>
+    </p>
+  </div>
+  <div class="sm:text-right">
+    <p class="text-xs text-slate-600 sm:hidden dark:text-slate-400"><%= t("holdings.index.columns.cost") %></p>
+    <p class="tabular-nums text-ink dark:text-slate-100"><%= money.(summary.cost_cents) %></p>
+  </div>
+  <div class="sm:text-right">
+    <p class="text-xs text-slate-600 sm:hidden dark:text-slate-400"><%= t("holdings.index.columns.value") %></p>
+    <% if summary.priced? %>
+      <p class="tabular-nums text-ink dark:text-slate-100" data-figure="value"><%= money.(summary.market_value_cents) %></p>
+      <p class="text-xs text-slate-600 dark:text-slate-400">
+        <%= t("holdings.index.price_line", price: money.(summary.price.price_cents), date: l(summary.price.date, format: :short)) %>
+      </p>
+    <% else %>
+      <p class="text-warning" data-figure="value"><%= t("holdings.index.no_price") %></p>
+    <% end %>
+  </div>
+  <div class="sm:text-right">
+    <p class="text-xs text-slate-600 sm:hidden dark:text-slate-400"><%= t("holdings.index.columns.gain") %></p>
+    <% if summary.priced? %>
+      <p data-figure="gain"><%= render MoneyComponent.new(cents: summary.gain_cents, currency: currency) %></p>
+      <p class="text-xs" data-figure="roi"><%= investment_roi(summary.roi) %></p>
+    <% else %>
+      <p class="text-slate-600 dark:text-slate-400">—</p>
+    <% end %>
+  </div>
+</li>
