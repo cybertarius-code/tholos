@@ -26,7 +26,10 @@ Rails.application.routes.draw do
   get "patrimonio", to: "coming_soon#show", defaults: { section: "net_worth" }, as: :net_worth
   # Patrimonio (PRD-F5): catálogo de valores (US-0501)
   scope "patrimonio" do
-    resources :securities, path: "valores", except: :show, path_names: { new: "nuevo", edit: "editar" }
+    resources :securities, path: "valores", path_names: { new: "nuevo", edit: "editar" } do
+      # Precios manuales con fecha (US-0504)
+      resources :prices, only: %i[ create destroy ], path: "precios", module: :securities
+    end
     # Posiciones y operaciones de compra y venta (US-0502)
     resources :holdings, path: "inversiones", only: :show
     resources :trades, path: "operaciones", only: %i[ new create edit update destroy ],

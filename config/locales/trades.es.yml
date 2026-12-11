@@ -53,11 +53,15 @@ es:
       fee: comisión %{fee}
       gain: ganancia
       new_trade: Registrar operación
+      no_price: 'Sin precio registrado: la posición no tiene valor de mercado.'
+      price: Precio
+      price_line: "%{price} del %{date}"
       quantity: Cantidad
       realized_gain: Ganancia realizada
       realized_help: Coste medio ponderado; la comisión de compra entra en el coste. La ganancia realizada es informativa, no un ingreso.
       trade_line: "%{quantity} × %{price}"
       trades: Operaciones
+      update_price: Actualizar precio
     statuses:
       closed: Cerrada
   trades:

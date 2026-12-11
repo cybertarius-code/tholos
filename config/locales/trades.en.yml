@@ -53,11 +53,15 @@ en:
       fee: fee %{fee}
       gain: gain
       new_trade: Record trade
+      no_price: 'No price recorded: the holding has no market value.'
+      price: Price
+      price_line: "%{price} on %{date}"
       quantity: Quantity
       realized_gain: Realized gain
       realized_help: Weighted average cost; the buy fee is part of the cost. The realized gain is informative, not income.
       trade_line: "%{quantity} × %{price}"
       trades: Trades
+      update_price: Update price
     statuses:
       closed: Closed
   trades:

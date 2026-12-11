@@ -9,6 +9,8 @@ class Security < ApplicationRecord
   belongs_to :household
   # Un valor con posiciones no se borra (US-0501)
   has_many :holdings, dependent: :restrict_with_error
+  # Ni con precios (US-0504)
+  has_many :prices, dependent: :restrict_with_error
 
   enum :kind, KINDS.index_with(&:itself), validate: true
 

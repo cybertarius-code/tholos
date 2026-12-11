@@ -83,6 +83,15 @@ class Trade < ApplicationRecord
     quantity.to_d.round(QUANTITY_SCALE).to_s("F").sub(/\.0\z/, "").tr(".", ",")
   end
 
+  # Los usan los mensajes de error de :amount y :fee
+  def amount
+    amount_cents
+  end
+
+  def fee
+    fee_cents
+  end
+
   # Precio unitario derivado, en céntimos (BigDecimal)
   def unit_price_cents
     amount_cents.to_d / quantity if quantity&.positive?

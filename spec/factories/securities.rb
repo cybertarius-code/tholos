@@ -6,3 +6,11 @@ FactoryBot.define do
     currency { "EUR" }
   end
 end
+
+FactoryBot.define do
+  factory :price do
+    security
+    date { Date.new(2026, 12, 1) }
+    price_cents { 10_100 }
+  end
+end
