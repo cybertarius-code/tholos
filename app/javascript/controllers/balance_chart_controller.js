@@ -58,7 +58,10 @@ export default class extends Controller {
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
-        plugins: { tooltip: { callbacks: { label: (item) => minus(money.format(item.raw / 100)) } } },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (item) => minus(money.format(item.raw / 100)) } }
+        },
         scales: {
           x: {
             ticks: { color: color("--color-ink"), maxTicksLimit: narrow ? 4 : 6, maxRotation: 0, autoSkipPadding: 16 },

@@ -13,6 +13,8 @@ class Account < ApplicationRecord
   has_many :budget_lines, dependent: :delete_all
   # Metas que siguen su saldo (US-0402): la cuenta no se borra mientras tanto
   has_many :goals, dependent: :restrict_with_error
+  # Posiciones de inversión (US-0502)
+  has_many :holdings, dependent: :restrict_with_error
   has_many :incoming_recurring_payments, class_name: "RecurringPayment", foreign_key: :to_account_id,
     inverse_of: :to_account, dependent: :restrict_with_error
 
@@ -21,6 +23,7 @@ class Account < ApplicationRecord
   constraint_error "recurring_payments_account_currency_fk", :currency, :locked
   constraint_error "recurring_payments_to_account_currency_fk", :currency, :locked
   constraint_error "goals_account_currency_fk", :currency, :locked
+  constraint_error "holdings_account_currency_fk", :currency, :locked
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :status, { open: "open", closed: "closed" }, default: :open, validate: true

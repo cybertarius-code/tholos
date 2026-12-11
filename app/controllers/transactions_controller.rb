@@ -7,6 +7,7 @@ class TransactionsController < ApplicationController
 
   before_action :set_transaction, only: %i[ edit update destroy ]
   before_action :redirect_transfer_leg, only: %i[ edit update ]
+  before_action :redirect_trade_movement, only: %i[ edit update destroy ]
 
   def index
     @search = TransactionSearch.new(household: Current.household, **search_params)
@@ -62,6 +63,14 @@ class TransactionsController < ApplicationController
     # Un lado de una transferencia se edita desde la transferencia, con los dos a la vez
     def redirect_transfer_leg
       redirect_to edit_transfer_path(@transaction.transfer_id) if @transaction.transfer?
+    end
+
+    # El efectivo de una operación de inversión se edita y se borra con la operación (ADR-0020)
+    def redirect_trade_movement
+      return unless @transaction.trade?
+
+      trade = Trade.find_by(transaction_id: @transaction.id)
+      redirect_to trade ? edit_trade_path(trade) : account_path(@transaction.account_id), status: :see_other
     end
 
     def search_params

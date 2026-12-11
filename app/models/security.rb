@@ -7,11 +7,15 @@ class Security < ApplicationRecord
   ISIN_FORMAT = /\A[A-Z]{2}[A-Z0-9]{9}[0-9]\z/
 
   belongs_to :household
+  # Un valor con posiciones no se borra (US-0501)
+  has_many :holdings, dependent: :restrict_with_error
 
   enum :kind, KINDS.index_with(&:itself), validate: true
 
   constraint_error "securities_symbol_unique", :symbol, :taken
   constraint_error "securities_isin_unique", :isin, :taken
+  # La moneda es la de sus posiciones: no cambia mientras las tenga
+  constraint_error "holdings_security_currency_fk", :currency, :locked
 
   normalizes :name, with: ->(name) { name.squish }
   normalizes :symbol, with: ->(symbol) { symbol.squish.upcase.presence }

@@ -1,0 +1,67 @@
+<%# Formulario de una operación (US-0502). Al crearla se eligen la cuenta y el
+    valor; al editarla, no cambian. Locals: trade, accounts, securities %>
+<%= form_with model: trade, class: "max-w-xl" do |form| %>
+  <% if trade.new_record? %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :account_id, label: t("activerecord.attributes.trade.account_id"), input_type: :select,
+      choices: trade_account_options(accounts), help_text: t("trades.form.account_help"),
+      error: trade.errors[:account_id].first, input_options: { required: true }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :security_id, label: t("activerecord.attributes.trade.security_id"), input_type: :select,
+      choices: trade_security_options(securities), error: trade.errors[:security_id].first, input_options: { required: true }
+    ) %>
+  <% end %>
+
+  <fieldset class="my-5">
+    <legend class="mb-2 block text-sm font-medium text-ink"><%= t("activerecord.attributes.trade.kind") %></legend>
+    <div class="grid grid-cols-2 gap-1 rounded-lg border border-line p-1">
+      <% Trade::KINDS.each do |kind| %>
+        <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-md px-1 text-center text-sm font-medium text-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent dark:has-[:checked]:bg-slate-100 dark:has-[:checked]:text-slate-900">
+          <%= form.radio_button :kind, kind, class: "sr-only" %>
+          <%= t("trades.kinds.#{kind}") %>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :date, label: t("activerecord.attributes.trade.date"), input_type: :date,
+      error: trade.errors[:date].first, input_options: { required: true }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :quantity_input, label: t("activerecord.attributes.trade.quantity"),
+      help_text: t("trades.form.quantity_help"), error: trade.errors[:quantity].first,
+      input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0" }
+    ) %>
+  </div>
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :amount_input, label: t("activerecord.attributes.trade.amount"),
+      help_text: t("trades.form.amount_help"), error: trade.errors[:amount].first,
+      input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :fee_input, label: t("activerecord.attributes.trade.fee"),
+      help_text: t("trades.form.fee_help"), error: trade.errors[:fee].first,
+      input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+    ) %>
+  </div>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :notes, label: t("activerecord.attributes.trade.notes"), input_type: :text_area,
+    error: trade.errors[:notes].first, input_options: { rows: 2, maxlength: 1_000 }
+  ) %>
+
+  <% if trade.errors[:base].any? %>
+    <p class="mb-4 text-sm text-error"><%= trade.errors[:base].to_sentence %></p>
+  <% end %>
+  <p class="mb-5 text-sm text-slate-600 dark:text-slate-400"><%= t("trades.form.cash_note") %></p>
+
+  <div class="flex flex-wrap gap-3">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("trades.form.submit") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, href: trade.persisted? ? holding_path(trade.holding_id) : net_worth_path) do %>
+      <%= t("trades.form.cancel") %>
+    <% end %>
+  </div>
+<% end %>

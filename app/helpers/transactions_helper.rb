@@ -65,9 +65,9 @@ module TransactionsHelper
     transaction.persisted? && transaction.receipt.attached? && !transaction.attachment_changes.key?("receipt")
   end
 
-  # Duplicar desde la lista (US-0111), en el modal. Un ajuste no se duplica
+  # Duplicar desde la lista (US-0111), en el modal. Ni un ajuste ni el efectivo de una operación
   def duplicate_movement_link(transaction, search)
-    return if transaction.adjustment?
+    return if transaction.adjustment? || transaction.trade?
 
     link_to "⧉", new_transaction_duplicate_path(transaction), data: { turbo_frame: "modal" },
       aria: { label: t("transactions.index.duplicate_named", name: movement_title(transaction, search)) },
@@ -116,6 +116,7 @@ module TransactionsHelper
     badges = []
     badges << render(BadgeComponent.new) { t("transactions.index.transfer") } if transaction.transfer?
     badges << render(BadgeComponent.new) { t("transactions.index.adjustment") } if transaction.adjustment?
+    badges << render(BadgeComponent.new) { t("transactions.index.trade") } if transaction.trade?
     unless transaction.cleared?
       variant = transaction.pending? ? :warning : :neutral
       badges << render(BadgeComponent.new(variant: variant)) { t("transactions.statuses.#{transaction.status}") }
