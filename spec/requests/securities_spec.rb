@@ -18,10 +18,11 @@ RSpec.describe "Securities", type: :request do
       name: "Vanguard FTSE All-World", symbol: "VWCE", isin: "IE00BK5BQT80", kind: "etf", sector: "Global", currency: "EUR"
     } }
 
-    expect(response).to redirect_to(securities_path)
+    expect(response).to redirect_to(security_path(Security.last))
     follow_redirect!
-    expect(response.body).to include("Vanguard FTSE All-World", "ETF", "VWCE · IE00BK5BQT80 · Global", "EUR",
-                                     I18n.t("securities.create.success"))
+    expect(response.body).to include(I18n.t("securities.create.success"), "Vanguard FTSE All-World (VWCE)")
+    get securities_path
+    expect(response.body).to include("Vanguard FTSE All-World", "ETF", "VWCE · IE00BK5BQT80 · Global", "EUR")
   end
 
   it "un símbolo repetido vuelve al formulario con el error" do
@@ -35,7 +36,7 @@ RSpec.describe "Securities", type: :request do
   it "edita y borra un valor" do
     security = create(:security, household: household, name: "Fondo")
     patch security_path(security), params: { security: { name: "Fondo indexado", kind: "index_fund" } }
-    expect(response).to redirect_to(securities_path)
+    expect(response).to redirect_to(security_path(security))
     expect(security.reload).to have_attributes(name: "Fondo indexado", kind: "index_fund")
 
     delete security_path(security)

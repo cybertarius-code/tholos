@@ -6,6 +6,15 @@ class SecuritiesController < ApplicationController
     @securities = Current.household.securities.ordered.to_a
   end
 
+  # Ficha del valor (US-0504): precio actual, registro de precios, histórico con
+  # su gráfica y las posiciones que lo tienen
+  def show
+    @security = Current.household.securities.find(params[:id])
+    @price = @security.prices.new(date: Date.current)
+    @prices = @security.prices.recent_first.to_a.reject(&:new_record?)
+    @holdings = @security.holdings.includes(:account).to_a
+  end
+
   def new
     @security = Current.household.securities.new(currency: Current.household.base_currency, kind: "etf")
   end
@@ -14,7 +23,7 @@ class SecuritiesController < ApplicationController
     @security = Current.household.securities.new(security_params)
 
     if @security.save
-      redirect_to securities_path, success: t(".success")
+      redirect_to security_path(@security), success: t(".success")
     else
       render :new, status: :unprocessable_content
     end
@@ -25,7 +34,7 @@ class SecuritiesController < ApplicationController
 
   def update
     if @security.update(security_params)
-      redirect_to securities_path, success: t(".success")
+      redirect_to security_path(@security), success: t(".success")
     else
       render :edit, status: :unprocessable_content
     end

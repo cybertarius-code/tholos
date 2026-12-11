@@ -1,0 +1,19 @@
+<%# Evolución del precio de un valor (US-0504), con Chart.js (ADR-0019) y el
+    mismo controlador que el saldo de las cuentas. Con al menos dos precios.
+    Locals: security, prices (recientes primero) %>
+<% series = prices.reverse.map { |price| [ price.date, price.price_cents ] } %>
+<% values = series.map(&:last) %>
+<% money = ->(cents) { MoneyComponent.new(cents: cents, currency: security.currency).formatted_amount } %>
+<% summary = t("securities.price_chart.summary", name: security.name, from: money.(values.first), to: money.(values.last),
+               min: money.(values.min), max: money.(values.max), start: l(series.first.first, format: :short),
+               finish: l(series.last.first, format: :short)) %>
+<figure class="mt-4">
+  <div class="relative h-48 w-full sm:h-56"
+       data-controller="balance-chart"
+       data-balance-chart-series-value="<%= series.map { |date, cents| [ date.iso8601, cents ] }.to_json %>"
+       data-balance-chart-currency-value="<%= security.currency %>"
+       data-balance-chart-points-value="true">
+    <canvas role="img" aria-label="<%= summary %>" data-balance-chart-target="canvas"></canvas>
+  </div>
+  <figcaption class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= summary %></figcaption>
+</figure>

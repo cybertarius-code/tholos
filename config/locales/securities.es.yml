@@ -2,6 +2,9 @@
 es:
   activerecord:
     attributes:
+      price:
+        date: Fecha
+        price: Precio
       security:
         currency: Moneda
         isin: ISIN
@@ -11,6 +14,12 @@ es:
         symbol: Símbolo
     errors:
       models:
+        price:
+          attributes:
+            date:
+              taken: ya tiene un precio
+            price:
+              negative: no puede ser negativo
         security:
           attributes:
             currency:
@@ -21,6 +30,9 @@ es:
             symbol:
               taken: ya está en otro valor del catálogo
     models:
+      price:
+        one: Precio
+        other: Precios
       security:
         one: Valor
         other: Valores
@@ -58,5 +70,28 @@ es:
     new:
       intro: Una acción, ETF, fondo, bono o cripto que compras o vendes.
       title: Nuevo valor
+    price_chart:
+      summary: 'Precio de %{name} del %{start} al %{finish}: de %{from} a %{to}. Mínimo %{min}; máximo %{max}.'
+    prices:
+      create:
+        success: Precio guardado.
+      destroy:
+        success: Precio eliminado.
+    show:
+      back: "← Valores"
+      current_price: Precio actual
+      destroy_confirm: "¿Eliminar este precio?"
+      destroy_named: Eliminar el precio del %{date}
+      edit: Editar valor
+      history:
+        one: Ver el precio registrado
+        other: Ver los %{count} precios registrados
+      holdings: Posiciones
+      new_trade: Registrar operación
+      no_price: Sin precio
+      price_help: Por unidad, en %{currency}. Si ya hay uno ese día, se corrige.
+      price_on: del %{date}
+      prices: Precios
+      submit: Guardar precio
     update:
       success: Valor guardado.

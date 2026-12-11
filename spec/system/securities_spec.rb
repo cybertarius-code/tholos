@@ -25,7 +25,18 @@ RSpec.describe "Securities", type: :system do
     click_button I18n.t("securities.form.submit")
 
     expect(page).to have_content(I18n.t("securities.create.success"))
+    expect(page).to have_content("ETF · IE00BK5BQT80 · EUR")
+
+    # Precios (US-0504): el primero y una corrección del mismo día
+    fill_in "Precio", with: "101"
+    click_button I18n.t("securities.show.submit")
+    expect(page).to have_content(I18n.t("securities.prices.create.success"))
+    expect(page).to have_css("[data-figure='price']", text: "101,00 €")
+    fill_in "Precio", with: "102,5"
+    click_button I18n.t("securities.show.submit")
+    expect(page).to have_css("[data-figure='price']", text: "102,50 €")
+
+    click_link "← Valores"
     expect(page).to have_content("VWCE · IE00BK5BQT80")
-    expect(page).to have_content("EUR")
   end
 end

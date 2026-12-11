@@ -2,6 +2,9 @@
 en:
   activerecord:
     attributes:
+      price:
+        date: Date
+        price: Price
       security:
         currency: Currency
         isin: ISIN
@@ -11,6 +14,12 @@ en:
         symbol: Symbol
     errors:
       models:
+        price:
+          attributes:
+            date:
+              taken: already has a price
+            price:
+              negative: cannot be negative
         security:
           attributes:
             currency:
@@ -21,6 +30,9 @@ en:
             symbol:
               taken: is already used by another security
     models:
+      price:
+        one: Price
+        other: Prices
       security:
         one: Security
         other: Securities
@@ -58,5 +70,28 @@ en:
     new:
       intro: A stock, ETF, fund, bond or crypto you buy or sell.
       title: New security
+    price_chart:
+      summary: 'Price of %{name} from %{start} to %{finish}: from %{from} to %{to}. Minimum %{min}; maximum %{max}.'
+    prices:
+      create:
+        success: Price saved.
+      destroy:
+        success: Price deleted.
+    show:
+      back: "← Securities"
+      current_price: Current price
+      destroy_confirm: Delete this price?
+      destroy_named: Delete the price of %{date}
+      edit: Edit security
+      history:
+        one: See the recorded price
+        other: See the %{count} recorded prices
+      holdings: Holdings
+      new_trade: Record trade
+      no_price: No price
+      price_help: Per unit, in %{currency}. If that day already has one, it is corrected.
+      price_on: on %{date}
+      prices: Prices
+      submit: Save price
     update:
       success: Security saved.

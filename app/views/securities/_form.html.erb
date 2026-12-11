@@ -35,6 +35,6 @@
 
   <div class="flex flex-wrap gap-3">
     <%= render ButtonComponent.new(type: "submit") do %><%= t("securities.form.submit") %><% end %>
-    <%= render ButtonComponent.new(variant: :secondary, href: securities_path) do %><%= t("securities.form.cancel") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, href: security.persisted? ? security_path(security) : securities_path) do %><%= t("securities.form.cancel") %><% end %>
   </div>
 <% end %>

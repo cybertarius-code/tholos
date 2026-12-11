@@ -41,6 +41,14 @@ RSpec.describe "Trades", type: :request do
     expect(response.body).to include("supera lo que tienes")
   end
 
+  it "sin importe ni cantidad válida vuelve al formulario con los errores" do
+    post trades_path, params: { trade: { account_id: broker.id, security_id: vwce.id, kind: "buy", date: "2026-12-02",
+                                         quantity_input: "abc", amount_input: "", fee_input: "-1" } }
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("no puede estar en blanco", "no es un número")
+  end
+
   it "edita y borra una operación desde su ficha; el movimiento de efectivo la sigue" do
     buy
     trade = Trade.last
