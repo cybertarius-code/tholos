@@ -54,8 +54,8 @@ RSpec.describe "Securities", type: :request do
     expect(Security.exists?(other.id)).to be(true)
   end
 
-  it "la página de patrimonio enlaza el catálogo" do
-    get net_worth_path
+  it "Patrimonio enlaza el catálogo en sus pestañas" do
+    get holdings_path
 
     expect(response.body).to include(securities_path)
   end

@@ -46,14 +46,40 @@ en:
         one: Trade
         other: Trades
   holdings:
+    index:
+      closed:
+        one: One closed holding
+        other: "%{count} closed holdings"
+      columns:
+        cost: Cost
+        gain: Gain/loss
+        holding: Holding
+        value: Value
+      currencies_note: Each currency is shown separately; no conversion until F6.
+      empty: Record your first buy to see the holding, its value and its return here.
+      empty_title: No investments yet
+      new_trade: Record trade
+      no_price: No price
+      open: Open holdings
+      price_line: "%{price} · %{date}"
+      quantity_line: "%{quantity} at %{price}"
+      realized_gain: Realized gain
+      total_cost: Cost
+      total_gain: Gain/loss
+      total_value: Value in %{currency}
+      unpriced:
+        one: One holding without a price adds no value or gain.
+        other: "%{count} holdings without a price add no value or gain."
     show:
       average_cost: Average cost
       cash_help: The amount of each trade is the cash that enters or leaves the account, fee included.
       cost: Total cost
       fee: fee %{fee}
       gain: gain
+      market_value: Market value
       new_trade: Record trade
       no_price: 'No price recorded: the holding has no market value.'
+      no_price_short: No price
       price: Price
       price_line: "%{price} on %{date}"
       quantity: Quantity
@@ -61,9 +87,14 @@ en:
       realized_help: Weighted average cost; the buy fee is part of the cost. The realized gain is informative, not income.
       trade_line: "%{quantity} × %{price}"
       trades: Trades
+      unrealized_gain: Gain/loss (ROI)
       update_price: Update price
     statuses:
       closed: Closed
+    tabs:
+      investments: Investments
+      label: Net worth sections
+      securities: Securities
   trades:
     create:
       success:

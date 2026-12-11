@@ -15,7 +15,7 @@ RSpec.describe "Securities", type: :system do
   it "da de alta un valor desde Patrimonio (US-0501)" do
     sign_in
     within("aside") { click_link I18n.t("navigation.net_worth") }
-    click_link I18n.t("securities.index.title")
+    click_link I18n.t("holdings.tabs.securities")
     click_link I18n.t("securities.index.new"), match: :first
 
     fill_in "Nombre", with: "Vanguard FTSE All-World"

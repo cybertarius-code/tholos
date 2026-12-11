@@ -80,3 +80,5 @@ ignore_unused:
   - "securities.kinds.*"
   - "trades.{kinds,movement_payee}.*"
   - "trades.create.success.*"
+  - "holdings.show.{quantity,average_cost,cost,market_value,unrealized_gain,realized_gain}"
+  - "holdings.tabs.{investments,securities}"

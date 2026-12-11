@@ -24,11 +24,6 @@
       </select>
     </div>
   <% end %>
-  <% if @section == "net_worth" %>
-    <p class="mt-4">
-      <%= link_to t("securities.index.title"), securities_path, class: "text-accent underline hover:no-underline" %>
-    </p>
-  <% end %>
   <%= render EmptyStateComponent.new(
     icon: "…",
     title: t("coming_soon.title"),

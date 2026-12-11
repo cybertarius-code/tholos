@@ -1,5 +1,5 @@
 class ComingSoonController < ApplicationController
-  SECTIONS = %w[ movements net_worth settings ].freeze
+  SECTIONS = %w[ movements settings ].freeze
 
   def show
     @section = params[:section]
