@@ -1,0 +1,25 @@
+---
+en:
+  net_worth:
+    classifications:
+      assets: Assets
+      cash: Cash and accounts
+      investments: Investments
+      liabilities: Liabilities
+    exclusions:
+      currency: In %{currency}, not converted until F6
+      setting: Set not to count
+    show:
+      breakdown: Breakdown
+      empty: Add your accounts, investments and assets to see how much you have and where it comes from.
+      empty_title: No net worth to calculate yet
+      excluded: Outside your net worth
+      excluded_help: Net worth only adds what is included and in %{currency}.
+      net_worth: Net worth
+      new_account: New account
+      unvalued:
+        one: One item without a price or value counts as 0.
+        other: "%{count} items without a price or value count as 0."
+    unvalued:
+      asset: No value
+      holding: No price

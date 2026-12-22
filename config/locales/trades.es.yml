@@ -96,6 +96,7 @@ es:
       investments: Inversiones
       label: Secciones de patrimonio
       securities: Valores
+      summary: Resumen
   trades:
     create:
       success:

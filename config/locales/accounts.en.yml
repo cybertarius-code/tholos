@@ -46,6 +46,7 @@ en:
       groups:
         cards_and_loans: Cards and loans
         cash_and_banks: Cash and banks
+        investments: Investments
       new: New account
       projected: 'Projected:'
     kinds:

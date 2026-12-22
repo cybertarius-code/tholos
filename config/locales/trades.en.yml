@@ -96,6 +96,7 @@ en:
       investments: Investments
       label: Net worth sections
       securities: Securities
+      summary: Summary
   trades:
     create:
       success:

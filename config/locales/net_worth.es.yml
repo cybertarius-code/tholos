@@ -1,0 +1,25 @@
+---
+es:
+  net_worth:
+    classifications:
+      assets: Bienes
+      cash: Efectivo y cuentas
+      investments: Inversiones
+      liabilities: Pasivos
+    exclusions:
+      currency: En %{currency}, sin conversión hasta F6
+      setting: Marcado para no contar
+    show:
+      breakdown: Desglose
+      empty: Crea tus cuentas, inversiones y bienes para ver cuánto tienes y de dónde viene.
+      empty_title: Aún no hay patrimonio que calcular
+      excluded: Fuera del patrimonio
+      excluded_help: El patrimonio solo suma lo incluido y en %{currency}.
+      net_worth: Patrimonio neto
+      new_account: Nueva cuenta
+      unvalued:
+        one: Una partida sin precio o sin valor cuenta como 0.
+        other: "%{count} partidas sin precio o sin valor cuentan como 0."
+    unvalued:
+      asset: Sin valor
+      holding: Sin precio

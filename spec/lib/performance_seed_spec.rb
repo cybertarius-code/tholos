@@ -88,6 +88,8 @@ RSpec.describe PerformanceSeed do
       Goal.delete_all
       Transaction.delete_all
       Transfer.delete_all
+      Valuation.delete_all
+      Asset.delete_all
       Account.delete_all
       rows
     end

@@ -1,0 +1,114 @@
+require "rails_helper"
+
+# Cálculo del patrimonio (US-0507, PRD-F5 §5)
+RSpec.describe NetWorth do
+  let(:household) { create(:household) }
+  let(:today) { Date.new(2026, 12, 22) }
+  let(:broker) { account("Broker", "investment", 100_000) }
+
+  def account(name, kind, cents, **attributes)
+    create(:account, household: household, name: name, kind: kind, opening_balance_cents: cents, **attributes)
+  end
+
+  def buy!(security, quantity, amount, date: Date.new(2026, 12, 1), account: broker, kind: "buy")
+    Trade.create!(household: household, account_id: account.id, security_id: security.id, kind: kind, date: date,
+                  quantity_input: quantity, amount_input: amount)
+  end
+
+  def calculate(on: today)
+    described_class.calculate(household, on: on)
+  end
+
+  it "suma las cuatro clases con su signo" do
+    account("Corriente", "checking", 500_000)
+    account("Prestado a Ana", "other", 10_000)
+    account("Visa", "credit_card", -45_000)
+    account("Hipoteca", "loan", -9_000_000)
+    create(:asset, household: household, category: "property", purchase_price_cents: 20_000_000)
+    security = create(:security, household: household)
+    buy!(security, "10", "950")
+    create(:price, security: security, date: Date.new(2026, 12, 1), price_cents: 10_100)
+
+    result = calculate
+    # Inversiones: 1.000 € de efectivo − 950 € de la compra + 1.010 € de la posición
+    expect(result.totals).to eq("cash" => 510_000, "investments" => 106_000, "assets" => 20_000_000, "liabilities" => -9_045_000)
+    expect(result.net_worth_cents).to eq(11_571_000)
+    expect(result.excluded).to be_empty
+  end
+
+  it "bien con préstamo: la deuda se resta una sola vez" do
+    account("Efectivo", "cash", 0)
+    before = calculate.net_worth_cents
+    loan = account("Préstamo coche", "loan", -800_000)
+    create(:asset, household: household, purchase_price_cents: 1_200_000, loan_account_id: loan.id)
+
+    result = calculate
+    expect(result.totals).to include("assets" => 1_200_000, "liabilities" => -800_000)
+    expect(result.net_worth_cents - before).to eq(400_000)
+  end
+
+  it "préstamo cancelado: solo cuenta el bien" do
+    loan = account("Préstamo coche", "loan", -800_000)
+    create(:asset, household: household, purchase_price_cents: 1_200_000, loan_account_id: loan.id)
+    loan.adjust_balance!(to_cents: 0, on: today)
+
+    expect(calculate.net_worth_cents).to eq(1_200_000)
+  end
+
+  it "deja fuera las cuentas excluidas, las cerradas y las de otra moneda; lista las excluidas y las de otra moneda" do
+    account("Corriente", "checking", 100_000)
+    account("Comunes", "checking", 50_000, include_in_net_worth: false)
+    account("Vieja", "checking", 70_000, status: "closed")
+    account("Dólares", "checking", 200_000, currency: "USD")
+    create(:asset, household: household, name: "Condo", currency: "USD", purchase_price_cents: 5_000_000)
+
+    result = calculate
+    expect(result.net_worth_cents).to eq(100_000)
+    expect(result.excluded.map { |line| [ line.label, line.exclusion, line.amount_cents, line.currency ] }).to contain_exactly(
+      [ "Comunes", :setting, 50_000, "EUR" ], [ "Dólares", :currency, 200_000, "USD" ], [ "Condo", :currency, 5_000_000, "USD" ]
+    )
+  end
+
+  it "una posición sin precio y un bien sin valor cuentan 0, con aviso" do
+    buy!(create(:security, household: household, name: "Bitcoin", symbol: "BTC"), "0,5", "300")
+    create(:asset, household: household, name: "Anillo", purchase_price_cents: nil)
+
+    result = calculate
+    expect(result.net_worth_cents).to eq(70_000)
+    expect(result.unvalued.map(&:label)).to eq([ "Bitcoin (BTC) · Broker", "Anillo" ])
+  end
+
+  it "una posición cerrada no sale" do
+    security = create(:security, household: household)
+    buy!(security, "10", "100")
+    buy!(security, "10", "150", kind: "sell", date: Date.new(2026, 12, 2))
+
+    expect(calculate.lines.map(&:item)).to eq([ broker ])
+  end
+
+  it "en una fecha pasada solo cuenta lo que había ese día" do
+    checking = account("Corriente", "checking", 100_000)
+    create(:transaction, account: checking, amount_cents: -30_000, date: Date.new(2026, 12, 5))
+    create(:transaction, account: checking, amount_cents: -1_000, date: Date.new(2026, 11, 5), status: "pending")
+    account("Nueva", "savings", 999_999, opening_date: Date.new(2026, 12, 10))
+    security = create(:security, household: household)
+    buy!(security, "10", "500", date: Date.new(2026, 11, 10))
+    buy!(security, "10", "600", date: Date.new(2026, 12, 3), kind: "sell")
+    create(:price, security: security, date: Date.new(2026, 11, 20), price_cents: 5_500)
+    create(:price, security: security, date: Date.new(2026, 12, 3), price_cents: 6_000)
+    flat = create(:asset, household: household, purchase_price_cents: 1_000_000, purchased_on: Date.new(2026, 1, 1))
+    create(:valuation, asset: flat, date: Date.new(2026, 12, 15), value_cents: 2_000_000)
+    create(:asset, household: household, purchase_price_cents: 7_777, purchased_on: Date.new(2026, 12, 20))
+
+    november = calculate(on: Date.new(2026, 11, 30))
+    expect(november.totals).to eq("cash" => 100_000, "investments" => 50_000 + 55_000, "assets" => 1_000_000, "liabilities" => 0)
+    expect(calculate.totals).to eq("cash" => 1_069_999, "investments" => 110_000, "assets" => 2_007_777, "liabilities" => 0)
+  end
+
+  it "no mezcla hogares" do
+    create(:account, opening_balance_cents: 1_000)
+    create(:asset)
+
+    expect(calculate).to be_empty
+  end
+end
