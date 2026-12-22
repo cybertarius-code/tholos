@@ -52,6 +52,27 @@ RSpec.describe "Holdings", type: :request do
     expect(response.body).to include("1.010,00 €", "+6,3 %", I18n.t("holdings.show.market_value"))
   end
 
+  it "excluye la posición del patrimonio y la vuelve a incluir (US-0510)" do
+    trade!(create(:security, household: household, name: "Vanguard"), "buy", "10", "950")
+    holding = Holding.last
+
+    patch holding_path(holding), params: { holding: { include_in_net_worth: "false" } }
+    follow_redirect!
+    expect(holding.reload).not_to be_include_in_net_worth
+    expect(response.body).to include(I18n.t("holdings.update.excluded"), I18n.t("net_worth.outside"), I18n.t("holdings.show.include"))
+
+    patch holding_path(holding), params: { holding: { include_in_net_worth: "true" } }
+    follow_redirect!
+    expect(holding.reload).to be_include_in_net_worth
+    expect(response.body).to include(I18n.t("holdings.show.exclude"))
+    expect(response.body).not_to include(I18n.t("net_worth.outside"))
+  end
+
+  it "no cambia las posiciones de otro hogar" do
+    patch holding_path(create(:holding)), params: { holding: { include_in_net_worth: "false" } }
+    expect(response).to have_http_status(:not_found)
+  end
+
   it "no lista las posiciones de otro hogar" do
     other = create(:trade)
 

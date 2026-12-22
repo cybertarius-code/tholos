@@ -15,6 +15,7 @@ class Trade < ApplicationRecord
 
   KINDS = %w[ buy sell ].freeze
   QUANTITY_SCALE = 8
+  SIGNED_QUANTITY = Arel.sql("CASE kind WHEN 'buy' THEN quantity ELSE -quantity END")
 
   belongs_to :holding
   # El movimiento de efectivo en la cuenta (ADR-0020)
@@ -53,6 +54,11 @@ class Trade < ApplicationRecord
 
     text = text.include?(",") ? text.delete(".").tr(",", ".") : (text.count(".") > 1 ? text.delete(".") : text)
     BigDecimal(text, exception: false)
+  end
+
+  # Unidades de cada posición en una fecha, en una consulta: { holding_id => cantidad }
+  def self.quantities_for(holding_ids, on: Date.current)
+    where(holding_id: holding_ids).where(date: ..on).group(:holding_id).sum(SIGNED_QUANTITY)
   end
 
   # Inputs del formulario: cantidad con decimales, importe y comisión en positivo

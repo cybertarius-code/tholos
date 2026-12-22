@@ -74,8 +74,11 @@ es:
       average_cost: Coste medio
       cash_help: El importe de cada operación es el efectivo que entra o sale de la cuenta, con la comisión.
       cost: Coste total
+      exclude: Excluir del patrimonio
       fee: comisión %{fee}
       gain: ganancia
+      include: Incluir en el patrimonio
+      include_help: Afecta solo a esta posición. El efectivo de la cuenta se incluye o se excluye al editar la cuenta.
       market_value: Valor de mercado
       new_trade: Registrar operación
       no_price: 'Sin precio registrado: la posición no tiene valor de mercado.'
@@ -92,9 +95,14 @@ es:
     statuses:
       closed: Cerrada
     tabs:
+      assets: Bienes
       investments: Inversiones
       label: Secciones de patrimonio
       securities: Valores
+      summary: Resumen
+    update:
+      excluded: La posición ya no cuenta en el patrimonio.
+      included: La posición vuelve a contar en el patrimonio.
   trades:
     create:
       success:

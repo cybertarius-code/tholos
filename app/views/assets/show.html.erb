@@ -1,0 +1,66 @@
+<%# Ficha de un bien (US-0505): valor actual, préstamo vinculado, neto y valoraciones (US-0506) %>
+<% money = ->(cents) { MoneyComponent.new(cents: cents, currency: @asset.currency).formatted_amount } %>
+<section class="rounded-xl border border-line bg-surface p-4 sm:p-6 dark:bg-slate-900">
+  <p><%= link_to t(".back"), net_worth_assets_path, class: "text-sm text-accent underline hover:no-underline" %></p>
+  <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="break-words text-2xl font-semibold text-ink dark:text-slate-100"><%= @asset.name %></h1>
+      <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+        <%= asset_details(@asset) %> · <%= @asset.currency %>
+        <% unless @asset.include_in_net_worth? %>
+          <%= render(BadgeComponent.new) { t("net_worth.outside") } %>
+        <% end %>
+      </p>
+    </div>
+    <div class="sm:text-right">
+      <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".current_value") %></p>
+      <% if @summary.valued? %>
+        <p class="text-2xl font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="value"><%= money.(@summary.value_cents) %></p>
+        <p class="text-sm text-slate-600 dark:text-slate-400"><%= @summary.valuation ? t(".valued_on", date: l(@summary.valuation.date, format: :short)) : t(".from_purchase") %></p>
+      <% else %>
+        <p class="text-lg font-medium text-warning" data-figure="value"><%= t("assets.no_value") %></p>
+        <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".no_value_help") %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <% if (loan = @asset.loan_account) %>
+    <section class="mt-6" aria-labelledby="asset-loan">
+      <h2 id="asset-loan" class="text-lg font-medium text-ink dark:text-slate-100"><%= t(".loan") %></h2>
+      <dl class="mt-3 grid grid-cols-2 gap-4 rounded-lg border border-line p-4 text-sm">
+        <div>
+          <dt class="text-slate-600 dark:text-slate-400"><%= link_to loan.name, account_path(loan), class: "text-accent underline hover:no-underline" %></dt>
+          <dd class="mt-1 text-lg font-semibold" data-figure="loan"><%= render MoneyComponent.new(cents: @summary.loan_balance_cents, currency: @asset.currency) %></dd>
+        </div>
+        <div>
+          <dt class="text-slate-600 dark:text-slate-400"><%= t(".net") %></dt>
+          <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="net"><%= money.(@summary.net_cents) %></dd>
+        </div>
+      </dl>
+      <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><%= t(".net_help") %></p>
+    </section>
+  <% end %>
+
+  <%= render "assets/valuations", asset: @asset, valuation: @valuation, valuations: @valuations %>
+
+  <dl class="mt-8 grid gap-4 rounded-lg border border-line p-4 text-sm sm:grid-cols-2">
+    <div>
+      <dt class="text-slate-600 dark:text-slate-400"><%= t("activerecord.attributes.asset.purchase_price") %></dt>
+      <dd class="mt-1 text-ink" data-figure="purchase"><%= @asset.purchase_price_cents ? money.(@asset.purchase_price_cents) : "—" %></dd>
+    </div>
+    <div>
+      <dt class="text-slate-600 dark:text-slate-400"><%= t("activerecord.attributes.asset.purchased_on") %></dt>
+      <dd class="mt-1 text-ink"><%= @asset.purchased_on ? l(@asset.purchased_on, format: :short) : "—" %></dd>
+    </div>
+    <% if @asset.notes.present? %>
+      <div class="sm:col-span-2">
+        <dt class="text-slate-600 dark:text-slate-400"><%= t("activerecord.attributes.asset.notes") %></dt>
+        <dd class="mt-1 whitespace-pre-line text-ink"><%= @asset.notes %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <div class="mt-8">
+    <%= render ButtonComponent.new(variant: :secondary, href: edit_net_worth_asset_path(@asset)) do %><%= t(".edit") %><% end %>
+  </div>
+</section>

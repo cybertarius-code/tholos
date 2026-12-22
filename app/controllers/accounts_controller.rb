@@ -1,16 +1,13 @@
 class AccountsController < ApplicationController
   before_action :set_account, only: %i[ show edit update destroy ]
 
-  # Abiertas agrupadas por clasificación y cerradas aparte; todos los saldos
+  # Abiertas por grupos (Account::GROUPS) y cerradas aparte; todos los saldos
   # en una sola consulta (Account.balances_for)
   def index
     @accounts = Current.household.accounts.ordered.to_a
     @balances = Account.balances_for(@accounts)
     open_accounts, @closed_accounts = @accounts.partition(&:open?)
-    grouped = open_accounts.group_by(&:classification)
-    @groups = Account::GROUPS.filter_map do |classification, group|
-      [ group, grouped[classification] ] if grouped[classification]
-    end
+    @groups = open_accounts.group_by(&:group).sort_by { |group, _| Account::GROUPS.index(group) }
   end
 
   def show

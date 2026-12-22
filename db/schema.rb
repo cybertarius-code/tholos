@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "assets", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", null: false
+    t.string "category", null: false
+    t.string "usage"
+    t.date "purchased_on"
+    t.bigint "purchase_price_cents"
+    t.string "currency", limit: 3, null: false
+    t.bigint "loan_account_id"
+    t.boolean "include_in_net_worth", default: true, null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "name"], name: "index_assets_on_household_id_and_name"
+    t.index ["loan_account_id"], name: "index_assets_on_loan_account_id"
+    t.check_constraint "category::text = ANY (ARRAY['property'::character varying, 'vehicle'::character varying, 'tech'::character varying, 'furniture'::character varying, 'jewelry'::character varying, 'other'::character varying]::text[])", name: "assets_category_check"
+    t.check_constraint "purchase_price_cents >= 0", name: "assets_precio_no_negativo"
+    t.check_constraint "usage::text = ANY (ARRAY['personal'::character varying, 'productive'::character varying, 'luxury'::character varying]::text[])", name: "assets_usage_check"
   end
 
   create_table "budget_lines", force: :cascade do |t|
@@ -255,6 +275,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
     t.check_constraint "status::text = ANY (ARRAY['todo'::character varying, 'done'::character varying, 'discarded'::character varying]::text[])", name: "milestones_status_check"
   end
 
+  create_table "net_worth_lines", force: :cascade do |t|
+    t.bigint "net_worth_snapshot_id", null: false
+    t.string "item_type", null: false
+    t.bigint "item_id", null: false
+    t.string "label", null: false
+    t.string "classification", null: false
+    t.bigint "amount_cents", null: false
+    t.index ["net_worth_snapshot_id"], name: "index_net_worth_lines_on_net_worth_snapshot_id"
+    t.check_constraint "classification::text = ANY (ARRAY['cash'::character varying, 'investments'::character varying, 'assets'::character varying, 'liabilities'::character varying]::text[])", name: "net_worth_lines_classification_check"
+    t.check_constraint "item_type::text = ANY (ARRAY['Account'::character varying, 'Holding'::character varying, 'Asset'::character varying]::text[])", name: "net_worth_lines_item_type_check"
+  end
+
+  create_table "net_worth_snapshots", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.date "date", null: false
+    t.string "currency", limit: 3, null: false
+    t.bigint "assets_cents", null: false
+    t.bigint "liabilities_cents", null: false
+    t.bigint "net_worth_cents", null: false
+    t.string "source", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "date"], name: "index_net_worth_snapshots_on_household_id_and_date", unique: true
+    t.check_constraint "assets_cents >= 0 AND liabilities_cents >= 0", name: "net_worth_snapshots_no_negativos"
+    t.check_constraint "net_worth_cents = (assets_cents - liabilities_cents)", name: "net_worth_snapshots_neto_cuadra"
+    t.check_constraint "source::text = ANY (ARRAY['auto'::character varying, 'manual'::character varying]::text[])", name: "net_worth_snapshots_source_check"
+  end
+
   create_table "prices", force: :cascade do |t|
     t.bigint "security_id", null: false
     t.date "date", null: false
@@ -403,6 +451,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "valuations", force: :cascade do |t|
+    t.bigint "asset_id", null: false
+    t.date "date", null: false
+    t.bigint "value_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["asset_id", "date"], name: "index_valuations_on_asset_id_and_date", unique: true
+    t.check_constraint "value_cents >= 0", name: "valuations_valor_no_negativo"
+  end
+
   create_table "wishlist_items", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.string "name", null: false
@@ -429,6 +487,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
   add_foreign_key "accounts", "households"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "assets", "accounts", column: ["loan_account_id", "currency"], primary_key: ["id", "currency"], name: "assets_loan_currency_fk", on_delete: :restrict
+  add_foreign_key "assets", "accounts", column: ["loan_account_id", "household_id"], primary_key: ["id", "household_id"], name: "assets_loan_household_fk", on_delete: :restrict
+  add_foreign_key "assets", "households"
   add_foreign_key "budget_lines", "accounts"
   add_foreign_key "budget_lines", "budgets", on_delete: :cascade
   add_foreign_key "budget_lines", "categories"
@@ -455,6 +516,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
   add_foreign_key "memberships", "households"
   add_foreign_key "memberships", "users"
   add_foreign_key "milestones", "goals", on_delete: :cascade
+  add_foreign_key "net_worth_lines", "net_worth_snapshots", on_delete: :cascade
+  add_foreign_key "net_worth_snapshots", "households"
   add_foreign_key "prices", "securities", on_delete: :restrict
   add_foreign_key "recurring_payment_skips", "recurring_payments", on_delete: :cascade
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_account_currency_fk", on_delete: :restrict
@@ -474,6 +537,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
   add_foreign_key "transactions", "recurring_payments", on_delete: :restrict
   add_foreign_key "transactions", "transfers", on_delete: :restrict
   add_foreign_key "transfers", "households"
+  add_foreign_key "valuations", "assets", on_delete: :restrict
   add_foreign_key "wishlist_items", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "wishlist_items_category_household_fk", on_delete: :restrict
   add_foreign_key "wishlist_items", "goals", on_delete: :nullify
   add_foreign_key "wishlist_items", "households"

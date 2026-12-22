@@ -1,0 +1,102 @@
+---
+es:
+  activerecord:
+    attributes:
+      net_worth_snapshot:
+        assets: Activos
+        date: Fecha
+        liabilities: Pasivos
+    errors:
+      models:
+        net_worth_snapshot:
+          attributes:
+            assets:
+              negative: no pueden ser negativos
+            date:
+              in_the_future: no puede ser futura
+              taken: ya tiene un patrimonio registrado con su desglose
+            liabilities:
+              negative: van en positivo, como lo que debes
+    models:
+      net_worth_snapshot:
+        one: Patrimonio registrado
+        other: Patrimonios registrados
+  net_worth:
+    captures:
+      create:
+        success: Patrimonio de hoy registrado.
+    classifications:
+      assets: Bienes
+      cash: Efectivo y cuentas
+      investments: Inversiones
+      liabilities: Pasivos
+    exclusions:
+      currency: En %{currency}, sin conversión hasta F6
+      setting: Marcado para no contar
+    figures:
+      assets: Activos
+      liabilities: Pasivos
+      net_worth: Patrimonio neto
+    history:
+      date: Fecha
+      range: Rango de la gráfica
+      ranges:
+        '12': 1 año
+        '24': 2 años
+        '60': 5 años
+        todo: Todo
+      short: 'La gráfica crece con los snapshots mensuales: con dos o más se ve la evolución.'
+      summary: 'Patrimonio del %{start} al %{finish}: de %{from} a %{to}.'
+      table: Ver los datos en una tabla
+      title: Evolución
+    outside: Fuera del patrimonio
+    recalculations:
+      create:
+        success: Patrimonio recalculado.
+    show:
+      breakdown: Desglose
+      empty: Crea tus cuentas, inversiones y bienes para ver cuánto tienes y de dónde viene.
+      empty_title: Aún no hay patrimonio que calcular
+      excluded: Fuera del patrimonio
+      excluded_help: El patrimonio solo suma lo incluido y en %{currency}.
+      history: Ver el histórico
+      net_worth: Patrimonio neto
+      new_account: Nueva cuenta
+      register: Registrar patrimonio
+      since: desde el %{date}
+      unvalued:
+        one: Una partida sin precio o sin valor cuenta como 0.
+        other: "%{count} partidas sin precio o sin valor cuentan como 0."
+    snapshots:
+      create:
+        success: Patrimonio guardado.
+      destroy:
+        success: Registro eliminado.
+      index:
+        back: "← Patrimonio"
+        empty: Aún no hay nada guardado. El día 1 de cada mes se guarda solo el cierre del mes anterior.
+        intro: El cierre de cada mes, guardado el día 1, y lo que registras a mano.
+        new: Añadir un mes pasado
+        title: Histórico del patrimonio
+      new:
+        assets_help: Todo lo que tenías, en %{currency}.
+        cancel: Cancelar
+        intro: Para traer tu histórico con solo los totales, sin desglose. Si esa fecha ya tiene unos totales, se corrigen.
+        liabilities_help: Lo que debías, en positivo. Vacío si nada.
+        submit: Guardar
+        title: Patrimonio de una fecha pasada
+      show:
+        back: "← Histórico"
+        destroy: Eliminar registro
+        destroy_confirm: "¿Eliminar este patrimonio registrado? No se puede deshacer."
+        recalculate: Recalcular
+        recalculate_confirm: "¿Recalcular este patrimonio con los datos de ahora? Sustituye al guardado."
+        recalculate_help: Útil si has conciliado movimientos o añadido precios de esas fechas después del cierre.
+        title: Patrimonio del %{date}
+        totals_only: Solo tiene los totales, sin desglose.
+    sources:
+      auto: Automático
+      manual: Manual
+    unvalued:
+      asset: Sin valor
+      holding: Sin precio

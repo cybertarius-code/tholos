@@ -1,0 +1,105 @@
+---
+es:
+  activerecord:
+    attributes:
+      asset:
+        category: Categoría
+        currency: Moneda
+        include_in_net_worth: Incluir en el patrimonio
+        loan_account_id: Préstamo que lo financia
+        name: Nombre
+        notes: Notas
+        purchase_price: Precio de compra
+        purchased_on: Fecha de compra
+        usage: Uso
+      valuation:
+        date: Fecha
+        value: Valor
+    errors:
+      models:
+        asset:
+          attributes:
+            currency:
+              locked: no se puede cambiar mientras tenga valoraciones
+            loan_account_id:
+              currency_mismatch: debe estar en la moneda del bien
+              invalid: no es una cuenta del hogar
+              not_loan: debe ser una cuenta de tipo Préstamo
+            purchase_price:
+              negative: no puede ser negativo
+        valuation:
+          attributes:
+            date:
+              taken: ya tiene una valoración
+            value:
+              negative: no puede ser negativo
+    models:
+      asset:
+        one: Bien
+        other: Bienes
+      valuation:
+        one: Valoración
+        other: Valoraciones
+  assets:
+    categories:
+      furniture: Muebles
+      jewelry: Joyas
+      other: Otro
+      property: Inmueble
+      tech: Tecnología
+      vehicle: Vehículo
+    create:
+      success: Bien añadido.
+    destroy:
+      success: Bien eliminado.
+    edit:
+      destroy: Eliminar bien
+      destroy_confirm: "¿Eliminar «%{name}»? No se puede deshacer."
+      destroy_help: Se elimina con sus valoraciones. El préstamo vinculado no se toca.
+      title: Editar bien
+    form:
+      cancel: Cancelar
+      loan_help: Opcional. La deuda ya cuenta en los pasivos; aquí solo sirve para ver el neto del bien.
+      no_loan: Sin préstamo
+      no_usage: Sin indicar
+      submit: Guardar bien
+    index:
+      empty: Da de alta tu casa, el coche u otras cosas de valor para que cuenten en tu patrimonio.
+      empty_title: Aún no hay bienes
+      new: Nuevo bien
+    net_line: 'Neto: %{net} con %{loan}'
+    new:
+      intro: Algo de valor que tienes y que cuenta en tu patrimonio.
+      title: Nuevo bien
+    no_value: Sin valor
+    show:
+      back: "← Bienes"
+      current_value: Valor actual
+      edit: Editar bien
+      from_purchase: precio de compra
+      loan: Préstamo vinculado
+      net: Neto del bien
+      net_help: Valor menos la deuda pendiente. Es informativo; en el patrimonio, la deuda cuenta una sola vez, en los pasivos.
+      no_value_help: Cuenta como 0 en el patrimonio. Registra una valoración.
+      valued_on: valorado el %{date}
+    update:
+      success: Bien guardado.
+    usages:
+      luxury: Lujo
+      personal: Personal
+      productive: Productivo
+    valuations:
+      create:
+        success: Valoración guardada.
+      destroy:
+        success: Valoración eliminada.
+      destroy_confirm: "¿Eliminar esta valoración?"
+      destroy_named: Eliminar la valoración del %{date}
+      history:
+        one: Ver la valoración registrada
+        other: Ver las %{count} valoraciones registradas
+      submit: Guardar valoración
+      title: Valoraciones
+      value_help: En %{currency}. Si ya hay una ese día, se corrige.
+    value_chart:
+      summary: 'Valor de %{name} del %{start} al %{finish}: de %{from} a %{to}.'

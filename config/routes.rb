@@ -23,17 +23,28 @@ Rails.application.routes.draw do
     resource :image, only: %i[ show destroy ], path: "imagen", module: :wishlist_items
     resource :conversion, only: %i[ new create ], path: "conversion", path_names: { new: "nueva" }, module: :wishlist_items
   end
-  # Patrimonio (PRD-F5): hasta el resumen (US-0507), /patrimonio abre las inversiones (US-0503)
-  get "patrimonio", to: redirect("/patrimonio/inversiones"), as: :net_worth
+  # Patrimonio (PRD-F5): el resumen (US-0507) y sus pestañas
+  get "patrimonio", to: "net_worth#show", as: :net_worth
   scope "patrimonio" do
+    # Snapshots (US-0508): "Registrar patrimonio" y el histórico
+    resource :net_worth_capture, path: "registro", controller: "net_worth/captures", only: :create
+    resources :net_worth_snapshots, path: "historico", controller: "net_worth/snapshots", path_names: { new: "nuevo" },
+      only: %i[ index show new create destroy ] do
+      resource :recalculation, path: "recalculo", controller: "net_worth/recalculations", only: :create
+    end
     resources :securities, path: "valores", path_names: { new: "nuevo", edit: "editar" } do
       # Precios manuales con fecha (US-0504)
       resources :prices, only: %i[ create destroy ], path: "precios", module: :securities
     end
     # Posiciones (US-0503) y operaciones de compra y venta (US-0502)
-    resources :holdings, path: "inversiones", only: %i[ index show ]
+    resources :holdings, path: "inversiones", only: %i[ index show update ]
     resources :trades, path: "operaciones", only: %i[ new create edit update destroy ],
       path_names: { new: "nueva", edit: "editar" }
+    # Bienes (US-0505). Con otro nombre: asset_path es el helper de Rails para los ficheros
+    resources :assets, path: "bienes", as: :net_worth_assets, path_names: { new: "nuevo", edit: "editar" } do
+      # Valoraciones con fecha (US-0506)
+      resources :valuations, only: %i[ create destroy ], path: "valoraciones", module: :assets
+    end
   end
   get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings
   resources :accounts, path: "cuentas", path_names: { new: "nueva", edit: "editar" } do

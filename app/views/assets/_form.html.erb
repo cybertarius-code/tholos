@@ -1,0 +1,48 @@
+<%# Formulario de un bien (US-0505). Locals: asset %>
+<%= form_with model: asset, url: (asset.persisted? ? net_worth_asset_path(asset) : net_worth_assets_path), class: "max-w-xl" do |form| %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :name, label: t("activerecord.attributes.asset.name"), error: asset.errors[:name].first,
+    input_options: { required: true, maxlength: 100, autocomplete: "off" }
+  ) %>
+  <div class="grid gap-x-4 sm:grid-cols-2">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :category, label: t("activerecord.attributes.asset.category"), input_type: :select,
+      choices: asset_category_options, error: asset.errors[:category].first
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :usage, label: t("activerecord.attributes.asset.usage"), input_type: :select,
+      choices: asset_usage_options, error: asset.errors[:usage].first
+    ) %>
+  </div>
+  <div class="grid gap-x-4 sm:grid-cols-[1fr_1fr_6rem]">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :purchased_on, label: t("activerecord.attributes.asset.purchased_on"), input_type: :date,
+      error: asset.errors[:purchased_on].first
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :purchase_price_input, label: t("activerecord.attributes.asset.purchase_price"),
+      error: asset.errors[:purchase_price].first,
+      input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :currency, label: t("activerecord.attributes.asset.currency"), error: asset.errors[:currency].first,
+      input_options: { required: true, maxlength: 3, autocapitalize: "characters", class: "uppercase" }
+    ) %>
+  </div>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :loan_account_id, label: t("activerecord.attributes.asset.loan_account_id"), input_type: :select,
+    choices: asset_loan_options(asset), help_text: t("assets.form.loan_help"), error: asset.errors[:loan_account_id].first
+  ) %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :include_in_net_worth, label: t("activerecord.attributes.asset.include_in_net_worth"), input_type: :checkbox
+  ) %>
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :notes, label: t("activerecord.attributes.asset.notes"), input_type: :text_area,
+    error: asset.errors[:notes].first, input_options: { rows: 3, maxlength: 1_000 }
+  ) %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("assets.form.submit") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, href: asset.persisted? ? net_worth_asset_path(asset) : net_worth_assets_path) do %><%= t("assets.form.cancel") %><% end %>
+  </div>
+<% end %>

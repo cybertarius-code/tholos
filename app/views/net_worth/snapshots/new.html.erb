@@ -1,0 +1,28 @@
+<%# Patrimonio de una fecha pasada con solo los totales (US-0508) %>
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".intro") %></p>
+  <%# Siempre un alta: si la fecha ya tiene uno de solo totales, se corrige %>
+  <%= form_with model: @snapshot, url: net_worth_snapshots_path, method: :post, class: "max-w-xl" do |form| %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :date, label: t("activerecord.attributes.net_worth_snapshot.date"), input_type: :date,
+      error: @snapshot.errors[:date].first, input_options: { required: true, max: Date.current.iso8601 }
+    ) %>
+    <div class="grid gap-x-4 sm:grid-cols-2">
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :assets_input, label: t("activerecord.attributes.net_worth_snapshot.assets"),
+        help_text: t(".assets_help", currency: @snapshot.currency || Current.household.base_currency), error: @snapshot.errors[:assets].first,
+        input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+      ) %>
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :liabilities_input, label: t("activerecord.attributes.net_worth_snapshot.liabilities"),
+        help_text: t(".liabilities_help"), error: @snapshot.errors[:liabilities].first,
+        input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+      ) %>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <%= render ButtonComponent.new(type: "submit") do %><%= t(".submit") %><% end %>
+      <%= render ButtonComponent.new(variant: :secondary, href: net_worth_snapshots_path) do %><%= t(".cancel") %><% end %>
+    </div>
+  <% end %>
+</section>

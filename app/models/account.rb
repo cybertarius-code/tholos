@@ -15,6 +15,9 @@ class Account < ApplicationRecord
   has_many :goals, dependent: :restrict_with_error
   # Posiciones de inversión (US-0502)
   has_many :holdings, dependent: :restrict_with_error
+  # Bienes que financia este préstamo (US-0505)
+  has_many :financed_assets, class_name: "Asset", foreign_key: :loan_account_id, inverse_of: :loan_account,
+    dependent: :restrict_with_error
   has_many :incoming_recurring_payments, class_name: "RecurringPayment", foreign_key: :to_account_id,
     inverse_of: :to_account, dependent: :restrict_with_error
 
@@ -24,6 +27,7 @@ class Account < ApplicationRecord
   constraint_error "recurring_payments_to_account_currency_fk", :currency, :locked
   constraint_error "goals_account_currency_fk", :currency, :locked
   constraint_error "holdings_account_currency_fk", :currency, :locked
+  constraint_error "assets_loan_currency_fk", :currency, :locked
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :status, { open: "open", closed: "closed" }, default: :open, validate: true
@@ -79,9 +83,15 @@ class Account < ApplicationRecord
     opening_balance_cents + transactions.sum(:amount_cents)
   end
 
-  # Grupos de la lista (US-0102): por clasificación. investment y other son
-  # activos y van con "Efectivo y bancos" hasta F5.
-  GROUPS = { asset: :cash_and_banks, liability: :cards_and_loans }.freeze
+  # Grupos de la lista (US-0102), en orden. Las de inversión van aparte desde
+  # US-0507; other es un activo y va con "Efectivo y bancos".
+  GROUPS = %i[ cash_and_banks investments cards_and_loans ].freeze
+
+  def group
+    return :cards_and_loans if liability?
+
+    investment? ? :investments : :cash_and_banks
+  end
 
   # Totales por moneda, sin conversión hasta F6: { "EUR" => [actual, proyectado] }
   def self.totals_by_currency(accounts, balances)

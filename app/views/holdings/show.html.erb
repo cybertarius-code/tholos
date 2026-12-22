@@ -12,6 +12,9 @@
         <% if @holding.closed? %>
           <%= render(BadgeComponent.new) { t("holdings.statuses.closed") } %>
         <% end %>
+        <% unless @holding.include_in_net_worth? %>
+          <%= render(BadgeComponent.new) { t("net_worth.outside") } %>
+        <% end %>
       </p>
     </div>
     <% if @holding.account.open? %>
@@ -93,4 +96,15 @@
     </ul>
     <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><%= t(".cash_help") %></p>
   </section>
+
+  <%# Interruptor de US-0510: el efectivo de la cuenta tiene el suyo %>
+  <div class="mt-8">
+    <%= form_with url: holding_path(@holding), method: :patch do %>
+      <%= hidden_field_tag "holding[include_in_net_worth]", !@holding.include_in_net_worth?, id: nil %>
+      <%= render ButtonComponent.new(variant: :secondary, type: "submit") do %>
+        <%= @holding.include_in_net_worth? ? t(".exclude") : t(".include") %>
+      <% end %>
+    <% end %>
+    <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><%= t(".include_help") %></p>
+  </div>
 </section>

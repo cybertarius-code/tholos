@@ -5,7 +5,7 @@
   </div>
 
   <% if @accounts.any? %>
-    <% group_titles = { cash_and_banks: t(".groups.cash_and_banks"), cards_and_loans: t(".groups.cards_and_loans") } %>
+    <% group_titles = { cash_and_banks: t(".groups.cash_and_banks"), investments: t(".groups.investments"), cards_and_loans: t(".groups.cards_and_loans") } %>
     <% @groups.each do |group, accounts| %>
       <section class="mt-8" aria-labelledby="group-<%= group %>">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

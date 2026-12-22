@@ -1,0 +1,105 @@
+---
+en:
+  activerecord:
+    attributes:
+      asset:
+        category: Category
+        currency: Currency
+        include_in_net_worth: Include in net worth
+        loan_account_id: Loan that finances it
+        name: Name
+        notes: Notes
+        purchase_price: Purchase price
+        purchased_on: Purchase date
+        usage: Use
+      valuation:
+        date: Date
+        value: Value
+    errors:
+      models:
+        asset:
+          attributes:
+            currency:
+              locked: cannot change while it has valuations
+            loan_account_id:
+              currency_mismatch: must be in the asset's currency
+              invalid: is not an account of this household
+              not_loan: must be a Loan account
+            purchase_price:
+              negative: cannot be negative
+        valuation:
+          attributes:
+            date:
+              taken: already has a valuation
+            value:
+              negative: cannot be negative
+    models:
+      asset:
+        one: Asset
+        other: Assets
+      valuation:
+        one: Valuation
+        other: Valuations
+  assets:
+    categories:
+      furniture: Furniture
+      jewelry: Jewelry
+      other: Other
+      property: Property
+      tech: Tech
+      vehicle: Vehicle
+    create:
+      success: Asset added.
+    destroy:
+      success: Asset deleted.
+    edit:
+      destroy: Delete asset
+      destroy_confirm: Delete “%{name}”? This cannot be undone.
+      destroy_help: Its valuations are deleted too. The linked loan is not affected.
+      title: Edit asset
+    form:
+      cancel: Cancel
+      loan_help: Optional. The debt already counts as a liability; here it only shows the asset's net value.
+      no_loan: No loan
+      no_usage: Not set
+      submit: Save asset
+    index:
+      empty: Add your home, car or other valuables so they count in your net worth.
+      empty_title: No assets yet
+      new: New asset
+    net_line: 'Net: %{net} with %{loan}'
+    new:
+      intro: Something of value you own that counts in your net worth.
+      title: New asset
+    no_value: No value
+    show:
+      back: "← Assets"
+      current_value: Current value
+      edit: Edit asset
+      from_purchase: purchase price
+      loan: Linked loan
+      net: Asset net value
+      net_help: Value minus the outstanding debt. For information only; in your net worth the debt counts once, as a liability.
+      no_value_help: Counts as 0 in your net worth. Add a valuation.
+      valued_on: valued on %{date}
+    update:
+      success: Asset saved.
+    usages:
+      luxury: Luxury
+      personal: Personal
+      productive: Productive
+    valuations:
+      create:
+        success: Valuation saved.
+      destroy:
+        success: Valuation deleted.
+      destroy_confirm: Delete this valuation?
+      destroy_named: Delete the valuation from %{date}
+      history:
+        one: Show the recorded valuation
+        other: Show the %{count} recorded valuations
+      submit: Save valuation
+      title: Valuations
+      value_help: In %{currency}. If that day already has one, it is corrected.
+    value_chart:
+      summary: 'Value of %{name} from %{start} to %{finish}: from %{from} to %{to}.'

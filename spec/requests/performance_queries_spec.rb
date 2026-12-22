@@ -70,6 +70,13 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
     "Inversiones (US-0503)" => ->(_) { holdings_path },
     "Detalle de una posición (US-0503)" => ->(spec) { holding_path(Holding.where(household_id: spec.household.id).first) },
     "Ficha de un valor con precios (US-0504)" => ->(spec) { security_path(Security.where(household_id: spec.household.id).first) },
+    # El seed trae 10 bienes con un préstamo y dos años de valoraciones (US-0507)
+    "Patrimonio con cinco años de snapshots (US-0507, US-0509)" => ->(_) { net_worth_path(rango: "todo") },
+    "Histórico del patrimonio (US-0508)" => ->(_) { net_worth_snapshots_path },
+    "Detalle de un snapshot (US-0508)" => ->(spec) { net_worth_snapshot_path(NetWorthSnapshot.where(household_id: spec.household.id).first) },
+    "Bienes (US-0505)" => ->(_) { net_worth_assets_path },
+    "Ficha de un bien con préstamo (US-0506)" =>
+      ->(spec) { net_worth_asset_path(Asset.where(household_id: spec.household.id).where.not(loan_account_id: nil).first) },
     "Informe mensual (US-0305)" => ->(_) { monthly_report_path("2026-11") },
     "Informe anual (US-0306)" => ->(_) { yearly_report_path(2026) }
   }.each do |page, path|

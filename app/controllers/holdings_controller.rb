@@ -16,4 +16,11 @@ class HoldingsController < ApplicationController
     current = @prices.find { |price| price.date <= Date.current }
     @summary = Holding::Summary.new(@holding, @trades, current)
   end
+
+  # Incluir o excluir la posición del patrimonio (US-0510)
+  def update
+    holding = Current.household.holdings.find(params[:id])
+    holding.update!(params.expect(holding: %i[ include_in_net_worth ]))
+    redirect_to holding_path(holding), success: holding.include_in_net_worth? ? t(".included") : t(".excluded"), status: :see_other
+  end
 end
