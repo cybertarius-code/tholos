@@ -61,8 +61,16 @@ class PerformanceSeed
 
       create_accounts
       insert_movements
-    end.tap { create_goals }
+    end.tap do
+      create_goals
+      create_investments
+    end
   end
+
+  # Inversiones (US-0503): 12 valores en la cuenta "Fondo indexado", con
+  # compras mensuales de dos años, alguna venta y un precio por mes. Una
+  # posición queda cerrada. Solo si el hogar aún no tiene valores.
+  SECURITIES = 12
 
   # Metas y huchas (US-0410): con cuenta, con aportaciones y huchas con dos
   # años de aportaciones mensuales. Solo si el hogar aún no tiene metas.
@@ -99,6 +107,52 @@ class PerformanceSeed
         end
         Contribution.insert_all!(rows)
       end
+    end
+
+    # En lote (insert_all), como los movimientos: sin pasar por Trade#save,
+    # que valida y crea el movimiento de efectivo de una en una
+    def create_investments
+      return if Security.exists?(household_id: @household.id)
+
+      account = Account.find_by!(household_id: @household.id, name: "Fondo indexado")
+      now = Time.current
+      SECURITIES.times do |index|
+        security = Security.create!(household: @household, name: "Fondo #{index + 1}", symbol: "F#{index + 1}",
+                                    kind: Security::KINDS[index % Security::KINDS.size], currency: "EUR")
+        holding = Holding.create!(household_id: @household.id, account_id: account.id, security_id: security.id, currency: "EUR")
+        prices, trades = investment_rows(security, index)
+        Price.insert_all!(prices.map { |date, cents| { security_id: security.id, date: date, price_cents: cents, created_at: now, updated_at: now } })
+        movements = trades.map do |kind, date, quantity, amount|
+          movement(account, kind == "buy" ? -amount : amount, date: date, status: "cleared", trade: true,
+                   payee: "#{kind == "buy" ? "Compra" : "Venta"} de #{security.symbol}").merge(created_at: now, updated_at: now)
+        end
+        ids = Transaction.insert_all!(movements, returning: :id).rows.flatten
+        Trade.insert_all!(trades.zip(ids).map do |(kind, date, quantity, amount), id|
+          { holding_id: holding.id, kind: kind, date: date, quantity: quantity, amount_cents: amount, fee_cents: 0,
+            transaction_id: id, created_at: now, updated_at: now }
+        end)
+        holding.refresh_status!
+      end
+    end
+
+    # Un precio y una compra de 2 unidades al mes durante dos años, con una
+    # venta de 1 cada seis meses; el primer valor, vendido entero hoy (cerrado)
+    def investment_rows(security, index)
+      price = 5_000 + (index * 1_000)
+      prices = []
+      trades = []
+      23.downto(0) do |month|
+        date = today.prev_month(month).beginning_of_month
+        price = (price * (1 + (@random.rand - 0.45) / 20)).round
+        prices << [ date, price ]
+        trades << [ "buy", date, 2, price * 2 ]
+        trades << [ "sell", date + 1, 1, price ] if month % 6 == 3
+      end
+      if index.zero?
+        left = trades.sum { |kind, _, quantity, _| kind == "buy" ? quantity : -quantity }
+        trades << [ "sell", today, left, 100_000 ]
+      end
+      [ prices, trades ]
     end
 
     def find_or_create_household

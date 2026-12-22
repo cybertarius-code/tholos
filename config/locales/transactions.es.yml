@@ -104,6 +104,7 @@ es:
       pagination: Páginas
       previous: "← Anterior"
       title: Movimientos
+      trade: Operación
       transfer: Transferencia
     new:
       title: Nuevo movimiento

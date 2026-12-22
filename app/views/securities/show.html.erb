@@ -1,0 +1,87 @@
+<%# Ficha de un valor (US-0504): precio actual, registro y corrección de
+    precios con fecha, gráfica y lista del histórico, y sus posiciones %>
+<% latest = @prices.first %>
+<section class="rounded-xl border border-line bg-surface p-4 sm:p-6 dark:bg-slate-900">
+  <p><%= link_to t(".back"), securities_path, class: "text-sm text-accent underline hover:no-underline" %></p>
+  <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="break-words text-2xl font-semibold text-ink dark:text-slate-100"><%= @security.label %></h1>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <%= [ t("securities.kinds.#{@security.kind}"), @security.isin, @security.sector, @security.currency ].compact.join(" · ") %>
+      </p>
+    </div>
+    <div class="sm:text-right">
+      <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".current_price") %></p>
+      <% if latest %>
+        <p class="text-2xl font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="price">
+          <%= MoneyComponent.new(cents: latest.price_cents, currency: @security.currency).formatted_amount %>
+        </p>
+        <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".price_on", date: l(latest.date, format: :short)) %></p>
+      <% else %>
+        <p class="text-lg font-medium text-slate-600 dark:text-slate-400" data-figure="price"><%= t(".no_price") %></p>
+      <% end %>
+    </div>
+  </div>
+
+  <section class="mt-6" aria-labelledby="security-prices">
+    <h2 id="security-prices" class="text-lg font-medium text-ink dark:text-slate-100"><%= t(".prices") %></h2>
+    <%= form_with model: @price, url: security_prices_path(@security), scope: :price,
+          class: "mt-3 grid items-start gap-x-4 sm:grid-cols-[1fr_1fr_auto]" do |form| %>
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :date, label: t("activerecord.attributes.price.date"), input_type: :date,
+        error: @price.errors[:date].first, input_options: { required: true, max: Date.current.iso8601 }
+      ) %>
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :price_input, label: t("activerecord.attributes.price.price"),
+        help_text: t(".price_help", currency: @security.currency), error: @price.errors[:price].first,
+        input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+      ) %>
+      <div class="sm:mt-7">
+        <%= render ButtonComponent.new(type: "submit") do %><%= t(".submit") %><% end %>
+      </div>
+    <% end %>
+
+    <% if @prices.size >= 2 %>
+      <%= render "securities/price_chart", security: @security, prices: @prices %>
+    <% end %>
+
+    <% if @prices.any? %>
+      <details class="mt-4 text-sm" <%= "open" if @prices.size < 2 %>>
+        <summary class="cursor-pointer text-accent underline hover:no-underline"><%= t(".history", count: @prices.size) %></summary>
+        <ul class="mt-2 max-h-96 divide-y divide-line overflow-y-auto border-y border-line">
+          <% @prices.each do |price| %>
+            <li id="<%= dom_id(price) %>" class="flex items-center justify-between gap-3 py-2">
+              <span class="text-ink"><%= l(price.date, format: :short) %></span>
+              <span class="flex items-center gap-3">
+                <span class="tabular-nums text-ink"><%= MoneyComponent.new(cents: price.price_cents, currency: @security.currency).formatted_amount %></span>
+                <%= button_to "×", security_price_path(@security, price), method: :delete,
+                      form: { data: { turbo_confirm: t(".destroy_confirm") } },
+                      aria: { label: t(".destroy_named", date: l(price.date, format: :short)) },
+                      class: "inline-flex min-h-8 min-w-8 items-center justify-center rounded text-slate-600 hover:text-error dark:text-slate-400" %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+  </section>
+
+  <% if @holdings.any? %>
+    <section class="mt-8" aria-labelledby="security-holdings">
+      <h2 id="security-holdings" class="text-lg font-medium text-ink dark:text-slate-100"><%= t(".holdings") %></h2>
+      <ul class="mt-3 divide-y divide-line border-y border-line">
+        <% @holdings.each do |holding| %>
+          <li class="flex items-center justify-between gap-3 py-2 text-sm">
+            <%= link_to holding.account.name, holding_path(holding), class: "font-medium text-ink underline-offset-2 hover:underline dark:text-slate-100" %>
+            <% if holding.closed? %><%= render(BadgeComponent.new) { t("holdings.statuses.closed") } %><% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <div class="mt-8 flex flex-wrap gap-3">
+    <%= render ButtonComponent.new(variant: :secondary, href: new_trade_path(security_id: @security.id)) do %><%= t(".new_trade") %><% end %>
+    <%= render ButtonComponent.new(variant: :secondary, href: edit_security_path(@security)) do %><%= t(".edit") %><% end %>
+  </div>
+</section>

@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Gráfico de saldo diario con Chart.js (ADR-0019).
+// Gráfico de saldo diario con Chart.js (ADR-0019); también el de precios de
+// un valor (US-0504), con los puntos visibles.
 // - La librería se importa al conectar: los controladores se cargan en todas
 //   las páginas y el pin lleva preload: false, así que solo la descargan las
 //   páginas con gráfico.
@@ -10,7 +11,7 @@ import { Controller } from "@hotwired/stimulus"
 //   tabla junto al gráfico.
 export default class extends Controller {
   static targets = ["canvas"]
-  static values = { series: Array, currency: String, locale: { type: String, default: "es-ES" } }
+  static values = { series: Array, currency: String, points: Boolean, locale: { type: String, default: "es-ES" } }
 
   async connect() {
     const { default: Chart } = await import("chartjs")
@@ -47,7 +48,8 @@ export default class extends Controller {
           borderColor: accent,
           backgroundColor: withAlpha(accent, 0.1),
           fill: true,
-          pointRadius: 0,
+          // Series cortas e irregulares (precios manuales): cada punto, visible
+          pointRadius: this.pointsValue ? 3 : 0,
           pointHoverRadius: 3,
           borderWidth: 2,
           tension: 0
@@ -58,7 +60,10 @@ export default class extends Controller {
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
-        plugins: { tooltip: { callbacks: { label: (item) => minus(money.format(item.raw / 100)) } } },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (item) => minus(money.format(item.raw / 100)) } }
+        },
         scales: {
           x: {
             ticks: { color: color("--color-ink"), maxTicksLimit: narrow ? 4 : 6, maxRotation: 0, autoSkipPadding: 16 },

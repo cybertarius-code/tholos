@@ -1,0 +1,83 @@
+<%# Posiciones de inversión (US-0503): abiertas con su valor de mercado, G/P y
+    ROI, totales por moneda (sin conversión hasta F6) y las cerradas aparte %>
+<section class="min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-6 dark:bg-slate-900">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t("navigation.net_worth") %></h1>
+    <%= render ButtonComponent.new(href: new_trade_path) do %><%= t(".new_trade") %><% end %>
+  </div>
+  <%= net_worth_tabs(:investments) %>
+
+  <% if @open.empty? && @closed.empty? %>
+    <%= render EmptyStateComponent.new(icon: "◇", title: t(".empty_title"), text: t(".empty"),
+                                       action_label: t(".new_trade"), action_href: new_trade_path) %>
+  <% else %>
+    <% if @totals.any? %>
+      <div class="mt-6 grid gap-3 <%= "sm:grid-cols-2" if @totals.size > 1 %>">
+        <% @totals.each do |totals| %>
+          <dl class="grid grid-cols-3 gap-3 rounded-lg border border-line p-4 text-sm" data-currency="<%= totals.currency %>">
+            <div>
+              <dt class="text-slate-600 dark:text-slate-400"><%= t(".total_value", currency: totals.currency) %></dt>
+              <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="value">
+                <%= MoneyComponent.new(cents: totals.value_cents, currency: totals.currency).formatted_amount %>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-slate-600 dark:text-slate-400"><%= t(".total_cost") %></dt>
+              <dd class="mt-1 text-lg font-semibold tabular-nums text-ink dark:text-slate-100">
+                <%= MoneyComponent.new(cents: totals.priced_cost_cents, currency: totals.currency).formatted_amount %>
+              </dd>
+            </div>
+            <div>
+              <dt class="text-slate-600 dark:text-slate-400"><%= t(".total_gain") %></dt>
+              <dd class="mt-1 text-lg font-semibold" data-figure="gain">
+                <%= render MoneyComponent.new(cents: totals.gain_cents, currency: totals.currency) %>
+              </dd>
+              <dd class="text-sm"><%= investment_roi(totals.roi) %></dd>
+            </div>
+            <% if totals.unpriced.positive? %>
+              <p class="col-span-3 text-xs text-warning"><%= t(".unpriced", count: totals.unpriced) %></p>
+            <% end %>
+          </dl>
+        <% end %>
+      </div>
+      <% if @totals.size > 1 %>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><%= t(".currencies_note") %></p>
+      <% end %>
+    <% end %>
+
+    <% if @open.any? %>
+      <section class="mt-8" aria-labelledby="holdings-open">
+        <h2 id="holdings-open" class="text-lg font-medium text-ink dark:text-slate-100"><%= t(".open") %></h2>
+        <div class="mt-3 hidden grid-cols-[minmax(0,1fr)_8rem_9rem_9rem] gap-4 border-b border-line pb-2 text-xs font-medium text-slate-600 sm:grid dark:text-slate-400" aria-hidden="true">
+          <span><%= t(".columns.holding") %></span>
+          <span class="text-right"><%= t(".columns.cost") %></span>
+          <span class="text-right"><%= t(".columns.value") %></span>
+          <span class="text-right"><%= t(".columns.gain") %></span>
+        </div>
+        <ul class="divide-y divide-line border-b border-line">
+          <%= render partial: "holdings/summary", collection: @open, as: :summary %>
+        </ul>
+      </section>
+    <% end %>
+
+    <% if @closed.any? %>
+      <details class="mt-8" id="holdings-closed">
+        <summary class="cursor-pointer text-lg font-medium text-ink dark:text-slate-100"><%= t(".closed", count: @closed.size) %></summary>
+        <ul class="mt-3 divide-y divide-line border-y border-line">
+          <% @closed.each do |summary| %>
+            <li id="<%= dom_id(summary.holding) %>" class="flex items-center justify-between gap-3 py-3 text-sm">
+              <div class="min-w-0">
+                <%= link_to summary.security.label, holding_path(summary.holding), class: "font-medium text-ink underline-offset-2 hover:underline dark:text-slate-100" %>
+                <p class="text-xs text-slate-600 dark:text-slate-400"><%= summary.account.name %></p>
+              </div>
+              <div class="shrink-0 text-right">
+                <p class="text-xs text-slate-600 dark:text-slate-400"><%= t(".realized_gain") %></p>
+                <%= render MoneyComponent.new(cents: summary.realized_gain_cents, currency: summary.currency) %>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    <% end %>
+  <% end %>
+</section>

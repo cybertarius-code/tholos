@@ -16,13 +16,14 @@ RSpec.describe PerformanceSeed do
 
     expect(household.accounts.count).to eq(8)
     expect(household.categories.count).to eq(23)
-    expect(Transaction.where(household_id: household.id).count).to eq(400)
+    # Sin contar el efectivo de las operaciones de inversión (US-0503)
+    expect(Transaction.where(household_id: household.id, trade: false).count).to eq(400)
     expect(User.find_by!(email_address: "perf@tholos.local").authenticate("password1234")).to be_truthy
   end
 
   it "reparte 3 años e incluye transferencias, ajustes, ingresos, programados y pendientes" do
     seed(total: 2_000).call
-    movements = Transaction.where(household_id: household.id)
+    movements = Transaction.where(household_id: household.id, trade: false)
 
     expect(movements.minimum(:date)).to be >= today.prev_year(3)
     expect(movements.maximum(:date)).to be > today
@@ -55,8 +56,9 @@ RSpec.describe PerformanceSeed do
     expect(Household.where(name: "Rendimiento").count).to eq(1)
     expect(User.where(email_address: "perf@tholos.local").count).to eq(1)
     expect(Account.count).to eq(8)
-    expect(Transaction.count).to eq(400)
+    expect(Transaction.where(trade: false).count).to eq(400)
     expect(Goal.count).to eq(PerformanceSeed::GOALS.size)
+    expect(Security.count).to eq(PerformanceSeed::SECURITIES)
   end
 
   it "crea metas con cuenta y huchas con aportaciones (US-0410)" do
@@ -66,10 +68,22 @@ RSpec.describe PerformanceSeed do
     expect(Contribution.count).to eq(4 * 24)
   end
 
+  it "crea posiciones con operaciones y precios, una de ellas cerrada (US-0503)" do
+    seed.call
+
+    expect(Holding.group(:status).count).to eq("open" => PerformanceSeed::SECURITIES - 1, "closed" => 1)
+    expect(Price.count).to eq(PerformanceSeed::SECURITIES * 24)
+  end
+
   it "es determinista: los mismos datos en cada ejecución" do
     snapshot = lambda do
       seed.call
       rows = Transaction.order(:date, :amount_cents, :id).pluck(:date, :amount_cents, :payee, :status)
+      rows += Price.order(:date, :price_cents).pluck(:date, :price_cents)
+      Trade.delete_all
+      Holding.delete_all
+      Price.delete_all
+      Security.delete_all
       Contribution.delete_all
       Goal.delete_all
       Transaction.delete_all

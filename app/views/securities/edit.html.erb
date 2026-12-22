@@ -1,0 +1,11 @@
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+  <%= render "form", security: @security %>
+
+  <div class="mt-8 border-t border-line pt-6">
+    <%= button_to t(".destroy"), security_path(@security), method: :delete,
+          form: { data: { turbo_confirm: t(".destroy_confirm", name: @security.name) } },
+          class: "text-sm font-medium text-error underline underline-offset-4 hover:no-underline" %>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= t(".destroy_help") %></p>
+  </div>
+</section>

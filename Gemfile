@@ -11,7 +11,7 @@ gem "image_processing", "~> 2.3"
 gem "importmap-rails"
 gem "money-rails"
 gem "pagy", "~> 43.8"
-gem "pg", "~> 1.1"
+gem "pg", "~> 1.7"
 gem "propshaft"
 gem "puma", ">= 5.0"
 gem "rails", "~> 8.1.3", ">= 8.1.3.1"
@@ -35,7 +35,7 @@ end
 group :test do
   gem "capybara", "~> 3.40"
   gem "rubocop-rspec", "~> 3.11"
-  gem "selenium-webdriver", "~> 4.51"
+  gem "selenium-webdriver", "~> 4.55"
 end
 
 group :development, :test do

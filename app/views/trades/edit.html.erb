@@ -1,0 +1,15 @@
+<% holding = @trade.holding %>
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+    <%= holding.security.label %> · <%= holding.account.name %> · <%= holding.currency %>
+  </p>
+  <%= render "form", trade: @trade, accounts: [], securities: [] %>
+
+  <div class="mt-8 border-t border-line pt-6">
+    <%= button_to t(".destroy"), trade_path(@trade), method: :delete,
+          form: { data: { turbo_confirm: t(".destroy_confirm") } },
+          class: "text-sm font-medium text-error underline underline-offset-4 hover:no-underline" %>
+    <p class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= t(".destroy_help") %></p>
+  </div>
+</section>

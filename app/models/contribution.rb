@@ -36,7 +36,7 @@ class Contribution < ApplicationRecord
   # hogar y en su moneda, sin ajustes, de una transferencia solo la entrada y
   # sin enlazar todavía
   def self.linkable_transactions(goal)
-    Transaction.actual.where(household_id: goal.household_id, currency: goal.currency, adjustment: false)
+    Transaction.actual.where(household_id: goal.household_id, currency: goal.currency, adjustment: false, trade: false)
       .where("transfer_id IS NULL OR amount_cents > 0")
       .where.not(id: where.not(transaction_id: nil).select(:transaction_id))
   end
@@ -106,7 +106,7 @@ class Contribution < ApplicationRecord
         errors.add(:transaction_id, :currency_mismatch)
       elsif movement.scheduled?
         errors.add(:transaction_id, :scheduled)
-      elsif movement.adjustment? || (movement.transfer? && movement.amount_cents.negative?)
+      elsif movement.adjustment? || movement.trade? || (movement.transfer? && movement.amount_cents.negative?)
         errors.add(:transaction_id, :not_linkable)
       end
     end

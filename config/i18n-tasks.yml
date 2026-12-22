@@ -77,3 +77,8 @@ ignore_unused:
   - "wishlist_items.conversions.new.options.*"
   - "wishlist_items.conversions.create.success.*"
   - "dashboard.goals.counts.*"
+  - "securities.kinds.*"
+  - "trades.{kinds,movement_payee}.*"
+  - "trades.create.success.*"
+  - "holdings.show.{quantity,average_cost,cost,market_value,unrealized_gain,realized_gain}"
+  - "holdings.tabs.{investments,securities}"

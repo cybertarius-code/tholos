@@ -74,7 +74,9 @@ en:
       destroy: Delete
       destroy_confirm: Delete this account? This cannot be undone.
       edit: Edit
+      holdings: Holdings
       import_statement: Import statement
+      new_trade: Record trade
       new_transaction: New movement
       new_transfer: New transfer
       'no': 'No'

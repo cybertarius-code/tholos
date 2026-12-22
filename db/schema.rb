@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -172,6 +172,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.check_constraint "target_on IS NULL OR starts_on IS NULL OR target_on >= starts_on", name: "goals_fin_tras_inicio"
   end
 
+  create_table "holdings", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.bigint "account_id", null: false
+    t.bigint "security_id", null: false
+    t.string "currency", limit: 3, null: false
+    t.boolean "include_in_net_worth", default: true, null: false
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "security_id"], name: "index_holdings_on_account_id_and_security_id", unique: true
+    t.index ["household_id"], name: "index_holdings_on_household_id"
+    t.index ["security_id"], name: "index_holdings_on_security_id"
+    t.check_constraint "status::text = ANY (ARRAY['open'::character varying, 'closed'::character varying]::text[])", name: "holdings_status_check"
+  end
+
   create_table "households", force: :cascade do |t|
     t.string "name", null: false
     t.string "base_currency", limit: 3, default: "EUR", null: false
@@ -240,6 +255,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.check_constraint "status::text = ANY (ARRAY['todo'::character varying, 'done'::character varying, 'discarded'::character varying]::text[])", name: "milestones_status_check"
   end
 
+  create_table "prices", force: :cascade do |t|
+    t.bigint "security_id", null: false
+    t.date "date", null: false
+    t.bigint "price_cents", null: false
+    t.string "source", default: "manual", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["security_id", "date"], name: "index_prices_on_security_id_and_date", unique: true
+    t.check_constraint "price_cents >= 0", name: "prices_precio_no_negativo"
+    t.check_constraint "source::text = 'manual'::text", name: "prices_source_check"
+  end
+
   create_table "recurring_payment_skips", force: :cascade do |t|
     t.bigint "recurring_payment_id", null: false
     t.date "date", null: false
@@ -287,6 +314,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.check_constraint "to_account_id IS NULL OR to_account_id <> account_id", name: "recurring_payments_destino_distinto"
   end
 
+  create_table "securities", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "name", null: false
+    t.string "symbol"
+    t.string "isin"
+    t.string "kind", null: false
+    t.string "sector"
+    t.string "currency", limit: 3, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "isin"], name: "securities_isin_unique", unique: true, where: "(isin IS NOT NULL)"
+    t.index ["household_id", "name"], name: "index_securities_on_household_id_and_name"
+    t.index ["household_id", "symbol"], name: "securities_symbol_unique", unique: true, where: "(symbol IS NOT NULL)"
+    t.index ["id", "currency"], name: "index_securities_on_id_and_currency", unique: true
+    t.index ["id", "household_id"], name: "index_securities_on_id_and_household_id", unique: true
+    t.check_constraint "kind::text = ANY (ARRAY['stock'::character varying, 'etf'::character varying, 'mutual_fund'::character varying, 'index_fund'::character varying, 'bond'::character varying, 'crypto'::character varying]::text[])", name: "securities_kind_check"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -294,6 +339,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "trades", force: :cascade do |t|
+    t.bigint "holding_id", null: false
+    t.string "kind", null: false
+    t.date "date", null: false
+    t.decimal "quantity", precision: 20, scale: 8, null: false
+    t.bigint "amount_cents", null: false
+    t.bigint "fee_cents", default: 0, null: false
+    t.bigint "transaction_id"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["holding_id", "date", "id"], name: "index_trades_on_holding_id_and_date_and_id"
+    t.index ["transaction_id"], name: "index_trades_on_transaction_id", unique: true
+    t.check_constraint "amount_cents >= 0", name: "trades_importe_no_negativo"
+    t.check_constraint "fee_cents >= 0", name: "trades_comision_no_negativa"
+    t.check_constraint "kind::text = ANY (ARRAY['buy'::character varying, 'sell'::character varying]::text[])", name: "trades_kind_check"
+    t.check_constraint "quantity > 0::numeric", name: "trades_cantidad_positiva"
   end
 
   create_table "transactions", force: :cascade do |t|
@@ -312,6 +376,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.datetime "updated_at", null: false
     t.string "import_ref"
     t.bigint "recurring_payment_id"
+    t.boolean "trade", default: false, null: false
     t.index "transfer_id, ((amount_cents > 0))", name: "transactions_un_lado_por_signo", unique: true, where: "(transfer_id IS NOT NULL)"
     t.index ["account_id", "date"], name: "index_transactions_on_account_id_and_date"
     t.index ["category_id", "date"], name: "index_transactions_on_category_id_and_date"
@@ -319,7 +384,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.index ["import_ref"], name: "index_transactions_on_import_ref", unique: true
     t.index ["recurring_payment_id", "date"], name: "transactions_una_ocurrencia_por_fecha", unique: true, where: "(recurring_payment_id IS NOT NULL)"
     t.check_constraint "amount_cents <> 0", name: "transactions_importe_no_cero"
-    t.check_constraint "num_nonnulls(transfer_id, NULLIF(adjustment, false), category_id) <= 1", name: "transactions_un_solo_tipo"
+    t.check_constraint "num_nonnulls(transfer_id, NULLIF(adjustment, false), NULLIF(trade, false), category_id) <= 1", name: "transactions_un_solo_tipo"
     t.check_constraint "status::text = ANY (ARRAY['scheduled'::character varying, 'pending'::character varying, 'cleared'::character varying]::text[])", name: "transactions_status_check"
   end
 
@@ -376,6 +441,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "goals", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "goals_account_currency_fk", on_delete: :restrict
   add_foreign_key "goals", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "goals_account_household_fk", on_delete: :restrict
   add_foreign_key "goals", "households"
+  add_foreign_key "holdings", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "holdings_account_currency_fk", on_delete: :restrict
+  add_foreign_key "holdings", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "holdings_account_household_fk", on_delete: :restrict
+  add_foreign_key "holdings", "households"
+  add_foreign_key "holdings", "securities", column: ["security_id", "currency"], primary_key: ["id", "currency"], name: "holdings_security_currency_fk", on_delete: :restrict
+  add_foreign_key "holdings", "securities", column: ["security_id", "household_id"], primary_key: ["id", "household_id"], name: "holdings_security_household_fk", on_delete: :restrict
   add_foreign_key "import_rows", "accounts", column: "counter_account_id", on_delete: :nullify
   add_foreign_key "import_rows", "categories", on_delete: :nullify
   add_foreign_key "import_rows", "imports", on_delete: :cascade
@@ -385,6 +455,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "memberships", "households"
   add_foreign_key "memberships", "users"
   add_foreign_key "milestones", "goals", on_delete: :cascade
+  add_foreign_key "prices", "securities", on_delete: :restrict
   add_foreign_key "recurring_payment_skips", "recurring_payments", on_delete: :cascade
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_account_currency_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_account_household_fk", on_delete: :restrict
@@ -392,7 +463,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "recurring_payments", "accounts", column: ["to_account_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_to_account_household_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_category_household_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "households"
+  add_foreign_key "securities", "households"
   add_foreign_key "sessions", "users"
+  add_foreign_key "trades", "holdings", on_delete: :restrict
+  add_foreign_key "trades", "transactions", on_delete: :restrict
   add_foreign_key "transactions", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "transactions_account_currency_fk", on_delete: :restrict
   add_foreign_key "transactions", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "transactions_account_household_fk", on_delete: :restrict
   add_foreign_key "transactions", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "transactions_category_household_fk", on_delete: :restrict

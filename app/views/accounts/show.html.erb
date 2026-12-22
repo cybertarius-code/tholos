@@ -21,6 +21,10 @@
 
   <%= render "balance_chart", account: @account, series: @daily_balances %>
 
+  <% if @holdings.present? %>
+    <%= render "holdings", holdings: @holdings %>
+  <% end %>
+
   <div class="mt-6">
     <%= render CardComponent.new do |card| %>
       <% card.with_body do %>
@@ -57,6 +61,9 @@
       <%= render ButtonComponent.new(href: new_transaction_path(account_id: @account.id)) do %><%= t(".new_transaction") %><% end %>
       <%= render ButtonComponent.new(variant: :secondary, href: new_transfer_path(account_id: @account.id)) do %>
         <%= @account.liability? ? t(".pay_account") : t(".new_transfer") %>
+      <% end %>
+      <% if @holdings %>
+        <%= render ButtonComponent.new(variant: :secondary, href: new_trade_path(account_id: @account.id)) do %><%= t(".new_trade") %><% end %>
       <% end %>
       <%= render ButtonComponent.new(variant: :secondary, href: new_account_adjustment_path(@account)) do %><%= t(".adjust_balance") %><% end %>
       <%= render ButtonComponent.new(variant: :secondary, href: new_account_import_path(@account)) do %><%= t(".import_statement") %><% end %>

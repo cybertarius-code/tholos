@@ -104,6 +104,7 @@ en:
       pagination: Pages
       previous: "← Previous"
       title: Movements
+      trade: Trade
       transfer: Transfer
     new:
       title: New movement

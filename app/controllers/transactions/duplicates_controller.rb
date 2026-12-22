@@ -8,7 +8,7 @@ module Transactions
 
     def new
       original = Current.household.transactions.find(params[:transaction_id])
-      raise ActiveRecord::RecordNotFound if original.adjustment?
+      raise ActiveRecord::RecordNotFound if original.adjustment? || original.trade?
 
       if original.transfer?
         @transfer = duplicate_transfer(Current.household.transfers.includes(:legs).find(original.transfer_id))

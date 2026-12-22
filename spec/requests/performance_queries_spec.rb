@@ -66,6 +66,10 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
     "Detalle de una hucha con aportaciones (US-0406)" => ->(spec) { goal_path(Goal.find_by!(household_id: spec.household.id, name: "Vacaciones")) },
     "Detalle de una meta que sigue un préstamo (US-0403)" =>
       ->(spec) { goal_path(Goal.find_by!(household_id: spec.household.id, name: "Amortizar préstamo coche")) },
+    # El seed trae 12 posiciones con dos años de operaciones y precios (US-0503)
+    "Inversiones (US-0503)" => ->(_) { holdings_path },
+    "Detalle de una posición (US-0503)" => ->(spec) { holding_path(Holding.where(household_id: spec.household.id).first) },
+    "Ficha de un valor con precios (US-0504)" => ->(spec) { security_path(Security.where(household_id: spec.household.id).first) },
     "Informe mensual (US-0305)" => ->(_) { monthly_report_path("2026-11") },
     "Informe anual (US-0306)" => ->(_) { yearly_report_path(2026) }
   }.each do |page, path|

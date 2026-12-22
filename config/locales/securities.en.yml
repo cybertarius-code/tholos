@@ -1,0 +1,96 @@
+---
+en:
+  activerecord:
+    attributes:
+      price:
+        date: Date
+        price: Price
+      security:
+        currency: Currency
+        isin: ISIN
+        kind: Type
+        name: Name
+        sector: Sector
+        symbol: Symbol
+    errors:
+      models:
+        price:
+          attributes:
+            date:
+              taken: already has a price
+            price:
+              negative: cannot be negative
+        security:
+          attributes:
+            currency:
+              locked: cannot change while it has holdings
+            isin:
+              invalid: must have 12 characters, like IE00BK5BQT80
+              taken: is already used by another security
+            symbol:
+              taken: is already used by another security
+    models:
+      price:
+        one: Price
+        other: Prices
+      security:
+        one: Security
+        other: Securities
+  securities:
+    create:
+      success: Security added to the catalog.
+    destroy:
+      in_use: A security with holdings or prices cannot be deleted.
+      success: Security deleted.
+    edit:
+      destroy: Delete security
+      destroy_confirm: Delete “%{name}” from the catalog?
+      destroy_help: It can only be deleted without holdings or prices.
+      title: Edit security
+    form:
+      cancel: Cancel
+      currency_help: The currency of its trades and prices. Only accounts in this currency can trade it.
+      isin_help: Optional. 12 characters.
+      sector_help: Optional. For example, “Global” or “Technology”.
+      submit: Save security
+      symbol_help: Optional. The ticker, like VWCE.
+    index:
+      empty: Add the stocks, ETFs, funds, bonds or crypto you own to record their trades.
+      empty_title: The catalog is empty
+      new: New security
+      no_details: No symbol or ISIN
+    kinds:
+      bond: Bond
+      crypto: Crypto
+      etf: ETF
+      index_fund: Index fund
+      mutual_fund: Mutual fund
+      stock: Stock
+    new:
+      intro: A stock, ETF, fund, bond or crypto you buy or sell.
+      title: New security
+    price_chart:
+      summary: 'Price of %{name} from %{start} to %{finish}: from %{from} to %{to}. Minimum %{min}; maximum %{max}.'
+    prices:
+      create:
+        success: Price saved.
+      destroy:
+        success: Price deleted.
+    show:
+      back: "← Securities"
+      current_price: Current price
+      destroy_confirm: Delete this price?
+      destroy_named: Delete the price of %{date}
+      edit: Edit security
+      history:
+        one: See the recorded price
+        other: See the %{count} recorded prices
+      holdings: Holdings
+      new_trade: Record trade
+      no_price: No price
+      price_help: Per unit, in %{currency}. If that day already has one, it is corrected.
+      price_on: on %{date}
+      prices: Prices
+      submit: Save price
+    update:
+      success: Security saved.
