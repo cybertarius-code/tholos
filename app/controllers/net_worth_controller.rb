@@ -2,7 +2,7 @@
 class NetWorthController < ApplicationController
   def show
     @net_worth = NetWorth.calculate(Current.household)
-    # Para la variación (US-0508): el último anterior a hoy, en la misma moneda
-    @previous = Current.household.net_worth_snapshots.where(currency: @net_worth.currency, date: ...Date.current).recent_first.first
+    # La gráfica (US-0509, ?rango=) y la variación frente al último snapshot (US-0508)
+    @history = NetWorth::History.new(Current.household, range: params[:rango])
   end
 end

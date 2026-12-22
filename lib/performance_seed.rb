@@ -65,6 +65,7 @@ class PerformanceSeed
       create_goals
       create_investments
       create_assets
+      create_snapshots
     end
   end
 
@@ -172,6 +173,24 @@ class PerformanceSeed
         Valuation.insert_all!((0..23).map do |month|
           { asset_id: asset.id, date: today.prev_month(month).beginning_of_month, value_cents: value - (month * 5_000),
             created_at: Time.current, updated_at: Time.current }
+        end)
+      end
+    end
+
+    # Cinco años de cierres mensuales con 30 partidas cada uno (US-0509)
+    def create_snapshots
+      return if NetWorthSnapshot.exists?(household_id: @household.id)
+
+      items = [ *Account.where(household_id: @household.id), *Holding.where(household_id: @household.id), *Asset.where(household_id: @household.id) ]
+      59.downto(0) do |month|
+        amount = 1_000_000 - (month * 5_000)
+        classes = items.each_index.map { |index| NetWorth::CLASSIFICATIONS[index % 4] }
+        debts = classes.count("liabilities")
+        snapshot = NetWorthSnapshot.create!(household: @household, date: today.prev_month(month).beginning_of_month - 1, currency: "EUR", source: "auto",
+                                            assets_cents: amount * (items.size - debts), liabilities_cents: amount * debts)
+        NetWorthLine.insert_all!(items.zip(classes).map do |item, classification|
+          { net_worth_snapshot_id: snapshot.id, item_type: item.class.name, item_id: item.id, label: "#{item.class.name} #{item.id}",
+            classification: classification, amount_cents: classification == "liabilities" ? -amount : amount }
         end)
       end
     end

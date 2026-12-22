@@ -1,0 +1,63 @@
+<%# Evolución del patrimonio y su composición (US-0509). Locals: history (NetWorth::History) %>
+<section class="mt-8" id="evolucion" aria-labelledby="net-worth-history">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 id="net-worth-history" class="text-lg font-medium text-ink dark:text-slate-100"><%= t("net_worth.history.title") %></h2>
+    <% if history.any? %>
+      <nav aria-label="<%= t("net_worth.history.range") %>" class="flex flex-wrap gap-2">
+        <% NetWorth::History::RANGES.each_key do |range| %>
+          <%= net_worth_range_link(range, current: history.range == range) %>
+        <% end %>
+      </nav>
+    <% end %>
+  </div>
+
+  <% points = history.points %>
+  <% money = ->(cents) { net_worth_money(cents, history.currency) } %>
+  <% if points.any? %>
+    <% summary = t("net_worth.history.summary", start: l(points.first.date, format: :short), finish: l(points.last.date, format: :short),
+                   from: money.(points.first.net_worth_cents), to: money.(points.last.net_worth_cents)) %>
+    <figure class="mt-3">
+      <div class="relative h-72 w-full sm:h-80" data-controller="net-worth-chart"
+           data-net-worth-chart-currency-value="<%= history.currency %>"
+           data-net-worth-chart-labels-value="<%= points.map { |point| l(point.date, format: :short) }.to_json %>"
+           data-net-worth-chart-net-value="<%= { label: t("net_worth.figures.net_worth"), data: points.map(&:net_worth_cents) }.to_json %>"
+           data-net-worth-chart-areas-value="<%= net_worth_chart_areas(history).to_json %>">
+        <canvas role="img" aria-label="<%= summary %>" data-net-worth-chart-target="canvas"></canvas>
+      </div>
+      <figcaption class="mt-2 text-sm text-slate-600 dark:text-slate-400"><%= summary %></figcaption>
+    </figure>
+
+    <details class="mt-2 text-sm">
+      <summary class="cursor-pointer text-accent underline hover:no-underline"><%= t("net_worth.history.table") %></summary>
+      <div class="mt-2 overflow-x-auto" tabindex="0" role="region" aria-labelledby="net-worth-history">
+        <table class="w-full whitespace-nowrap">
+          <caption class="sr-only"><%= t("net_worth.history.title") %></caption>
+          <thead>
+            <tr class="text-xs text-slate-600 dark:text-slate-400">
+              <th scope="col" class="py-1 text-left font-medium"><%= t("net_worth.history.date") %></th>
+              <th scope="col" class="py-1 pl-3 text-right font-medium"><%= t("net_worth.figures.net_worth") %></th>
+              <% NetWorth::CLASSIFICATIONS.each do |classification| %>
+                <th scope="col" class="py-1 pl-3 text-right font-medium"><%= t("net_worth.classifications.#{classification}") %></th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-line">
+            <% points.reverse_each do |point| %>
+              <tr>
+                <th scope="row" class="py-1 text-left font-normal"><%= l(point.date, format: :short) %></th>
+                <td class="py-1 pl-3 text-right font-medium tabular-nums"><%= money.(point.net_worth_cents) %></td>
+                <% NetWorth::CLASSIFICATIONS.each do |classification| %>
+                  <td class="py-1 pl-3 text-right tabular-nums"><%= point.composition ? money.(point.composition.fetch(classification)) : "—" %></td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  <% end %>
+
+  <% if history.short? %>
+    <p class="mt-3 text-sm text-slate-600 dark:text-slate-400" data-history-notice><%= t("net_worth.history.short") %></p>
+  <% end %>
+</section>
