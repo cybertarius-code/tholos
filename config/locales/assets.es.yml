@@ -5,6 +5,7 @@ es:
       asset:
         category: Categoría
         currency: Moneda
+        include_in_net_worth: Incluir en el patrimonio
         loan_account_id: Préstamo que lo financia
         name: Nombre
         notes: Notas

@@ -31,7 +31,7 @@ Rails.application.routes.draw do
       resources :prices, only: %i[ create destroy ], path: "precios", module: :securities
     end
     # Posiciones (US-0503) y operaciones de compra y venta (US-0502)
-    resources :holdings, path: "inversiones", only: %i[ index show ]
+    resources :holdings, path: "inversiones", only: %i[ index show update ]
     resources :trades, path: "operaciones", only: %i[ new create edit update destroy ],
       path_names: { new: "nueva", edit: "editar" }
     # Bienes (US-0505). Con otro nombre: asset_path es el helper de Rails para los ficheros

@@ -67,7 +67,8 @@ class NetWorth::Calculation
       held.map do |holding|
         price = prices[holding.security_id]
         value = price ? (quantities.fetch(holding.id) * price.price_cents).round : 0
-        line(holding, "#{holding.security.label} · #{account_names.fetch(holding.account_id)}", "investments", value, valued: !price.nil?)
+        line(holding, "#{holding.security.label} · #{account_names.fetch(holding.account_id)}", "investments", value,
+             valued: !price.nil?, included: holding.include_in_net_worth?)
       end.sort_by { |holding_line| holding_line.label.downcase }
     end
 
@@ -76,11 +77,11 @@ class NetWorth::Calculation
       valuations = Valuation.latest_for(assets.map(&:id), on: on)
       assets.map do |asset|
         summary = Asset::Summary.new(asset, valuation: valuations[asset.id])
-        line(asset, asset.name, "assets", summary.value_cents, valued: summary.valued?)
+        line(asset, asset.name, "assets", summary.value_cents, valued: summary.valued?, included: asset.include_in_net_worth?)
       end
     end
 
-    def line(item, label, classification, amount_cents, valued: true, included: true)
+    def line(item, label, classification, amount_cents, included:, valued: true)
       exclusion = if !included then :setting elsif item.currency != currency then :currency end
       NetWorth::Line.new(item: item, label: label, classification: classification, amount_cents: amount_cents,
                          currency: item.currency, valued: valued, exclusion: exclusion)

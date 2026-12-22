@@ -9,6 +9,7 @@ en:
     exclusions:
       currency: In %{currency}, not converted until F6
       setting: Set not to count
+    outside: Outside net worth
     show:
       breakdown: Breakdown
       empty: Add your accounts, investments and assets to see how much you have and where it comes from.

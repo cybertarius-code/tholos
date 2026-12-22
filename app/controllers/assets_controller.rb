@@ -51,6 +51,7 @@ class AssetsController < ApplicationController
     end
 
     def asset_params
-      params.expect(asset: %i[ name category usage purchased_on purchase_price_input currency loan_account_id notes ])
+      params.expect(asset: %i[ name category usage purchased_on purchase_price_input currency loan_account_id
+                               include_in_net_worth notes ])
     end
 end

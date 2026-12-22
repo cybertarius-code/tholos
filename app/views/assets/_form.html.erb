@@ -34,6 +34,9 @@
     choices: asset_loan_options(asset), help_text: t("assets.form.loan_help"), error: asset.errors[:loan_account_id].first
   ) %>
   <%= render FormFieldComponent.new(
+    form: form, attribute: :include_in_net_worth, label: t("activerecord.attributes.asset.include_in_net_worth"), input_type: :checkbox
+  ) %>
+  <%= render FormFieldComponent.new(
     form: form, attribute: :notes, label: t("activerecord.attributes.asset.notes"), input_type: :text_area,
     error: asset.errors[:notes].first, input_options: { rows: 3, maxlength: 1_000 }
   ) %>

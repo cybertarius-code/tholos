@@ -105,6 +105,24 @@ RSpec.describe NetWorth do
     expect(calculate.totals).to eq("cash" => 1_069_999, "investments" => 110_000, "assets" => 2_007_777, "liabilities" => 0)
   end
 
+  it "un bien o una posición excluidos no cuentan y vuelven a contar al reactivarlos (US-0510)" do
+    security = create(:security, household: household, name: "Fondo")
+    buy!(security, "10", "950")
+    create(:price, security: security, date: Date.new(2026, 12, 1), price_cents: 10_000)
+    flat = create(:asset, household: household, name: "Piso", purchase_price_cents: 500_000)
+    holding = Holding.find_by!(security_id: security.id)
+    [ flat, holding ].each { |item| item.update!(include_in_net_worth: false) }
+
+    # Solo queda el efectivo del bróker: 1.000 € − 950 €
+    result = calculate
+    expect(result.net_worth_cents).to eq(5_000)
+    expect(result.excluded.map { |line| [ line.label, line.exclusion, line.amount_cents ] })
+      .to eq([ [ "Fondo · Broker", :setting, 100_000 ], [ "Piso", :setting, 500_000 ] ])
+
+    [ flat, holding ].each { |item| item.update!(include_in_net_worth: true) }
+    expect(calculate).to have_attributes(net_worth_cents: 605_000, excluded: [])
+  end
+
   it "no mezcla hogares" do
     create(:account, opening_balance_cents: 1_000)
     create(:asset)
