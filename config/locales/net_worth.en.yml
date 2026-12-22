@@ -31,7 +31,7 @@ en:
       investments: Investments
       liabilities: Liabilities
     exclusions:
-      currency: In %{currency}, not converted until F6
+      currency: In %{currency}, no exchange rate
       setting: Set not to count
     figures:
       assets: Assets
@@ -58,7 +58,7 @@ en:
       empty: Add your accounts, investments and assets to see how much you have and where it comes from.
       empty_title: No net worth to calculate yet
       excluded: Outside your net worth
-      excluded_help: Net worth only adds what is included and in %{currency}.
+      excluded_help: Net worth only adds what is included and can be converted to %{currency}.
       history: View history
       net_worth: Net worth
       new_account: New account

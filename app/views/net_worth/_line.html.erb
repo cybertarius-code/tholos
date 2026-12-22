@@ -4,6 +4,8 @@
     <%= link_to line.label, net_worth_item_path(line.item), class: "break-words font-medium text-ink underline-offset-2 hover:underline dark:text-slate-100" %>
     <% if line.exclusion %>
       <span class="block text-xs text-slate-600 dark:text-slate-400"><%= t("net_worth.exclusions.#{line.exclusion}", currency: line.currency) %></span>
+    <% elsif line.converted? && line.valued %>
+      <span class="block text-xs tabular-nums text-slate-600 dark:text-slate-400" data-original><%= net_worth_money(line.original_cents, line.original_currency) %></span>
     <% end %>
   </span>
   <% if line.valued %>
