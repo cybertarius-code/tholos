@@ -43,7 +43,7 @@ class TransfersController < ApplicationController
     end
 
     def transfer_params
-      params.expect(transfer: %i[ from_account_id to_account_id amount_input date notes ])
+      params.expect(transfer: %i[ from_account_id to_account_id amount_input to_amount_input date notes ])
     end
 
     # Desde la ficha de una cuenta (o, si no, la última usada): es el origen, salvo en

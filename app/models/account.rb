@@ -48,6 +48,7 @@ class Account < ApplicationRecord
   before_validation :apply_opening_amount
   after_save :forget_opening_amount
   before_destroy :ensure_no_movements
+  before_destroy :release_import_rows
 
   scope :ordered, -> { order(:position, :name) }
 
@@ -200,6 +201,13 @@ class Account < ApplicationRecord
 
     def currency_unchanged_with_movements
       errors.add(:currency, :locked) if currency_changed? && movements?
+    end
+
+    # Filas de otros extractos decididas como transferencia con esta cuenta:
+    # vuelven a quedar sin decidir. La FK solo suelta la cuenta, y el importe en
+    # ella (US-0611) no puede quedarse sin cuenta.
+    def release_import_rows
+      ImportRow.where(counter_account_id: id).update_all(counter_account_id: nil, counter_amount_cents: nil)
     end
 
     def ensure_no_movements

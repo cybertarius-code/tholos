@@ -24,6 +24,7 @@
       <span class="block text-xs text-slate-600 dark:text-slate-400">
         <%= l(transaction.date, format: :short) %>
         <% unless transaction.cleared? %> · <%= t("transactions.statuses.#{transaction.status}") %><% end %>
+        <% if (exchange = transfer_exchange(transaction)) %><span class="block tabular-nums"><%= exchange %></span><% end %>
       </span>
     </span>
   </span>

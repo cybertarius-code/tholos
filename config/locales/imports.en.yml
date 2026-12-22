@@ -7,6 +7,7 @@ en:
         category_id: Category
         concept: Description
         counter_account_id: Transfer account
+        counter_amount: Amount in the other account
         date: Date
         decision: Decision
         matched_transaction_id: Already recorded movement
@@ -20,7 +21,8 @@ en:
               archived: is archived
             counter_account_id:
               closed: is closed
-              currency_mismatch: has a different currency
+            counter_amount:
+              must_be_positive: must be greater than zero
             matched_transaction_id:
               mismatch: does not have the same amount or is more than 7 days away
   imports:
@@ -44,6 +46,7 @@ en:
     new:
       back: "← %{name}"
       cancel: Cancel
+      currency: 'This account is in %{currency}. The statement does not say its currency: check that it belongs to this account.'
       error_line: 'Line %{line}: %{message}'
       errors_title:
         one: Nothing was loaded. The file has 1 error
@@ -60,10 +63,11 @@ en:
     row:
       already_recorded: Already recorded
       already_recorded_group: Already recorded (same amount, ± 7 days)
-      amount: Amount
+      amount_in: Amount (%{currency})
       balance: 'Balance:'
       before_cutoff: Before cutoff
       concept: Description
+      counter_amount: Amount in the other account, in
       date: Date
       decision: It is…
       duplicate: Duplicate

@@ -22,29 +22,45 @@ module ImportsHelper
     ].compact)
   end
 
+  # Moneda de la cuenta importada: el extracto no la trae
+  def import_currency(row)
+    import_accounts_by_id.fetch(row.import.account_id).currency
+  end
+
+  # Como ImportRow#cross_currency_transfer?, sin una consulta por fila
+  def import_cross_currency?(row)
+    row.transfer? && ![ nil, import_currency(row) ].include?(import_accounts_by_id[row.counter_account_id]&.currency)
+  end
+
   # Texto de la decisión de una fila bloqueada o confirmada
   def import_decision_label(row)
     if row.skipped? then t("imports.row.skip")
     elsif row.transfer?
       name = import_accounts_by_id[row.counter_account_id]&.name
-      row.amount_cents.negative? ? t("imports.row.transfer_to", name: name) : t("imports.row.transfer_from", name: name)
+      label = row.amount_cents.negative? ? t("imports.row.transfer_to", name: name) : t("imports.row.transfer_from", name: name)
+      return label unless row.counter_amount_cents
+
+      "#{label} (#{MoneyComponent.new(cents: row.counter_amount_cents, currency: import_accounts_by_id[row.counter_account_id].currency).formatted_amount})"
     elsif row.already_recorded? then t("imports.row.already_recorded")
     else row.category&.name
     end
   end
 
   private
-    # Cuentas activas del hogar, de la misma moneda y distintas de la importada.
-    # El signo de la fila da la dirección.
+    # Cuentas activas del hogar distintas de la importada. El signo de la fila da
+    # la dirección. Las de otra moneda la dicen, y llevan data-currency para que
+    # el formulario pida el importe en ella (US-0611).
     def import_transfer_group(row)
       imported = import_accounts_by_id.fetch(row.import.account_id)
       accounts = import_accounts_by_id.values.select do |account|
-        account.id != imported.id && account.currency == imported.currency && (account.open? || account.id == row.counter_account_id)
+        account.id != imported.id && (account.open? || account.id == row.counter_account_id)
       end
       return if accounts.empty?
 
       options = accounts.map do |account|
-        tag.option(account.name, value: "transfer:#{account.id}", selected: account.id == row.counter_account_id)
+        other_currency = account.currency unless account.currency == imported.currency
+        tag.option(other_currency ? "#{account.name} (#{other_currency})" : account.name, value: "transfer:#{account.id}",
+                   selected: account.id == row.counter_account_id, data: { currency: other_currency })
       end
       label = row.amount_cents.to_i.negative? ? t("imports.row.transfer_to_group") : t("imports.row.transfer_from_group")
       tag.optgroup(safe_join(options), label: label)

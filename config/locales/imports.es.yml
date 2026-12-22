@@ -7,6 +7,7 @@ es:
         category_id: Categoría
         concept: Concepto
         counter_account_id: Cuenta de la transferencia
+        counter_amount: Importe en la otra cuenta
         date: Fecha
         decision: Decisión
         matched_transaction_id: Movimiento ya registrado
@@ -20,7 +21,8 @@ es:
               archived: está archivada
             counter_account_id:
               closed: está cerrada
-              currency_mismatch: tiene otra moneda
+            counter_amount:
+              must_be_positive: debe ser mayor que cero
             matched_transaction_id:
               mismatch: no tiene el mismo importe o está a más de 7 días
   imports:
@@ -44,6 +46,7 @@ es:
     new:
       back: "← %{name}"
       cancel: Cancelar
+      currency: 'Esta cuenta está en %{currency}. El extracto no dice la moneda: comprueba que es el de esta cuenta.'
       error_line: 'Línea %{line}: %{message}'
       errors_title:
         one: No se ha cargado nada. El fichero tiene 1 error
@@ -60,10 +63,11 @@ es:
     row:
       already_recorded: Ya registrado
       already_recorded_group: Ya registrado (mismo importe, ± 7 días)
-      amount: Importe
+      amount_in: Importe (%{currency})
       balance: 'Saldo:'
       before_cutoff: Anterior al corte
       concept: Concepto
+      counter_amount: Importe en la otra cuenta, en
       date: Fecha
       decision: Es…
       duplicate: Duplicada
