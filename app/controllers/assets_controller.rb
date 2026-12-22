@@ -10,6 +10,9 @@ class AssetsController < ApplicationController
   def show
     @asset = Current.household.assets.includes(:loan_account).find(params[:id])
     @summary = Asset::Summary.for([ @asset ]).first
+    # Histórico de valor y el formulario de una valoración nueva (US-0506)
+    @valuations = @asset.valuations.recent_first.to_a
+    @valuation = Valuation.new(date: Date.current)
   end
 
   def new

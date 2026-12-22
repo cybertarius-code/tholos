@@ -1,4 +1,4 @@
-<%# Ficha de un bien (US-0505): valor actual, préstamo vinculado y neto %>
+<%# Ficha de un bien (US-0505): valor actual, préstamo vinculado, neto y valoraciones (US-0506) %>
 <% money = ->(cents) { MoneyComponent.new(cents: cents, currency: @asset.currency).formatted_amount } %>
 <section class="rounded-xl border border-line bg-surface p-4 sm:p-6 dark:bg-slate-900">
   <p><%= link_to t(".back"), net_worth_assets_path, class: "text-sm text-accent underline hover:no-underline" %></p>
@@ -11,7 +11,7 @@
       <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".current_value") %></p>
       <% if @summary.valued? %>
         <p class="text-2xl font-semibold tabular-nums text-ink dark:text-slate-100" data-figure="value"><%= money.(@summary.value_cents) %></p>
-        <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".from_purchase") %></p>
+        <p class="text-sm text-slate-600 dark:text-slate-400"><%= @summary.valuation ? t(".valued_on", date: l(@summary.valuation.date, format: :short)) : t(".from_purchase") %></p>
       <% else %>
         <p class="text-lg font-medium text-warning" data-figure="value"><%= t("assets.no_value") %></p>
         <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".no_value_help") %></p>
@@ -36,7 +36,9 @@
     </section>
   <% end %>
 
-  <dl class="mt-6 grid gap-4 rounded-lg border border-line p-4 text-sm sm:grid-cols-2">
+  <%= render "assets/valuations", asset: @asset, valuation: @valuation, valuations: @valuations %>
+
+  <dl class="mt-8 grid gap-4 rounded-lg border border-line p-4 text-sm sm:grid-cols-2">
     <div>
       <dt class="text-slate-600 dark:text-slate-400"><%= t("activerecord.attributes.asset.purchase_price") %></dt>
       <dd class="mt-1 text-ink" data-figure="purchase"><%= @asset.purchase_price_cents ? money.(@asset.purchase_price_cents) : "—" %></dd>

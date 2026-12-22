@@ -24,5 +24,11 @@ RSpec.describe "Assets", type: :system do
 
     expect(page).to have_content(I18n.t("assets.create.success"))
     expect(page).to have_css("[data-figure='net']", text: "4.000,00 €")
+
+    # Valoraciones (US-0506): el valor actual y el neto cambian
+    fill_in "Valor", with: "10500"
+    click_button I18n.t("assets.valuations.submit")
+    expect(page).to have_css("[data-figure='value']", text: "10.500,00 €")
+    expect(page).to have_css("[data-figure='net']", text: "2.500,00 €")
   end
 end

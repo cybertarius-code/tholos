@@ -1,0 +1,44 @@
+<%# Registro, gráfica e histórico de valoraciones de un bien (US-0506).
+    Locals: asset, valuation (la del formulario), valuations (recientes primero) %>
+<section class="mt-8" aria-labelledby="asset-valuations">
+  <h2 id="asset-valuations" class="text-lg font-medium text-ink dark:text-slate-100"><%= t("assets.valuations.title") %></h2>
+  <%= form_with model: valuation, url: net_worth_asset_valuations_path(asset), method: :post, scope: :valuation,
+        class: "mt-3 grid items-start gap-x-4 sm:grid-cols-[1fr_1fr_auto]" do |form| %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :date, label: t("activerecord.attributes.valuation.date"), input_type: :date,
+      error: valuation.errors[:date].first, input_options: { required: true, max: Date.current.iso8601 }
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :value_input, label: t("activerecord.attributes.valuation.value"),
+      help_text: t("assets.valuations.value_help", currency: asset.currency), error: valuation.errors[:value].first,
+      input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+    ) %>
+    <div class="sm:mt-7">
+      <%= render ButtonComponent.new(type: "submit") do %><%= t("assets.valuations.submit") %><% end %>
+    </div>
+  <% end %>
+
+  <% if valuations.size >= 2 %>
+    <%= render "assets/value_chart", asset: asset, valuations: valuations %>
+  <% end %>
+
+  <% if valuations.any? %>
+    <details class="mt-4 text-sm" <%= "open" if valuations.size < 2 %>>
+      <summary class="cursor-pointer text-accent underline hover:no-underline"><%= t("assets.valuations.history", count: valuations.size) %></summary>
+      <ul class="mt-2 max-h-96 divide-y divide-line overflow-y-auto border-y border-line">
+        <% valuations.each do |item| %>
+          <li id="<%= dom_id(item) %>" class="flex items-center justify-between gap-3 py-2">
+            <span class="text-ink"><%= l(item.date, format: :short) %></span>
+            <span class="flex items-center gap-3">
+              <span class="tabular-nums text-ink"><%= MoneyComponent.new(cents: item.value_cents, currency: asset.currency).formatted_amount %></span>
+              <%= button_to "×", net_worth_asset_valuation_path(asset, item), method: :delete,
+                    form: { data: { turbo_confirm: t("assets.valuations.destroy_confirm") } },
+                    aria: { label: t("assets.valuations.destroy_named", date: l(item.date, format: :short)) },
+                    class: "inline-flex min-h-8 min-w-8 items-center justify-center rounded text-slate-600 hover:text-error dark:text-slate-400" %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
+</section>
