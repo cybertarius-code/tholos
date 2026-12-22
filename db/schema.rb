@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -423,6 +423,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "valuations", force: :cascade do |t|
+    t.bigint "asset_id", null: false
+    t.date "date", null: false
+    t.bigint "value_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["asset_id", "date"], name: "index_valuations_on_asset_id_and_date", unique: true
+    t.check_constraint "value_cents >= 0", name: "valuations_valor_no_negativo"
+  end
+
   create_table "wishlist_items", force: :cascade do |t|
     t.bigint "household_id", null: false
     t.string "name", null: false
@@ -497,6 +507,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
   add_foreign_key "transactions", "recurring_payments", on_delete: :restrict
   add_foreign_key "transactions", "transfers", on_delete: :restrict
   add_foreign_key "transfers", "households"
+  add_foreign_key "valuations", "assets", on_delete: :restrict
   add_foreign_key "wishlist_items", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "wishlist_items_category_household_fk", on_delete: :restrict
   add_foreign_key "wishlist_items", "goals", on_delete: :nullify
   add_foreign_key "wishlist_items", "households"

@@ -35,7 +35,10 @@ Rails.application.routes.draw do
     resources :trades, path: "operaciones", only: %i[ new create edit update destroy ],
       path_names: { new: "nueva", edit: "editar" }
     # Bienes (US-0505). Con otro nombre: asset_path es el helper de Rails para los ficheros
-    resources :assets, path: "bienes", as: :net_worth_assets, path_names: { new: "nuevo", edit: "editar" }
+    resources :assets, path: "bienes", as: :net_worth_assets, path_names: { new: "nuevo", edit: "editar" } do
+      # Valoraciones con fecha (US-0506)
+      resources :valuations, only: %i[ create destroy ], path: "valoraciones", module: :assets
+    end
   end
   get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings
   resources :accounts, path: "cuentas", path_names: { new: "nueva", edit: "editar" } do

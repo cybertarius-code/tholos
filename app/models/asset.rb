@@ -12,6 +12,8 @@ class Asset < ApplicationRecord
 
   belongs_to :household
   belongs_to :loan_account, class_name: "Account", optional: true, inverse_of: :financed_assets
+  # Su histórico de valor (US-0506) se borra con él
+  has_many :valuations, dependent: :delete_all
 
   enum :category, CATEGORIES.index_with(&:itself), prefix: true, validate: true
   enum :usage, USAGES.index_with(&:itself), prefix: true, validate: { allow_nil: true }
@@ -28,6 +30,7 @@ class Asset < ApplicationRecord
   validates :notes, length: { maximum: 1_000 }
   validates :currency, format: { with: /\A[A-Z]{3}\z/ }
   validate :currency_is_known
+  validate :currency_unchanged_with_valuations, on: :update
   validate :purchase_price_is_valid
   validate :loan_account_is_valid
 
@@ -84,6 +87,11 @@ class Asset < ApplicationRecord
       elsif account.currency != currency
         errors.add(:loan_account_id, :currency_mismatch)
       end
+    end
+
+    # Las valoraciones están en la moneda del bien: cambiarla las falsearía
+    def currency_unchanged_with_valuations
+      errors.add(:currency, :locked) if currency_changed? && valuations.exists?
     end
 
     def currency_is_known
