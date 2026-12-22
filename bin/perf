@@ -61,7 +61,7 @@ def fixture_ids
     goal = Goal.find_by!(household_id: household.id, name: "Vacaciones")
     holding = Holding.where(household_id: household.id, status: "open").order(:id).first
     asset = Asset.where(household_id: household.id).where.not(loan_account_id: nil).first
-    abort "NO_SEED" unless holding && asset
+    abort "NO_SEED" unless holding && asset && NetWorthSnapshot.exists?(household_id: household.id)
     month = Transaction.where(household_id: household.id).where(date: ..Date.current).maximum(:date).strftime("%Y-%m")
     puts({ account_id: account.id, category_id: food.id, month: month, goal_id: goal.id, holding_id: holding.id, security_id: holding.security_id, asset_id: asset.id }.to_json)
   RUBY
@@ -158,8 +158,10 @@ pages = {
   "Inversiones" => "/patrimonio/inversiones",
   "Detalle de una posición" => "/patrimonio/inversiones/#{ids[:holding_id]}",
   "Ficha de un valor" => "/patrimonio/valores/#{ids[:security_id]}",
-  # Patrimonio (IT-14): 10 bienes con dos años de valoraciones
+  # Patrimonio (IT-14): 10 bienes con dos años de valoraciones y 5 años de snapshots
   "Patrimonio" => "/patrimonio",
+  "Patrimonio, todo el histórico" => "/patrimonio?rango=todo",
+  "Histórico del patrimonio" => "/patrimonio/historico",
   "Bienes" => "/patrimonio/bienes",
   "Ficha de un bien" => "/patrimonio/bienes/#{ids[:asset_id]}"
 }

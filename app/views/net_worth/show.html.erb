@@ -13,7 +13,7 @@
       <p class="text-4xl font-semibold tabular-nums <%= @net_worth.net_worth_cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>" data-figure="net_worth">
         <%= net_worth_money(@net_worth.net_worth_cents, currency) %>
       </p>
-      <%= render "registration", net_worth: @net_worth, previous: @previous %>
+      <%= render "registration", net_worth: @net_worth, previous: @history.previous %>
     </div>
 
     <dl class="mt-6 grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
@@ -28,6 +28,8 @@
     <% if @net_worth.unvalued.any? %>
       <p class="mt-3 text-sm text-warning" id="net-worth-unvalued"><%= t(".unvalued", count: @net_worth.unvalued.size) %></p>
     <% end %>
+
+    <%= render "history", history: @history %>
 
     <section class="mt-8" aria-labelledby="net-worth-breakdown">
       <h2 id="net-worth-breakdown" class="text-lg font-medium text-ink dark:text-slate-100"><%= t(".breakdown") %></h2>

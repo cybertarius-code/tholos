@@ -37,6 +37,18 @@ en:
       assets: Assets
       liabilities: Liabilities
       net_worth: Net worth
+    history:
+      date: Date
+      range: Chart range
+      ranges:
+        '12': 1 year
+        '24': 2 years
+        '60': 5 years
+        todo: All
+      short: 'The chart grows with the monthly snapshots: with two or more you see the trend.'
+      summary: 'Net worth from %{start} to %{finish}: from %{from} to %{to}.'
+      table: Show the data in a table
+      title: Trend
     outside: Outside net worth
     recalculations:
       create:

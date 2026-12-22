@@ -17,6 +17,29 @@ module NetWorthHelper
                 " ", t("net_worth.show.since", date: l(previous.date, format: :short)) ])
   end
 
+  # Áreas de la gráfica (US-0509), apiladas en este orden. Efectivo y pasivos
+  # parten de cero; inversiones y bienes, de la clase anterior.
+  NET_WORTH_AREAS = {
+    "cash" => { color: "--color-cat-teal", fill: "origin" }, "investments" => { color: "--color-cat-plum", fill: "-1" },
+    "assets" => { color: "--color-cat-gold", fill: "-1" }, "liabilities" => { color: "--color-cat-red", fill: "origin" }
+  }.freeze
+
+  def net_worth_chart_areas(history)
+    return [] unless history.composition?
+
+    NET_WORTH_AREAS.map do |classification, style|
+      { label: t("net_worth.classifications.#{classification}"), data: history.points.map { |point| point.composition&.fetch(classification) }, **style }
+    end
+  end
+
+  def net_worth_range_link(range, current:)
+    link_to t("net_worth.history.ranges.#{range}"),
+      net_worth_path(rango: (range unless range == NetWorth::History::DEFAULT_RANGE), anchor: "evolucion"),
+      aria: (current ? { current: "page" } : {}),
+      class: class_names("inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-medium",
+                         current ? "border-ink bg-ink text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900" : "border-line text-ink hover:bg-stone-50 dark:text-slate-100 dark:hover:bg-slate-800")
+  end
+
   # Ficha de la cuenta, la posición o el bien de una partida
   def net_worth_item_path(item)
     case item

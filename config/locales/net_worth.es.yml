@@ -37,6 +37,18 @@ es:
       assets: Activos
       liabilities: Pasivos
       net_worth: Patrimonio neto
+    history:
+      date: Fecha
+      range: Rango de la gráfica
+      ranges:
+        '12': 1 año
+        '24': 2 años
+        '60': 5 años
+        todo: Todo
+      short: 'La gráfica crece con los snapshots mensuales: con dos o más se ve la evolución.'
+      summary: 'Patrimonio del %{start} al %{finish}: de %{from} a %{to}.'
+      table: Ver los datos en una tabla
+      title: Evolución
     outside: Fuera del patrimonio
     recalculations:
       create:
