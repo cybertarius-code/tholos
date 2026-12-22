@@ -1,0 +1,74 @@
+---
+en:
+  activerecord:
+    attributes:
+      asset:
+        category: Category
+        currency: Currency
+        loan_account_id: Loan that finances it
+        name: Name
+        notes: Notes
+        purchase_price: Purchase price
+        purchased_on: Purchase date
+        usage: Use
+    errors:
+      models:
+        asset:
+          attributes:
+            loan_account_id:
+              currency_mismatch: must be in the asset's currency
+              invalid: is not an account of this household
+              not_loan: must be a Loan account
+            purchase_price:
+              negative: cannot be negative
+    models:
+      asset:
+        one: Asset
+        other: Assets
+  assets:
+    categories:
+      furniture: Furniture
+      jewelry: Jewelry
+      other: Other
+      property: Property
+      tech: Tech
+      vehicle: Vehicle
+    create:
+      success: Asset added.
+    destroy:
+      success: Asset deleted.
+    edit:
+      destroy: Delete asset
+      destroy_confirm: Delete “%{name}”? This cannot be undone.
+      destroy_help: The linked loan is not affected.
+      title: Edit asset
+    form:
+      cancel: Cancel
+      loan_help: Optional. The debt already counts as a liability; here it only shows the asset's net value.
+      no_loan: No loan
+      no_usage: Not set
+      submit: Save asset
+    index:
+      empty: Add your home, car or other valuables so they count in your net worth.
+      empty_title: No assets yet
+      new: New asset
+    net_line: 'Net: %{net} with %{loan}'
+    new:
+      intro: Something of value you own that counts in your net worth.
+      title: New asset
+    no_value: No value
+    show:
+      back: "← Assets"
+      current_value: Current value
+      edit: Edit asset
+      from_purchase: purchase price
+      loan: Linked loan
+      net: Asset net value
+      net_help: Value minus the outstanding debt. For information only; in your net worth the debt counts once, as a liability.
+      no_value_help: Counts as 0 in your net worth.
+    update:
+      success: Asset saved.
+    usages:
+      luxury: Luxury
+      personal: Personal
+      productive: Productive

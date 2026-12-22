@@ -1,0 +1,74 @@
+---
+es:
+  activerecord:
+    attributes:
+      asset:
+        category: Categoría
+        currency: Moneda
+        loan_account_id: Préstamo que lo financia
+        name: Nombre
+        notes: Notas
+        purchase_price: Precio de compra
+        purchased_on: Fecha de compra
+        usage: Uso
+    errors:
+      models:
+        asset:
+          attributes:
+            loan_account_id:
+              currency_mismatch: debe estar en la moneda del bien
+              invalid: no es una cuenta del hogar
+              not_loan: debe ser una cuenta de tipo Préstamo
+            purchase_price:
+              negative: no puede ser negativo
+    models:
+      asset:
+        one: Bien
+        other: Bienes
+  assets:
+    categories:
+      furniture: Muebles
+      jewelry: Joyas
+      other: Otro
+      property: Inmueble
+      tech: Tecnología
+      vehicle: Vehículo
+    create:
+      success: Bien añadido.
+    destroy:
+      success: Bien eliminado.
+    edit:
+      destroy: Eliminar bien
+      destroy_confirm: "¿Eliminar «%{name}»? No se puede deshacer."
+      destroy_help: El préstamo vinculado no se toca.
+      title: Editar bien
+    form:
+      cancel: Cancelar
+      loan_help: Opcional. La deuda ya cuenta en los pasivos; aquí solo sirve para ver el neto del bien.
+      no_loan: Sin préstamo
+      no_usage: Sin indicar
+      submit: Guardar bien
+    index:
+      empty: Da de alta tu casa, el coche u otras cosas de valor para que cuenten en tu patrimonio.
+      empty_title: Aún no hay bienes
+      new: Nuevo bien
+    net_line: 'Neto: %{net} con %{loan}'
+    new:
+      intro: Algo de valor que tienes y que cuenta en tu patrimonio.
+      title: Nuevo bien
+    no_value: Sin valor
+    show:
+      back: "← Bienes"
+      current_value: Valor actual
+      edit: Editar bien
+      from_purchase: precio de compra
+      loan: Préstamo vinculado
+      net: Neto del bien
+      net_help: Valor menos la deuda pendiente. Es informativo; en el patrimonio, la deuda cuenta una sola vez, en los pasivos.
+      no_value_help: Cuenta como 0 en el patrimonio.
+    update:
+      success: Bien guardado.
+    usages:
+      luxury: Lujo
+      personal: Personal
+      productive: Productivo
