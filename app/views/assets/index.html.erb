@@ -1,0 +1,17 @@
+<%# Bienes del hogar (US-0505): galería con valor actual y neto %>
+<section class="min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-6 dark:bg-slate-900">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t("navigation.net_worth") %></h1>
+    <%= render ButtonComponent.new(href: new_net_worth_asset_path) do %><%= t(".new") %><% end %>
+  </div>
+  <%= net_worth_tabs(:assets) %>
+
+  <% if @summaries.any? %>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <%= render partial: "assets/summary", collection: @summaries, as: :summary %>
+    </ul>
+  <% else %>
+    <%= render EmptyStateComponent.new(icon: "⌂", title: t(".empty_title"), text: t(".empty"),
+                                       action_label: t(".new"), action_href: new_net_worth_asset_path) %>
+  <% end %>
+</section>

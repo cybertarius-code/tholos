@@ -22,8 +22,8 @@ module InvestmentsHelper
     tag.span("#{sign}#{percent} %", class: class_names("tabular-nums", roi.positive? ? "text-income" : (roi.negative? ? "text-expense" : "text-ink")))
   end
 
-  # Pestañas de Patrimonio (PRD-F5 §6). Resumen y Bienes llegan en IT-14
-  NET_WORTH_TABS = { investments: :holdings_path, securities: :securities_path }.freeze
+  # Pestañas de Patrimonio (PRD-F5 §6). El resumen llega en US-0507
+  NET_WORTH_TABS = { investments: :holdings_path, assets: :net_worth_assets_path, securities: :securities_path }.freeze
 
   def net_worth_tabs(current)
     tag.nav(aria: { label: t("holdings.tabs.label") }, class: "mt-4 flex border-b border-line") do

@@ -92,6 +92,7 @@ es:
     statuses:
       closed: Cerrada
     tabs:
+      assets: Bienes
       investments: Inversiones
       label: Secciones de patrimonio
       securities: Valores

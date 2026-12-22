@@ -92,6 +92,7 @@ en:
     statuses:
       closed: Closed
     tabs:
+      assets: Assets
       investments: Investments
       label: Net worth sections
       securities: Securities
