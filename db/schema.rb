@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -143,6 +143,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_200000) do
     t.index ["goal_id", "date"], name: "index_contributions_on_goal_id_and_date"
     t.index ["transaction_id"], name: "index_contributions_on_transaction_id", unique: true
     t.check_constraint "amount_cents <> 0", name: "contributions_importe_no_cero"
+  end
+
+  create_table "exchange_rates", force: :cascade do |t|
+    t.string "currency", limit: 3, null: false
+    t.date "date", null: false
+    t.decimal "rate", precision: 18, scale: 8, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["currency", "date"], name: "index_exchange_rates_on_currency_and_date", unique: true
+    t.check_constraint "rate > 0::numeric", name: "exchange_rates_rate_positivo"
   end
 
   create_table "goal_tasks", force: :cascade do |t|

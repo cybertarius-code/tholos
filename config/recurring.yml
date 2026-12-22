@@ -18,6 +18,10 @@ production:
   snapshot_net_worth:
     class: NetWorth::SnapshotJob
     schedule: every month on the 1st at 2am Europe/Madrid
+  # US-0606: tipos de cambio del BCE, que los publica hacia las 16:00
+  import_exchange_rates:
+    class: ExchangeRates::ImportJob
+    schedule: every day at 5pm Europe/Madrid
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12
