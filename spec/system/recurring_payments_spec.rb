@@ -26,7 +26,10 @@ RSpec.describe "Recurring payments", type: :system do
     expect(page).to have_current_path(new_recurring_payment_path)
   end
 
+  # La antelación por defecto es de 7 días: con la fecha fija, el 05/12 cae
+  # dentro (se genera al guardar) y el 27/12 fuera, se ejecute cuando se ejecute
   it "da de alta una suscripción mensual (US-0201)" do
+    travel_to Date.new(2026, 12, 4)
     open_form
     choose "Gasto", allow_label_click: true
     fill_in "Nombre", with: "Netflix"
@@ -48,6 +51,7 @@ RSpec.describe "Recurring payments", type: :system do
   end
 
   it "da de alta la nómina: solo ofrece categorías de ingreso" do
+    travel_to Date.new(2026, 12, 4)
     open_form
     choose "Ingreso", allow_label_click: true
     category = find_field("Categoría")
