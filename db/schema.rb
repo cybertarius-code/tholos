@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -275,6 +275,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.check_constraint "status::text = ANY (ARRAY['todo'::character varying, 'done'::character varying, 'discarded'::character varying]::text[])", name: "milestones_status_check"
   end
 
+  create_table "net_worth_lines", force: :cascade do |t|
+    t.bigint "net_worth_snapshot_id", null: false
+    t.string "item_type", null: false
+    t.bigint "item_id", null: false
+    t.string "label", null: false
+    t.string "classification", null: false
+    t.bigint "amount_cents", null: false
+    t.index ["net_worth_snapshot_id"], name: "index_net_worth_lines_on_net_worth_snapshot_id"
+    t.check_constraint "classification::text = ANY (ARRAY['cash'::character varying, 'investments'::character varying, 'assets'::character varying, 'liabilities'::character varying]::text[])", name: "net_worth_lines_classification_check"
+    t.check_constraint "item_type::text = ANY (ARRAY['Account'::character varying, 'Holding'::character varying, 'Asset'::character varying]::text[])", name: "net_worth_lines_item_type_check"
+  end
+
+  create_table "net_worth_snapshots", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.date "date", null: false
+    t.string "currency", limit: 3, null: false
+    t.bigint "assets_cents", null: false
+    t.bigint "liabilities_cents", null: false
+    t.bigint "net_worth_cents", null: false
+    t.string "source", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "date"], name: "index_net_worth_snapshots_on_household_id_and_date", unique: true
+    t.check_constraint "assets_cents >= 0 AND liabilities_cents >= 0", name: "net_worth_snapshots_no_negativos"
+    t.check_constraint "net_worth_cents = (assets_cents - liabilities_cents)", name: "net_worth_snapshots_neto_cuadra"
+    t.check_constraint "source::text = ANY (ARRAY['auto'::character varying, 'manual'::character varying]::text[])", name: "net_worth_snapshots_source_check"
+  end
+
   create_table "prices", force: :cascade do |t|
     t.bigint "security_id", null: false
     t.date "date", null: false
@@ -488,6 +516,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
   add_foreign_key "memberships", "households"
   add_foreign_key "memberships", "users"
   add_foreign_key "milestones", "goals", on_delete: :cascade
+  add_foreign_key "net_worth_lines", "net_worth_snapshots", on_delete: :cascade
+  add_foreign_key "net_worth_snapshots", "households"
   add_foreign_key "prices", "securities", on_delete: :restrict
   add_foreign_key "recurring_payment_skips", "recurring_payments", on_delete: :cascade
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_account_currency_fk", on_delete: :restrict

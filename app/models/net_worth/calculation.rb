@@ -33,6 +33,17 @@ class NetWorth::Calculation
     totals.values.sum
   end
 
+  # Activos y pasivos en positivo, como los guarda un snapshot: activos −
+  # pasivos = patrimonio. Un descubierto que deje los activos en negativo cuenta
+  # como pasivo, y una tarjeta con saldo a favor, como activo.
+  def assets_cents
+    [ gross_assets_cents, 0 ].max + [ totals["liabilities"], 0 ].max
+  end
+
+  def liabilities_cents
+    assets_cents - net_worth_cents
+  end
+
   def lines_for(classification)
     lines.select { |line| line.classification == classification }
   end
@@ -47,6 +58,10 @@ class NetWorth::Calculation
   end
 
   private
+    def gross_assets_cents
+      totals.except("liabilities").values.sum
+    end
+
     def account_lines
       open = @accounts.select { |account| account.open? && account.opening_date <= on }
       balances = Account.balances_for(open, on: on)

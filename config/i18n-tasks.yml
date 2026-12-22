@@ -80,7 +80,7 @@ ignore_unused:
   - "securities.kinds.*"
   - "assets.{categories,usages}.*"
   - "holdings.tabs.*"
-  - "net_worth.{classifications,exclusions,unvalued}.*"
+  - "net_worth.{classifications,exclusions,unvalued,sources,figures}.*"
   - "trades.{kinds,movement_payee}.*"
   - "trades.create.success.*"
   - "holdings.show.{quantity,average_cost,cost,market_value,unrealized_gain,realized_gain}"

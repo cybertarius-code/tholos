@@ -1,0 +1,13 @@
+<%# Variación frente al último snapshot y "Registrar patrimonio" (US-0508).
+    Locals: net_worth, previous (snapshot anterior a hoy o nil) %>
+<div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+  <% if previous %>
+    <p class="text-sm text-slate-600 dark:text-slate-400" data-figure="variation"><%= net_worth_variation(net_worth, previous) %></p>
+  <% end %>
+  <div class="flex flex-wrap items-center gap-4">
+    <%= form_with url: net_worth_capture_path, method: :post do %>
+      <%= render ButtonComponent.new(type: "submit") do %><%= t("net_worth.show.register") %><% end %>
+    <% end %>
+    <%= link_to t("net_worth.show.history"), net_worth_snapshots_path, class: "text-sm text-accent underline hover:no-underline" %>
+  </div>
+</div>

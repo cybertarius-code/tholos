@@ -1,6 +1,30 @@
 ---
 en:
+  activerecord:
+    attributes:
+      net_worth_snapshot:
+        assets: Assets
+        date: Date
+        liabilities: Liabilities
+    errors:
+      models:
+        net_worth_snapshot:
+          attributes:
+            assets:
+              negative: cannot be negative
+            date:
+              in_the_future: cannot be in the future
+              taken: already has a net worth recorded with its breakdown
+            liabilities:
+              negative: must be positive, as what you owe
+    models:
+      net_worth_snapshot:
+        one: Recorded net worth
+        other: Recorded net worths
   net_worth:
+    captures:
+      create:
+        success: Today's net worth recorded.
     classifications:
       assets: Assets
       cash: Cash and accounts
@@ -9,18 +33,58 @@ en:
     exclusions:
       currency: In %{currency}, not converted until F6
       setting: Set not to count
+    figures:
+      assets: Assets
+      liabilities: Liabilities
+      net_worth: Net worth
     outside: Outside net worth
+    recalculations:
+      create:
+        success: Net worth recalculated.
     show:
       breakdown: Breakdown
       empty: Add your accounts, investments and assets to see how much you have and where it comes from.
       empty_title: No net worth to calculate yet
       excluded: Outside your net worth
       excluded_help: Net worth only adds what is included and in %{currency}.
+      history: View history
       net_worth: Net worth
       new_account: New account
+      register: Record net worth
+      since: since %{date}
       unvalued:
         one: One item without a price or value counts as 0.
         other: "%{count} items without a price or value count as 0."
+    snapshots:
+      create:
+        success: Net worth saved.
+      destroy:
+        success: Record deleted.
+      index:
+        back: "← Net worth"
+        empty: Nothing saved yet. On the 1st of each month the previous month's closing is saved automatically.
+        intro: Each month's closing, saved on the 1st, and what you record by hand.
+        new: Add a past month
+        title: Net worth history
+      new:
+        assets_help: Everything you had, in %{currency}.
+        cancel: Cancel
+        intro: To bring in your history with totals only, without a breakdown. If that date already has totals, they are corrected.
+        liabilities_help: What you owed, as a positive amount. Empty if nothing.
+        submit: Save
+        title: Net worth on a past date
+      show:
+        back: "← History"
+        destroy: Delete record
+        destroy_confirm: Delete this recorded net worth? This cannot be undone.
+        recalculate: Recalculate
+        recalculate_confirm: Recalculate this net worth with today's data? It replaces the saved one.
+        recalculate_help: Useful if you cleared transactions or added prices for those dates after the closing.
+        title: Net worth on %{date}
+        totals_only: It only has the totals, without a breakdown.
+    sources:
+      auto: Automatic
+      manual: Manual
     unvalued:
       asset: No value
       holding: No price

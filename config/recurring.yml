@@ -14,6 +14,10 @@ production:
   generate_recurring_payments:
     class: RecurringPayments::GenerateJob
     schedule: every day at 6am Europe/Madrid
+  # US-0508: el patrimonio del cierre del mes anterior
+  snapshot_net_worth:
+    class: NetWorth::SnapshotJob
+    schedule: every month on the 1st at 2am Europe/Madrid
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

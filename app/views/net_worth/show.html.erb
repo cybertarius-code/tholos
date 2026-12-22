@@ -13,6 +13,7 @@
       <p class="text-4xl font-semibold tabular-nums <%= @net_worth.net_worth_cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>" data-figure="net_worth">
         <%= net_worth_money(@net_worth.net_worth_cents, currency) %>
       </p>
+      <%= render "registration", net_worth: @net_worth, previous: @previous %>
     </div>
 
     <dl class="mt-6 grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
