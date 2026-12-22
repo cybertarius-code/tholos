@@ -78,15 +78,6 @@ RSpec.describe Transfer do
       expect_nothing_saved
     end
 
-    it "rechaza cuentas de monedas distintas (F1)" do
-      dollars = create(:account, household: household, currency: "USD")
-      transfer = form(to: dollars)
-
-      expect(transfer.save).to be(false)
-      expect(transfer.errors).to be_added(:to_account_id, :currency_mismatch)
-      expect_nothing_saved
-    end
-
     it "rechaza una cuenta cerrada como origen o como destino" do
       closed = create(:account, :closed, household: household)
 
@@ -121,6 +112,79 @@ RSpec.describe Transfer do
       expect(form(amount_input: "1.234,56").tap(&:save!).inflow.amount_cents).to eq(123_456)
       expect(form(amount_input: "-5").tap(&:save!).outflow.amount_cents).to eq(-500)
       expect(form(amount_input: "abc").tap(&:validate).errors).to be_added(:amount, :not_a_number)
+    end
+  end
+
+  # US-0611, ADR-0021: un importe por lado, los dos reales
+  describe "entre monedas" do
+    let(:dollars) { create(:account, household: household, name: "Sabadell USD", currency: "USD", opening_balance_cents: 200_000) }
+
+    it "cada lado guarda su importe y su moneda, con el cambio aplicado, y no cuenta como ingreso ni gasto" do
+      transfer = record(from: dollars, to: checking, amount_cents: 100_000, to_amount_cents: 93_000)
+
+      expect(transfer.outflow).to have_attributes(account_id: dollars.id, amount_cents: -100_000, currency: "USD")
+      expect(transfer.inflow).to have_attributes(account_id: checking.id, amount_cents: 93_000, currency: "EUR")
+      expect(transfer.rate).to eq(BigDecimal("0.93"))
+      expect(dollars.balance_cents(on: date)).to eq(100_000)
+      expect(checking.balance_cents(on: date)).to eq(193_000)
+      expect(Transaction.income_and_expense).to be_empty
+    end
+
+    it "en el otro sentido, el importe es lo que sale en euros" do
+      transfer = form(from: checking, to: dollars, amount_input: "93", to_amount_input: "-100,00").tap(&:save!)
+
+      expect(transfer.legs.map { |leg| [ leg.currency, leg.amount_cents ] }).to contain_exactly([ "EUR", -9_300 ], [ "USD", 10_000 ])
+    end
+
+    it "sin un importe de llegada válido no guarda nada" do
+      { nil => :blank, "" => :blank, "abc" => :not_a_number, "0" => :must_be_positive }.each do |input, error|
+        transfer = form(from: dollars, to: checking, to_amount_input: input)
+        expect(transfer.save).to be(false)
+        expect(transfer.errors).to be_added(:to_amount, error)
+      end
+      expect(form(from: dollars, to: checking).tap(&:validate).errors).to be_added(:to_amount, :blank)
+      expect_nothing_saved
+    end
+
+    it "con la misma moneda, un segundo importe se ignora" do
+      expect(form(to_amount_input: "5").tap(&:save!).legs.map(&:amount_cents)).to contain_exactly(-30_000, 30_000)
+    end
+
+    describe "editar y borrar" do
+      let!(:transfer) { described_class.includes(:legs).find(record(from: dollars, to: checking, amount_cents: 100_000, to_amount_cents: 93_000).id) }
+
+      def amounts
+        Transaction.where(transfer_id: transfer.id).order(:amount_cents).pluck(:currency, :amount_cents)
+      end
+
+      it "cambia un importe sin tocar el otro" do
+        expect(transfer.update(amount_input: "1.010")).to be(true)
+        expect(amounts).to eq([ [ "USD", -101_000 ], [ "EUR", 93_000 ] ])
+        expect(transfer.update(to_amount_input: "931,50")).to be(true)
+        expect(amounts).to eq([ [ "USD", -101_000 ], [ "EUR", 93_150 ] ])
+      end
+
+      it "al pasar a cuentas de la misma moneda, los dos lados vuelven a ser opuestos" do
+        expect(transfer.update(from_account_id: savings.id, amount_input: "50")).to be(true)
+        expect(amounts).to eq([ [ "EUR", -5_000 ], [ "EUR", 5_000 ] ])
+      end
+
+      it "al invertir las cuentas pide otra vez el importe de llegada" do
+        expect(transfer.update(from_account_id: checking.id, to_account_id: dollars.id)).to be(false)
+        expect(transfer.errors).to be_added(:to_amount, :blank)
+      end
+
+      it "de la misma moneda a distinta, también lo pide" do
+        same = described_class.includes(:legs).find(record.id)
+        expect(same.update(to_account_id: dollars.id)).to be(false)
+        expect(same.errors).to be_added(:to_amount, :blank)
+      end
+
+      it "borrar un lado borra los dos" do
+        Transaction.find(transfer.inflow.id).destroy
+
+        expect_nothing_saved
+      end
     end
   end
 

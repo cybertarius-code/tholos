@@ -10,7 +10,7 @@
       <% elsif row.undecided? %>
         <%= render BadgeComponent.new(variant: :warning) do %><%= t("imports.row.undecided") %><% end %>
       <% end %>
-      <span class="ml-auto"><%= t("imports.row.balance") %> <%= render MoneyComponent.new(cents: row.balance_cents) %></span>
+      <span class="ml-auto"><%= t("imports.row.balance") %> <%= render MoneyComponent.new(cents: row.balance_cents, currency: import_currency(row)) %></span>
     </div>
 
     <% if row.commit_error %>
@@ -26,14 +26,14 @@
             <%= import_decision_label(row) %>
           </span>
         </span>
-        <span class="shrink-0 whitespace-nowrap"><%= render MoneyComponent.new(cents: row.amount_cents) %></span>
+        <span class="shrink-0 whitespace-nowrap"><%= render MoneyComponent.new(cents: row.amount_cents, currency: import_currency(row)) %></span>
       </div>
     <% else %>
       <% if row.errors.any? %>
         <p class="mt-1 text-sm text-error" role="alert"><%= row.errors.full_messages.to_sentence %></p>
       <% end %>
       <%= form_with model: row, url: import_row_path(row), method: :patch, namespace: dom_id(row),
-            class: "mt-2 grid grid-cols-2 items-end gap-2 md:grid-cols-[9rem_minmax(0,1fr)_7rem_minmax(0,14rem)_auto]" do |form| %>
+            data: { controller: "import-row" }, class: "mt-2 grid grid-cols-2 items-end gap-2 md:grid-cols-[9rem_minmax(0,1fr)_7rem_minmax(0,14rem)_auto]" do |form| %>
         <div>
           <%= form.label :date, t("imports.row.date"), class: "block text-xs text-slate-600 dark:text-slate-400" %>
           <%= form.date_field :date, required: true, class: "mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-ink" %>
@@ -43,13 +43,22 @@
           <%= form.text_field :concept, required: true, autocomplete: "off", class: "mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-ink" %>
         </div>
         <div>
-          <%= form.label :amount_input, t("imports.row.amount"), class: "block text-xs text-slate-600 dark:text-slate-400" %>
+          <%= form.label :amount_input, t("imports.row.amount_in", currency: import_currency(row)), class: "block text-xs text-slate-600 dark:text-slate-400" %>
           <%= form.text_field :amount_input, required: true, autocomplete: "off", class: "mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-right text-sm text-ink" %>
         </div>
         <div class="col-span-2 md:col-span-1">
           <%= form.label :decision, t("imports.row.decision"), class: "block text-xs text-slate-600 dark:text-slate-400" %>
-          <%= form.select :decision, import_decision_options(row), {}, class: "mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-ink" %>
+          <%= form.select :decision, import_decision_options(row), {}, data: { import_row_target: "decision", action: "import-row#change" }, class: "mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-sm text-ink" %>
         </div>
+        <%# Transferencia con una cuenta de otra moneda (US-0611) %>
+        <% cross = import_cross_currency?(row) %>
+        <%= tag.div class: "col-span-2 md:order-last md:col-span-5 md:justify-self-end", hidden: !cross, data: { import_row_target: "counter" } do %>
+          <%= form.label :counter_amount_input, class: "block text-xs text-slate-600 dark:text-slate-400" do %>
+            <%= t("imports.row.counter_amount") %> <span data-import-row-target="currency"></span>
+          <% end %>
+          <%= form.text_field :counter_amount_input, disabled: !cross, required: cross, inputmode: "decimal", autocomplete: "off", placeholder: "0,00",
+                class: "mt-1 block w-full rounded-md border border-line bg-surface px-2 py-1.5 text-right text-sm text-ink md:w-56" %>
+        <% end %>
         <%= render ButtonComponent.new(type: "submit", size: :small, variant: :secondary, class: "col-span-2 md:col-span-1") do %><%= t("imports.row.save") %><% end %>
       <% end %>
     <% end %>

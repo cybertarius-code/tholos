@@ -70,7 +70,7 @@ RSpec.describe "Quick movement", type: :request do
 
     get new_transfer_path, headers: modal
     from_select = response.body[%r{name="transfer\[from_account_id\]".*?</select>}m]
-    expect(from_select).to include(%(<option selected="selected" value="#{savings.id}">))
+    expect(from_select).to match(/<option[^>]* selected="selected" value="#{savings.id}">/)
   end
 
   it "una transferencia desde el modal también cierra y refresca" do

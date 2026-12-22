@@ -64,6 +64,54 @@ RSpec.describe Imports::Commit do
     end
   end
 
+  # US-0611: el extracto en USD tiene el mismo formato que el de euros
+  describe "la cuenta en USD y después la de euros" do
+    let(:dollars) { create(:account, household: household, name: "Sabadell USD", currency: "USD", opening_balance_cents: 100_000, opening_date: Date.new(2026, 1, 1)) }
+
+    def import_dollars
+      import = stage(dollars, "sabadell_traspaso.txt")
+      transfer_row, purchase = rows_of(import)
+      transfer_row.update!(decision: "transfer:#{savings.id}", counter_amount_input: "279")
+      purchase.update!(decision: pharmacy.id.to_s)
+      import
+    end
+
+    it "cada lado con su importe; la compra, en USD" do
+      expect(described_class.call(import_dollars)).to have_attributes(created: 3, failed_line: nil)
+
+      transfer = Transfer.includes(:legs).last
+      expect(transfer.outflow).to have_attributes(account_id: dollars.id, amount_cents: -30_000, currency: "USD", import_ref: be_present)
+      expect(transfer.inflow).to have_attributes(account_id: savings.id, amount_cents: 27_900, currency: "EUR", import_ref: nil)
+      expect(Transaction.find_by!(category_id: pharmacy.id).currency).to eq("USD")
+    end
+
+    it "una fila positiva: llega el importe del extracto y sale el indicado" do
+      import = stage(savings, "sabadell_ahorro.txt")
+      rows_of(import).first.update!(decision: "transfer:#{dollars.id}", counter_amount_input: "325,40")
+
+      described_class.call(import)
+
+      transfer = Transfer.includes(:legs).last
+      expect(transfer.outflow).to have_attributes(account_id: dollars.id, amount_cents: -32_540)
+      expect(transfer.inflow).to have_attributes(account_id: savings.id, amount_cents: 30_000, import_ref: be_present)
+    end
+
+    it "la llegada se enlaza como ya registrado, y reimportar los dos extractos no duplica nada" do
+      import = import_dollars
+      transfer_row = rows_of(import).first
+      transfer_row.update!(counter_amount_input: "300") # lo que dice el extracto del ahorro
+      described_class.call(import)
+      inflow = Transfer.includes(:legs).last.inflow
+
+      euros = stage(savings, "sabadell_ahorro.txt")
+      rows_of(euros).first.update!(decision: "recorded:#{inflow.id}")
+      expect { described_class.call(euros) }.not_to change(Transaction, :count)
+
+      again = [ stage(dollars, "sabadell_traspaso.txt"), stage(savings, "sabadell_ahorro.txt") ]
+      expect(again.flat_map { |staged| rows_of(staged).map(&:proposal) }.uniq).to eq([ "duplicate" ])
+    end
+  end
+
   describe "ya registrado" do
     it "no crea nada y da la huella al lado de entrada; al reimportar, la fila sale duplicada" do
       described_class.call(import_checking.first)

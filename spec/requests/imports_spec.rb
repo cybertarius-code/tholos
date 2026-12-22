@@ -128,9 +128,9 @@ RSpec.describe "Imports", type: :request do
       Nokogiri::HTML(response.body).css("turbo-frame#import_row_#{row.id} select option").to_h { |option| [ option["value"], option.text ] }
     end
 
-    it "la transferencia solo ofrece cuentas activas del hogar, de la misma moneda y distintas de la importada" do
+    it "la transferencia solo ofrece cuentas activas del hogar distintas de la importada, con su moneda si es otra" do
       savings = create(:account, household: household, name: "Ahorro")
-      create(:account, household: household, name: "Cuenta en dólares", currency: "USD")
+      dollars = create(:account, household: household, name: "Cuenta en dólares", currency: "USD")
       create(:account, :closed, household: household, name: "Cerrada")
       create(:account, name: "De otro hogar")
       upload("sabadell_traspaso.txt")
@@ -140,8 +140,50 @@ RSpec.describe "Imports", type: :request do
 
       options = options_for(rows_of(import).first)
       transfer_options = options.select { |value, _| value.start_with?("transfer:") }
-      expect(transfer_options).to eq("transfer:#{savings.id}" => "Ahorro")
+      expect(transfer_options).to eq("transfer:#{savings.id}" => "Ahorro", "transfer:#{dollars.id}" => "Cuenta en dólares (USD)")
       expect(response.body).to include("Transferencia a")
+    end
+
+    it "una cuenta en USD enseña su moneda, y la transferencia a euros pide el importe que llegó (US-0611)" do
+      savings = create(:account, household: household, name: "Ahorro")
+      dollars = create(:account, household: household, name: "Sabadell USD", currency: "USD", opening_date: Date.new(2026, 1, 1))
+      get new_account_import_path(dollars)
+      expect(response.body).to include(I18n.t("imports.new.currency", currency: "USD"))
+      upload("sabadell_traspaso.txt", to: dollars)
+      import = Import.last
+      row = rows_of(import).first
+      get account_import_path(dollars, import)
+      expect(response.body).to include("700,00 $").and include("Importe (USD)")
+
+      patch import_row_path(row), params: { import_row: { decision: "transfer:#{savings.id}" } }
+      expect(response).to have_http_status(:unprocessable_content)
+      field = Nokogiri::HTML(response.body).at_css("[name='import_row[counter_amount_input]']")
+      expect(field["disabled"]).to be_nil
+      expect(field.parent["hidden"]).to be_nil
+      post import_commit_path(import)
+      expect(Transaction.count).to eq(0)
+
+      patch import_row_path(row), params: { import_row: { decision: "transfer:#{savings.id}", counter_amount_input: "279" } }
+      expect(response).to have_http_status(:ok)
+      expect(row.reload.counter_amount_cents).to eq(27_900)
+    end
+
+    it "revisar un extracto no hace una consulta por fila, tampoco con transferencias entre monedas" do
+      dollars = create(:account, household: household, currency: "USD")
+      upload("sabadell_traspaso.txt")
+      import = Import.last
+      queries = lambda do
+        count = 0
+        ActiveSupport::Notifications.subscribed(->(*, payload) { count += 1 unless payload[:name].in?(%w[ SCHEMA TRANSACTION ]) }, "sql.active_record") do
+          get account_import_path(account, import)
+        end
+        count
+      end
+      rows_of(import).first.update_columns(counter_account_id: dollars.id, counter_amount_cents: 1)
+      one = queries.call
+      rows_of(import).each { |row| row.update_columns(counter_account_id: dollars.id, counter_amount_cents: 1) }
+
+      expect(queries.call).to be <= one
     end
 
     it "ya registrado solo ofrece movimientos de esta cuenta con el mismo importe, sin huella y a ± 7 días" do

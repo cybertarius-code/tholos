@@ -2,7 +2,8 @@ require "rails_helper"
 
 # Invariante del libro mayor (ADR-0014): en un periodo,
 #   Δ saldo total de todas las cuentas = ingresos − gastos + ajustes
-# porque una transferencia suma cero dentro del hogar. Los importes llevan
+# porque una transferencia suma cero dentro del hogar. Solo vale con una moneda:
+# entre monedas, cada lado lleva su importe (US-0611, ADR-0021). Los importes llevan
 # signo, así que "ingresos − gastos" es la suma de los movimientos que no son
 # transferencia ni ajuste (una devolución en una categoría de gasto resta gasto).
 RSpec.describe "Invariante del libro mayor (ADR-0014)" do
@@ -61,6 +62,16 @@ RSpec.describe "Invariante del libro mayor (ADR-0014)" do
 
     assert_invariant
     expect(Transaction.where.not(transfer_id: nil).where(date: from..to).sum(:amount_cents)).to eq(0)
+  end
+
+  it "entre monedas, los dos lados no suman cero: cada cuenta cuadra en la suya" do
+    dollars = create(:account, household: household, currency: "USD", opening_balance_cents: 100_000)
+    transfer = Transfer.record!(household: household, from: dollars, to: checking, amount_cents: 100_000, to_amount_cents: 93_000, date: from)
+
+    expect(transfer.legs.sum(&:amount_cents)).to eq(-7_000)
+    expect(dollars.balance_cents(on: to)).to eq(0)
+    expect(checking.balance_cents(on: to)).to eq(243_000)
+    expect(income_minus_expenses).to eq(0)
   end
 
   it "se cumple con movimientos aleatorios" do

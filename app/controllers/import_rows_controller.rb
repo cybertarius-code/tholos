@@ -12,6 +12,6 @@ class ImportRowsController < ApplicationController
 
   private
     def row_params
-      params.expect(import_row: %i[ date amount_input concept decision ])
+      params.expect(import_row: %i[ date amount_input concept decision counter_amount_input ])
     end
 end
