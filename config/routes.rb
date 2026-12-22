@@ -26,6 +26,12 @@ Rails.application.routes.draw do
   # Patrimonio (PRD-F5): el resumen (US-0507) y sus pestañas
   get "patrimonio", to: "net_worth#show", as: :net_worth
   scope "patrimonio" do
+    # Snapshots (US-0508): "Registrar patrimonio" y el histórico
+    resource :net_worth_capture, path: "registro", controller: "net_worth/captures", only: :create
+    resources :net_worth_snapshots, path: "historico", controller: "net_worth/snapshots", path_names: { new: "nuevo" },
+      only: %i[ index show new create destroy ] do
+      resource :recalculation, path: "recalculo", controller: "net_worth/recalculations", only: :create
+    end
     resources :securities, path: "valores", path_names: { new: "nuevo", edit: "editar" } do
       # Precios manuales con fecha (US-0504)
       resources :prices, only: %i[ create destroy ], path: "precios", module: :securities

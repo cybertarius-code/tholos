@@ -1,0 +1,55 @@
+<%# Detalle de un snapshot (US-0508): totales y su desglose guardado %>
+<% currency = @snapshot.currency %>
+<section class="min-w-0 rounded-xl border border-line bg-surface p-4 sm:p-6 dark:bg-slate-900">
+  <p><%= link_to t(".back"), net_worth_snapshots_path, class: "text-sm text-accent underline hover:no-underline" %></p>
+  <h1 class="mt-2 flex flex-wrap items-center gap-2 text-2xl font-semibold text-ink dark:text-slate-100">
+    <%= t(".title", date: l(@snapshot.date, format: :short)) %>
+    <%= render(BadgeComponent.new) { t("net_worth.sources.#{@snapshot.source}") } %>
+  </h1>
+
+  <dl class="mt-6 grid gap-2 sm:grid-cols-3 sm:gap-4">
+    <% { net_worth: @snapshot.net_worth_cents, assets: @snapshot.assets_cents, liabilities: @snapshot.liabilities_cents }.each do |figure, cents| %>
+      <div class="rounded-lg border border-line p-4">
+        <dt class="text-sm text-slate-600 dark:text-slate-400"><%= t("net_worth.figures.#{figure}") %></dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums <%= cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>" data-figure="<%= figure %>"><%= net_worth_money(cents, currency) %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <% if @lines.any? %>
+    <div class="mt-8 grid items-start gap-x-8 gap-y-6 lg:grid-cols-2">
+      <% NetWorth::CLASSIFICATIONS.each do |classification| %>
+        <% next unless (lines = @lines[classification]) %>
+        <section aria-labelledby="snapshot-<%= classification %>" data-breakdown="<%= classification %>">
+          <h2 id="snapshot-<%= classification %>" class="flex justify-between gap-3 border-b border-line pb-2 text-sm font-medium text-slate-600 dark:text-slate-400">
+            <span><%= t("net_worth.classifications.#{classification}") %></span>
+            <span class="tabular-nums"><%= net_worth_money(lines.sum(&:amount_cents), currency) %></span>
+          </h2>
+          <ul class="divide-y divide-line">
+            <% lines.each do |line| %>
+              <li class="flex items-center justify-between gap-3 py-2.5 text-sm text-ink dark:text-slate-100">
+                <span class="min-w-0 break-words"><%= line.label %></span>
+                <span class="shrink-0 tabular-nums"><%= net_worth_money(line.amount_cents, currency) %></span>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="mt-6 text-sm text-slate-600 dark:text-slate-400"><%= t(".totals_only") %></p>
+  <% end %>
+
+  <div class="mt-8">
+    <% if @snapshot.auto? %>
+      <%= form_with url: net_worth_snapshot_recalculation_path(@snapshot), method: :post, data: { turbo_confirm: t(".recalculate_confirm") } do %>
+        <%= render ButtonComponent.new(variant: :secondary, type: "submit") do %><%= t(".recalculate") %><% end %>
+      <% end %>
+      <p class="mt-2 text-xs text-slate-600 dark:text-slate-400"><%= t(".recalculate_help") %></p>
+    <% else %>
+      <%= button_to t(".destroy"), net_worth_snapshot_path(@snapshot), method: :delete,
+            form: { data: { turbo_confirm: t(".destroy_confirm") } },
+            class: "text-sm font-medium text-error underline underline-offset-4 hover:no-underline" %>
+    <% end %>
+  </div>
+</section>
