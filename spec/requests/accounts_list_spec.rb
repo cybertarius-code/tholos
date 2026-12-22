@@ -15,10 +15,11 @@ RSpec.describe "Lista y detalle de cuentas (US-0102)", type: :request do
   end
 
   describe "GET /cuentas" do
-    it "agrupa en 'Efectivo y bancos' y 'Tarjetas y préstamos'; inversión y otras van con los bancos" do
+    it "agrupa en 'Efectivo y bancos' (también otras), 'Inversiones' (US-0507) y 'Tarjetas y préstamos'" do
       create(:account, household: household, name: "Corriente")
       create(:account, household: household, name: "Ahorro", kind: "savings")
       create(:account, household: household, name: "Fondo", kind: "investment")
+      create(:account, household: household, name: "Prestado a Ana", kind: "other")
       create(:account, :credit_card, household: household, name: "Visa")
       create(:account, household: household, name: "Hipoteca", kind: "loan")
 
@@ -26,7 +27,9 @@ RSpec.describe "Lista y detalle de cuentas (US-0102)", type: :request do
 
       expect(page.at_css("#group-cash_and_banks").text).to eq("Efectivo y bancos")
       expect(page.at_css("#group-cards_and_loans").text).to eq("Tarjetas y préstamos")
-      expect(names_in("section[aria-labelledby='group-cash_and_banks']")).to contain_exactly("Corriente", "Ahorro", "Fondo")
+      expect(names_in("section[aria-labelledby='group-cash_and_banks']")).to contain_exactly("Corriente", "Ahorro", "Prestado a Ana")
+      expect(names_in("section[aria-labelledby='group-investments']")).to eq([ "Fondo" ])
+      expect(page.css("h2[id^='group-']").map(&:text)).to eq([ "Efectivo y bancos", "Inversiones", "Tarjetas y préstamos" ])
       expect(names_in("section[aria-labelledby='group-cards_and_loans']")).to contain_exactly("Visa", "Hipoteca")
     end
 

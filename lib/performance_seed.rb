@@ -64,6 +64,7 @@ class PerformanceSeed
     end.tap do
       create_goals
       create_investments
+      create_assets
     end
   end
 
@@ -71,6 +72,10 @@ class PerformanceSeed
   # compras mensuales de dos años, alguna venta y un precio por mes. Una
   # posición queda cerrada. Solo si el hogar aún no tiene valores.
   SECURITIES = 12
+
+  # Bienes (US-0505): el primero, con el préstamo del coche; todos con una
+  # valoración al mes durante dos años. Solo si el hogar aún no tiene bienes.
+  ASSETS = 10
 
   # Metas y huchas (US-0410): con cuenta, con aportaciones y huchas con dos
   # años de aportaciones mensuales. Solo si el hogar aún no tiene metas.
@@ -153,6 +158,22 @@ class PerformanceSeed
         trades << [ "sell", today, left, 100_000 ]
       end
       [ prices, trades ]
+    end
+
+    def create_assets
+      return if Asset.exists?(household_id: @household.id)
+
+      loan = Account.find_by!(household_id: @household.id, name: "Préstamo coche")
+      ASSETS.times do |index|
+        value = 1_500_000 + (index * 400_000)
+        asset = Asset.create!(household: @household, name: "Bien #{index + 1}", category: Asset::CATEGORIES[index % Asset::CATEGORIES.size],
+                              purchased_on: today.prev_year(2), purchase_price_cents: value, currency: "EUR",
+                              loan_account_id: (loan.id if index.zero?))
+        Valuation.insert_all!((0..23).map do |month|
+          { asset_id: asset.id, date: today.prev_month(month).beginning_of_month, value_cents: value - (month * 5_000),
+            created_at: Time.current, updated_at: Time.current }
+        end)
+      end
     end
 
     def find_or_create_household

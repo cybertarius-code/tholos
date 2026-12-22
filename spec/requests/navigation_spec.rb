@@ -30,11 +30,10 @@ RSpec.describe "Navigation", type: :request do
     end
   end
 
-  it "net worth opens the investments until the summary exists (US-0503)" do
+  it "net worth opens its summary (US-0507)" do
     get net_worth_path
 
-    expect(response).to redirect_to(holdings_path)
-    follow_redirect!
+    expect(response).to have_http_status(:ok)
     expect(response.body).not_to include(I18n.t("coming_soon.title"))
   end
 

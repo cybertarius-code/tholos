@@ -83,9 +83,15 @@ class Account < ApplicationRecord
     opening_balance_cents + transactions.sum(:amount_cents)
   end
 
-  # Grupos de la lista (US-0102): por clasificación. investment y other son
-  # activos y van con "Efectivo y bancos" hasta F5.
-  GROUPS = { asset: :cash_and_banks, liability: :cards_and_loans }.freeze
+  # Grupos de la lista (US-0102), en orden. Las de inversión van aparte desde
+  # US-0507; other es un activo y va con "Efectivo y bancos".
+  GROUPS = %i[ cash_and_banks investments cards_and_loans ].freeze
+
+  def group
+    return :cards_and_loans if liability?
+
+    investment? ? :investments : :cash_and_banks
+  end
 
   # Totales por moneda, sin conversión hasta F6: { "EUR" => [actual, proyectado] }
   def self.totals_by_currency(accounts, balances)

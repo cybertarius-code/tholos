@@ -30,7 +30,7 @@ class Holding < ApplicationRecord
 
   # Abre o cierra según la cantidad que queda (sin cargar las operaciones)
   def refresh_status!
-    quantity = Trade.where(holding_id: id).sum(Arel.sql("CASE kind WHEN 'buy' THEN quantity ELSE -quantity END"))
+    quantity = Trade.where(holding_id: id).sum(Trade::SIGNED_QUANTITY)
     update_column(:status, quantity.zero? ? "closed" : "open")
   end
 end

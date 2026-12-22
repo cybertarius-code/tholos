@@ -1,0 +1,14 @@
+<%# Una partida del patrimonio, incluida o fuera de él (US-0507). Locals: line %>
+<li class="flex items-center justify-between gap-3 py-2.5 text-sm">
+  <span class="min-w-0">
+    <%= link_to line.label, net_worth_item_path(line.item), class: "break-words font-medium text-ink underline-offset-2 hover:underline dark:text-slate-100" %>
+    <% if line.exclusion %>
+      <span class="block text-xs text-slate-600 dark:text-slate-400"><%= t("net_worth.exclusions.#{line.exclusion}", currency: line.currency) %></span>
+    <% end %>
+  </span>
+  <% if line.valued %>
+    <span class="shrink-0 tabular-nums <%= line.amount_cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>"><%= net_worth_money(line.amount_cents, line.currency) %></span>
+  <% else %>
+    <span class="shrink-0 text-warning"><%= t("net_worth.unvalued.#{line.item.model_name.i18n_key}") %></span>
+  <% end %>
+</li>
