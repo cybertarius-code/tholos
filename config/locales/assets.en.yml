@@ -5,6 +5,7 @@ en:
       asset:
         category: Category
         currency: Currency
+        include_in_net_worth: Include in net worth
         loan_account_id: Loan that finances it
         name: Name
         notes: Notes

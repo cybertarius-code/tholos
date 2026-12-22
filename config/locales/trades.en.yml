@@ -74,8 +74,11 @@ en:
       average_cost: Average cost
       cash_help: The amount of each trade is the cash that enters or leaves the account, fee included.
       cost: Total cost
+      exclude: Exclude from net worth
       fee: fee %{fee}
       gain: gain
+      include: Include in net worth
+      include_help: Only affects this holding. The account's cash is included or excluded when editing the account.
       market_value: Market value
       new_trade: Record trade
       no_price: 'No price recorded: the holding has no market value.'
@@ -97,6 +100,9 @@ en:
       label: Net worth sections
       securities: Securities
       summary: Summary
+    update:
+      excluded: The holding no longer counts in your net worth.
+      included: The holding counts in your net worth again.
   trades:
     create:
       success:

@@ -80,6 +80,18 @@ RSpec.describe "Assets", type: :request do
     expect(Account.exists?(loan.id)).to be(true)
   end
 
+  it "se excluye del patrimonio con la casilla del formulario (US-0510)" do
+    asset = create(:asset, household: household, name: "Coche")
+    get edit_net_worth_asset_path(asset)
+    expect(Nokogiri::HTML(response.body).at_css("input[type=checkbox][name='asset[include_in_net_worth]']")["checked"]).to be_present
+
+    patch net_worth_asset_path(asset), params: { asset: { include_in_net_worth: "0" } }
+    follow_redirect!
+    expect(response.body).to include(I18n.t("net_worth.outside"))
+    get net_worth_path
+    expect(Nokogiri::HTML(response.body).at_css("[data-excluded]").text.squish).to include("Coche Marcado para no contar 12.000,00 €")
+  end
+
   it "no da acceso a los bienes de otro hogar ni acepta su préstamo" do
     other = create(:asset)
     get net_worth_asset_path(other)

@@ -9,6 +9,7 @@ es:
     exclusions:
       currency: En %{currency}, sin conversión hasta F6
       setting: Marcado para no contar
+    outside: Fuera del patrimonio
     show:
       breakdown: Desglose
       empty: Crea tus cuentas, inversiones y bienes para ver cuánto tienes y de dónde viene.
