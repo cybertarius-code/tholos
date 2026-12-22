@@ -2,7 +2,7 @@
 # total, precio, valor de mercado, G/P y ROI (G/P / coste). Sin precio, la
 # posición sale "sin precio" y no tiene valor (PRD-F5 §5).
 class Holding::Summary
-  # Totales de una moneda, sin conversión hasta F6. Valor, G/P y ROI solo de
+  # Totales de una moneda, sin convertir. Valor, G/P y ROI solo de
   # las posiciones con precio (la vista enseña su coste, priced_cost_cents);
   # las demás se cuentan aparte.
   Totals = Data.define(:currency, :cost_cents, :value_cents, :gain_cents, :priced_cost_cents, :unpriced) do

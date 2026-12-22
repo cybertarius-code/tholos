@@ -23,6 +23,11 @@
     </div>
   <% end %>
 
+  <% if overview.converted_income.any? %>
+    <p role="note" class="mt-2 text-xs text-slate-600 dark:text-slate-400" data-converted-income>
+      <%= t("budgets.income_goal.converted", base: budget.currency, amounts: overview.converted_income.map { |currency, cents| money.call(cents, currency) }.to_sentence) %>
+    </p>
+  <% end %>
   <% if overview.other_currency_income.any? %>
     <p role="note" class="mt-2 text-xs text-slate-600 dark:text-slate-400">
       <%= t("budgets.income_goal.other_currencies", amounts: overview.other_currency_income.map { |currency, cents| money.call(cents, currency) }.to_sentence) %>

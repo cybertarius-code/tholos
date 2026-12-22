@@ -27,7 +27,7 @@ es:
           attributes:
             account_id:
               closed: está cerrada
-              currency_mismatch: debe estar en %{currency}, la moneda del valor (sin cambio de divisa hasta F6)
+              currency_mismatch: debe estar en %{currency}, la moneda del valor
               not_investment: debe ser una cuenta de inversión
             amount:
               negative: no puede ser negativo
@@ -55,7 +55,7 @@ es:
         gain: G/P
         holding: Posición
         value: Valor
-      currencies_note: Cada moneda va por separado; no se convierten hasta F6.
+      currencies_note: Cada moneda va por separado, sin convertir. En Patrimonio suman en la moneda base.
       empty: Registra tu primera compra para ver aquí la posición, su valor y su rentabilidad.
       empty_title: Aún no hay inversiones
       new_trade: Registrar operación

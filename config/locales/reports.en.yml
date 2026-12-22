@@ -2,9 +2,11 @@
 en:
   reports:
     adjustments: 'Adjustments in this period: %{amount}. They are neither income nor expense.'
+    converted_currencies: 'Includes amounts in another currency, converted to %{base} at each day''s ECB rate: %{amounts}.'
     csv:
       amount: Amount
       category: Category
+      converted_currency: Included and converted (%{currency})
       cumulative: Cumulative balance
       currency: Currency
       figure: Figure
@@ -21,7 +23,7 @@ en:
         income: Income
       group: Group
       month: Month
-      other_currency: Left out (%{currency})
+      other_currency: Left out, no exchange rate (%{currency})
       other_currency_totals: income %{income}; spending %{expense}
       savings_rate: Savings rate (%)
       share: "% of total"
@@ -54,7 +56,7 @@ en:
       variation_amount: "%{amount} vs %{month}"
       variation_none: No comparison with %{month}
       variation_points: "%{points} points vs %{month}"
-    other_currencies: 'Left out because they are in another currency (no conversion yet): %{amounts}.'
+    other_currencies: 'Left out because there is no exchange rate: %{amounts}.'
     other_currency: "%{currency}, income %{income} and spending %{expense}"
     table:
       amount: Amount

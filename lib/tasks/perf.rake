@@ -1,5 +1,5 @@
 namespace :perf do
-  desc "Hogar 'Rendimiento' con 8 cuentas y 10 000 movimientos para medir (US-0112). Idempotente; nunca en producción"
+  desc "Hogar 'Rendimiento' con 8 cuentas y 10 000 movimientos (más una en USD con 500) para medir (US-0112). Idempotente; nunca en producción"
   task seed: :environment do
     # Antes de tocar la BD (y antes de cargar nada más)
     abort "perf:seed no se ejecuta en producción" if Rails.env.production?

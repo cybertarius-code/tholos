@@ -40,7 +40,7 @@ en:
               present: is only used in expenses
             to_account_id:
               closed: is closed
-              currency_mismatch: has a different currency; transfers between currencies will come later
+              currency_mismatch: has a different currency; a recurring transfer goes between accounts in the same currency
               same_as_from: must be different from the source account
     models:
       recurring_payment:

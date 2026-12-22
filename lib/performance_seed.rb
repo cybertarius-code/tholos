@@ -65,6 +65,7 @@ class PerformanceSeed
       create_goals
       create_investments
       create_assets
+      create_dollars
       create_snapshots
     end
   end
@@ -175,6 +176,27 @@ class PerformanceSeed
             created_at: Time.current, updated_at: Time.current }
         end)
       end
+    end
+
+    # Una cuenta en USD con un 5 % de movimientos más y los tipos de tres años
+    # (US-0612). Los tipos son inventados y globales: solo se crean si no hay
+    # unos reales de esas fechas (bin/rails exchange_rates:backfill).
+    def create_dollars
+      return if Account.exists?(household_id: @household.id, currency: "USD")
+
+      account = Account.create!(household: @household, name: "Cuenta en USD", kind: "checking", currency: "USD",
+                                opening_balance_cents: 500_000, opening_date: start_date, position: ACCOUNTS.size)
+      rows = Array.new(total / 20) do |index|
+        income = (index % 10).zero?
+        category = (income ? income_categories : expense_categories).sample(random: @random)
+        movement(account, income ? cents(50_000, 300_000) : -cents(300, 15_000), category_id: category.id, payee: income ? "ACME Inc." : "GitHub")
+      end
+      Transaction.insert_all!(rows)
+
+      return if ExchangeRate.exists?(currency: "USD", date: ..start_date + 7)
+
+      dates = (start_date - 7..today).reject(&:on_weekend?)
+      ExchangeRate.insert_all(dates.map { |date| { currency: "USD", date: date, rate: BigDecimal(105 + @random.rand(10)) / 100 } })
     end
 
     # Cinco años de cierres mensuales con 30 partidas cada uno (US-0509)

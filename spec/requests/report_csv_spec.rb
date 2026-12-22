@@ -56,6 +56,20 @@ RSpec.describe "Report CSV", type: :request do
     expect(rows).to include([ "Gasto", "Esenciales", "Supermercado", nil, "1284,56", "98,5" ])
   end
 
+  it "lleva los importes convertidos, como la página, y dice cuánto incluye y cuánto queda fuera (US-0612)" do
+    create(:exchange_rate, currency: "USD", date: Date.new(2026, 11, 10), rate: "1.0690")
+    usd = create(:account, household: household, name: "USD", currency: "USD")
+    create(:transaction, account: usd, category: salary, amount_cents: 200_000, date: Date.new(2026, 11, 15))
+    create(:transaction, account: usd, category: groceries, amount_cents: -900, date: Date.new(2026, 11, 2))
+
+    get monthly_report_path("2026-11", format: :csv)
+
+    rows = parse(response.body.force_encoding("UTF-8"))
+    expect(rows).to include([ "Ingresos", "4370,91" ], [ "Gastos", "1254,56" ],
+                            [ "Incluido y convertido (USD)", "ingresos 2000,00; gastos 0,00" ],
+                            [ "Fuera del informe, sin tipo de cambio (USD)", "ingresos 0,00; gastos 9,00" ])
+  end
+
   it "solo lleva datos del hogar" do
     other = create(:account, name: "Ajena")
     create(:transaction, account: other, amount_cents: -999_999, date: Date.new(2026, 11, 3), payee: "Ajeno")

@@ -1,5 +1,5 @@
 # Presupuesto de un mes (PRD-F3 §5, US-0301): uno por hogar y mes, con el mes
-# siempre en día 1 y en la moneda base del hogar (sin conversión hasta F6).
+# siempre en día 1 y en la moneda base del hogar; lo de otras se convierte al sumar (US-0612).
 class Budget < ApplicationRecord
   include ConstraintViolationErrors
 

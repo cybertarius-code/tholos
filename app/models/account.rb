@@ -94,7 +94,7 @@ class Account < ApplicationRecord
     investment? ? :investments : :cash_and_banks
   end
 
-  # Totales por moneda, sin conversión hasta F6: { "EUR" => [actual, proyectado] }
+  # Totales por moneda, sin convertir: { "EUR" => [actual, proyectado] }
   def self.totals_by_currency(accounts, balances)
     accounts.group_by(&:currency).sort.to_h do |currency, in_currency|
       [ currency, in_currency.map { |account| balances.fetch(account.id) }.transpose.map(&:sum) ]

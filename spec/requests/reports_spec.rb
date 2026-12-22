@@ -46,6 +46,18 @@ RSpec.describe "Reports", type: :request do
     expect(body).to include(%(href="#{transactions_path(month: "2026-11", category_id: groceries.id)}"))
   end
 
+  it "enseña cuánto incluye convertido (US-0612)" do
+    create(:exchange_rate, currency: "USD", date: Date.new(2026, 11, 10), rate: "1.0690")
+    usd = create(:account, household: household, name: "USD", currency: "USD")
+    create(:transaction, account: usd, category: salary, amount_cents: 200_000, date: Date.new(2026, 11, 15))
+
+    get monthly_report_path("2026-11")
+
+    body = CGI.unescapeHTML(response.body)
+    expect(body).to include("1.870,91 €", "convertidos a EUR con el tipo del BCE de cada día: USD, ingresos 2.000,00 $ y gastos 0,00 $")
+    expect(body).not_to include("Fuera del informe")
+  end
+
   it "no enseña datos de otro hogar" do
     create(:transaction, account: create(:account), amount_cents: -9_999, date: Date.new(2026, 11, 3))
 

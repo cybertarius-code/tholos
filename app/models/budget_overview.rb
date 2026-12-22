@@ -4,8 +4,9 @@
 #
 # Real = movimientos conciliados o pendientes del mes (Transaction.actual), sin
 # transferencias ni ajustes, en la moneda del presupuesto y con signo: una
-# devolución resta del gasto (ADR-0014 H). Lo de otras monedas queda fuera,
-# con un aviso (sin conversión hasta F6).
+# devolución resta del gasto (ADR-0014 H). Lo de otras monedas se convierte con
+# el tipo de su día, igual que en los informes (US-0612); sin tipo, queda fuera
+# con un aviso.
 class BudgetOverview
   # line: la partida (nil en la fila de un padre con hijas); children: sus hijas
   Row = Data.define(:category, :line, :children, :spent_cents) do
@@ -103,7 +104,8 @@ class BudgetOverview
   # Un grupo de no presupuestados (US-0308): la categoría (nil = sin
   # categoría), si es un padre con hijas ("{Padre} (general)") y sus movimientos
   UnbudgetedGroup = Data.define(:category, :general, :movements) do
-    def spent_cents = -movements.sum(&:amount_cents)
+    # base_cents: el importe en la moneda del presupuesto
+    def spent_cents = -movements.sum(&:base_cents)
   end
 
   # Gastos reales del mes sin partida: su categoría no tiene partida, es un
@@ -112,7 +114,8 @@ class BudgetOverview
   def unbudgeted_groups
     @unbudgeted_groups ||= begin
       budgeted = lines.map(&:category_id)
-      movements = spending.where(currency: budget.currency)
+      base_cents = Arel.sql(ExchangeRate.base_cents_sql(budget.currency))
+      movements = spending.where(base_cents.not_eq(nil)).select("transactions.*", base_cents.as("base_cents"))
       movements = movements.where.not(category_id: budgeted).or(movements.where(category_id: nil)) if budgeted.any?
       parents = categories.reject(&:root?).map(&:parent_id).to_set
       # Las categorías ya están cargadas (todas las de gasto): sin includes
@@ -136,7 +139,7 @@ class BudgetOverview
   # Ingresos reales del mes en la moneda del presupuesto (US-0304): categorías
   # de ingreso, o sin categoría y en positivo, con signo (un ingreso negativo resta)
   def income_cents
-    @income_cents ||= incoming.where(currency: budget.currency).sum(:amount_cents)
+    income_totals.values.sum { |totals| totals.base.to_i }
   end
 
   # % del objetivo de ingresos, o nil sin objetivo (o con objetivo de 0 €)
@@ -147,17 +150,12 @@ class BudgetOverview
     Rational(income_cents * 100, goal)
   end
 
-  # Ingresos del mes en otras monedas, que no cuentan para el objetivo
-  def other_currency_income
-    @other_currency_income ||= incoming.where.not(currency: budget.currency).group("transactions.currency").sum(:amount_cents)
-      .reject { |_, cents| cents.zero? }
-  end
-
-  # Gasto del mes en otras monedas, que no entra: { "USD" => 12000 }
-  def other_currency_spend
-    @other_currency_spend ||= spending.where.not(currency: budget.currency).group("transactions.currency").sum(:amount_cents)
-      .transform_values(&:-@).reject { |_, cents| cents.zero? }
-  end
+  # Ingresos y gastos del mes en otras monedas, cada una en la suya: lo que está
+  # incluido y convertido, y lo que queda fuera por no tener tipo { "USD" => 12000 }
+  def converted_income = in_other_currencies(income_totals, &:original)
+  def other_currency_income = in_other_currencies(income_totals, &:missing)
+  def converted_spend = in_other_currencies(spend_totals, &:original)
+  def other_currency_spend = in_other_currencies(spend_totals, &:missing)
 
   # Para "Añadir partida": hojas de gasto activas sin partida este mes, por padre
   def available_categories
@@ -182,30 +180,57 @@ class BudgetOverview
     end
 
     def all_lines
-      @all_lines ||= BudgetLine.where(budget_id: budget.id).to_a
+      @all_lines ||= budget.lines.loaded? ? budget.lines.to_a : BudgetLine.where(budget_id: budget.id).to_a
     end
 
     def line_row(category, line)
       Row.new(category, line, [], spent_by_category.fetch(category.id, 0))
     end
 
-    # Gasto neto por categoría en la moneda del presupuesto, en una consulta
+    # Sumas de una moneda (ExchangeRate.totals_sql), con el signo del flujo
+    Totals = Data.define(:base, :original, :missing)
+
+    # { "EUR" => Totals, "USD" => Totals }, en una consulta
+    def income_totals
+      @income_totals ||= incoming.group("transactions.currency").pluck("transactions.currency", *ExchangeRate.totals_sql(budget.currency))
+        .to_h { |currency, *sums| [ currency, Totals.new(*sums) ] }
+    end
+
+    # Gasto neto por categoría y moneda, en una consulta: { [ id, "USD" ] => Totals }
+    def spend_by_category_and_currency
+      @spend_by_category_and_currency ||= spending.group("transactions.category_id", "transactions.currency")
+        .pluck("transactions.category_id", "transactions.currency", *ExchangeRate.totals_sql(budget.currency))
+        .to_h { |category_id, currency, *sums| [ [ category_id, currency ], Totals.new(*sums.map { |cents| cents && -cents }) ] }
+    end
+
+    def spend_totals
+      @spend_totals ||= spend_by_category_and_currency.group_by { |(_, currency), _| currency }.transform_values do |rows|
+        Totals.new(*%i[ base original missing ].map { |name| rows.sum { |_, totals| totals.public_send(name).to_i } })
+      end
+    end
+
+    def in_other_currencies(totals_by_currency, &amount)
+      totals_by_currency.except(budget.currency).transform_values(&amount).reject { |_, cents| cents.zero? }.sort.to_h
+    end
+
+    # Gasto neto por categoría en la moneda del presupuesto
     def spent_by_category
-      @spent_by_category ||= spending.where(currency: budget.currency).group("transactions.category_id").sum(:amount_cents)
-        .transform_values(&:-@)
+      @spent_by_category ||= spend_by_category_and_currency.each_with_object(Hash.new(0)) do |((category_id, _), totals), sums|
+        sums[category_id] += totals.base.to_i
+      end
     end
 
     # Movimientos de gasto reales del mes: categoría de gasto, o sin categoría y
     # en negativo (ADR-0014 H)
     def spending
-      Transaction.actual.income_and_expense
+      Transaction.actual.income_and_expense.with_exchange_rate
         .where(household_id: budget.household_id, date: budget.month_range)
         .left_joins(:category)
         .where("categories.kind = 'expense' OR (transactions.category_id IS NULL AND transactions.amount_cents < 0)")
     end
 
     def incoming
-      Transaction.actual.income_and_expense
+      Transaction.actual.income_and_expense.with_exchange_rate
         .where(household_id: budget.household_id, date: budget.month_range)
         .left_joins(:category)
         .where("categories.kind = 'income' OR (transactions.category_id IS NULL AND transactions.amount_cents > 0)")
