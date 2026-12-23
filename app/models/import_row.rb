@@ -10,18 +10,28 @@ class ImportRow < ApplicationRecord
   belongs_to :category, optional: true
   belongs_to :counter_account, class_name: "Account", optional: true
   belongs_to :matched_transaction, class_name: "Transaction", optional: true
+  # La regla que ha propuesto la decisión (US-0604), con su beneficiario en payee
+  belongs_to :categorization_rule, optional: true
 
   # Margen de fechas para "ya registrado"
   MATCH_WINDOW = 7
 
   # duplicate: su huella ya está en un movimiento; before_cutoff: fecha igual o
   # anterior al saldo inicial de la cuenta. Las dos se omiten y no se pueden cambiar.
-  enum :proposal, { none: "none", duplicate: "duplicate", before_cutoff: "before_cutoff" },
+  # recorded, transfer y rule: la decisión la ha propuesto Tholos (US-0603) y se
+  # puede cambiar; entonces vuelve a none.
+  enum :proposal, %w[ none duplicate before_cutoff recorded transfer rule ].index_with(&:itself),
     prefix: true, default: :none, validate: true
+  LOCKED_PROPOSALS = %w[ duplicate before_cutoff ].freeze
+  # Lo que rellena una propuesta, con su tipo en la BD
+  PROPOSED_COLUMNS = { proposal: "varchar", category_id: "bigint", counter_account_id: "bigint",
+                       counter_amount_cents: "bigint", matched_transaction_id: "bigint",
+                       categorization_rule_id: "bigint", payee: "varchar" }.freeze
 
   constraint_error "import_rows_una_decision", :decision, :invalid
 
   before_validation :drop_unneeded_counter_amount
+  before_validation :drop_rule_payee, on: :update, if: :concept_changed?
 
   validates :date, :concept, presence: true
   validate :amount_is_valid
@@ -32,13 +42,62 @@ class ImportRow < ApplicationRecord
 
   scope :undecided, -> { where(skipped: false, category_id: nil, counter_account_id: nil, matched_transaction_id: nil) }
 
-  # Huella: SHA256(cuenta | fecha | importe | concepto normalizado | saldo)
-  def self.fingerprint(account_id:, date:, amount_cents:, concept:, balance_cents:)
-    Digest::SHA256.hexdigest([ account_id, date.iso8601, amount_cents, concept.to_s.squish.upcase, balance_cents ].join("|"))
+  # Huella: SHA256(cuenta | fecha | importe | concepto normalizado | saldo). Si el
+  # banco no da el saldo, en su lugar va el número de aparición ("n1", "n2"…).
+  def self.fingerprint(account_id:, date:, amount_cents:, concept:, balance_cents: nil, occurrence: nil)
+    last = balance_cents || "n#{occurrence}"
+    Digest::SHA256.hexdigest([ account_id, date.iso8601, amount_cents, normalize_concept(concept), last ].join("|"))
+  end
+
+  def self.normalize_concept(concept)
+    concept.to_s.squish.upcase
+  end
+
+  # Guarda las propuestas de muchas filas en una sola consulta:
+  # { id => { proposal: "transfer", counter_account_id: 3 } }. Lo que no se
+  # indica queda vacío.
+  def self.apply_proposals(changes)
+    return if changes.empty?
+
+    records = changes.map { |id, values| { id: id, **values } }
+    assignments = PROPOSED_COLUMNS.keys.map { |column| "#{column} = proposed.#{column}" }.join(", ")
+    definition = PROPOSED_COLUMNS.map { |column, type| "#{column} #{type}" }.join(", ")
+    connection.exec_update(sanitize_sql_array([ <<~SQL.squish, records.to_json ]), "Import proposals")
+      UPDATE import_rows SET #{assignments}, updated_at = CURRENT_TIMESTAMP
+      FROM jsonb_to_recordset(CAST(? AS jsonb)) AS proposed(id bigint, #{definition})
+      WHERE import_rows.id = proposed.id
+    SQL
+  end
+
+  # Recuento de la revisión, en una consulta
+  def self.summary(import_id)
+    decided = "(skipped OR num_nonnulls(category_id, counter_account_id, matched_transaction_id) > 0)"
+    total, undecided, proposed = where(import_id: import_id).pick(
+      Arel.sql("COUNT(*)"), Arel.sql("COUNT(*) FILTER (WHERE NOT #{decided})"),
+      Arel.sql("COUNT(*) FILTER (WHERE #{decided} AND proposal IN ('recorded', 'transfer', 'rule'))")
+    )
+    { total: total, undecided: undecided, proposed: proposed }
+  end
+
+  # Tal como vino del banco: nadie ha corregido su fecha, importe ni concepto
+  def original?
+    import_ref == self.class.fingerprint(account_id: import.account_id, date: date, amount_cents: amount_cents,
+                                         concept: concept, balance_cents: balance_cents, occurrence: occurrence)
   end
 
   def locked?
-    !proposal_none? || import.confirmed?
+    LOCKED_PROPOSALS.include?(proposal) || import.confirmed?
+  end
+
+  # Tholos puede proponer su decisión: no la ha tomado el usuario. Una regla
+  # (US-0604) cede ante "ya registrado" y ante una transferencia.
+  def proposable?
+    !LOCKED_PROPOSALS.include?(proposal) && (undecided? || proposal_rule?)
+  end
+
+  # La decisión vigente es la que propuso Tholos
+  def proposed?
+    !undecided? && !proposal_none? && !LOCKED_PROPOSALS.include?(proposal)
   end
 
   def undecided?
@@ -64,6 +123,7 @@ class ImportRow < ApplicationRecord
   end
 
   def decision=(value)
+    assign_attributes(proposal: "none", categorization_rule_id: nil, payee: nil) if value.to_s != decision
     kind, id = value.to_s.split(":", 2)
     self.skipped = kind == "skip"
     self.counter_account_id = (id.presence if kind == "transfer")
@@ -107,7 +167,11 @@ class ImportRow < ApplicationRecord
     self.counter_amount_cents = ((amount.abs * 100).round(0, BigDecimal::ROUND_HALF_UP).to_i if amount)
   end
 
-  # Para el mensaje de error
+  # Para los mensajes de error, que leen el atributo
+  def amount
+    amount_cents
+  end
+
   def counter_amount
     counter_amount_cents
   end
@@ -124,6 +188,11 @@ class ImportRow < ApplicationRecord
 
     def drop_unneeded_counter_amount
       self.counter_amount_cents = nil unless cross_currency_transfer?
+    end
+
+    # Un concepto corregido a mano manda sobre el beneficiario de la regla
+    def drop_rule_payee
+      self.payee = nil
     end
 
     def counter_amount_is_valid

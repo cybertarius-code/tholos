@@ -1,0 +1,64 @@
+<%= form_with model: rule, class: "max-w-xl" do |form| %>
+  <% if @import %>
+    <%= hidden_field_tag :import_id, @import.id, id: nil %>
+    <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("categorization_rules.form.from_import") %></p>
+  <% end %>
+
+  <div class="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :match, label: t("activerecord.attributes.categorization_rule.match"),
+      input_type: :select, choices: rule_match_options, error: rule.errors[:match].first
+    ) %>
+    <%= render FormFieldComponent.new(
+      form: form, attribute: :pattern, label: t("activerecord.attributes.categorization_rule.pattern"),
+      help_text: t("categorization_rules.form.pattern_help"), error: rule.errors[:pattern].first,
+      input_options: { required: true, maxlength: 140, autofocus: rule.new_record?, autocomplete: "off" }
+    ) %>
+  </div>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :target, label: t("activerecord.attributes.categorization_rule.target"),
+    input_type: :select, choices: rule_target_options(rule), error: rule.errors[:target].first,
+    input_options: { required: true }
+  ) %>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :payee, label: t("activerecord.attributes.categorization_rule.payee"),
+    help_text: t("categorization_rules.form.payee_help"), error: rule.errors[:payee].first,
+    input_options: { maxlength: 120, autocomplete: "off" }
+  ) %>
+
+  <details class="my-5 rounded-lg border border-line px-4 py-2" <%= "open" if rule_details(rule).present? || rule.errors.any? %>>
+    <summary class="flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink"><%= t("categorization_rules.form.conditions") %></summary>
+    <div class="grid gap-x-4 sm:grid-cols-2">
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :account_id, label: t("activerecord.attributes.categorization_rule.account_id"),
+        input_type: :select, choices: rule_account_options(rule), error: rule.errors[:account_id].first
+      ) %>
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :direction, label: t("activerecord.attributes.categorization_rule.direction"),
+        input_type: :select, choices: rule_direction_options, error: rule.errors[:direction].first
+      ) %>
+      <% %i[ min_input max_input ].each do |attribute| %>
+        <%= render FormFieldComponent.new(
+          form: form, attribute: attribute, label: t("activerecord.attributes.categorization_rule.#{attribute}"),
+          error: rule.errors[attribute].first, input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+        ) %>
+      <% end %>
+    </div>
+  </details>
+
+  <%= render FormFieldComponent.new(
+    form: form, attribute: :enabled, label: t("activerecord.attributes.categorization_rule.enabled"), input_type: :checkbox
+  ) %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= render ButtonComponent.new(type: "submit") do %><%= t("categorization_rules.form.submit") %><% end %>
+    <% if modal_request? %>
+      <%= render ButtonComponent.new(variant: :secondary, data: { action: "modal#close" }) do %><%= t("categorization_rules.form.cancel") %><% end %>
+    <% else %>
+      <%= render ButtonComponent.new(variant: :secondary,
+            href: (@import ? account_import_path(@import.account_id, @import) : categorization_rules_path)) do %><%= t("categorization_rules.form.cancel") %><% end %>
+    <% end %>
+  </div>
+<% end %>

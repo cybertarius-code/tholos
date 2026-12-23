@@ -52,12 +52,12 @@ es:
         one: No se ha cargado nada. El fichero tiene 1 error
         other: No se ha cargado nada. El fichero tiene %{count} errores
       file: Extracto
-      file_help: El .txt que descarga Sabadell desde la banca online («Movimientos de cuenta»). No se guarda.
+      file_help: 'Sabadell: el .txt de «Movimientos de cuenta». CaixaBank: el .xls con los movimientos de una tarjeta. Tholos reconoce de qué banco es y no guarda el fichero.'
       intro: Sube el extracto, revisa cada fila y confirma. Nada cuenta en el saldo ni en los informes hasta confirmar.
       problems:
         missing_file: Elige el fichero del extracto.
         too_big: El fichero es demasiado grande para ser un extracto.
-        wrong_format: Este fichero no parece un extracto de Sabadell (un .txt con los campos separados por «|», en Windows-1252). No se ha cargado nada.
+        wrong_format: Este fichero no es de un banco admitido. Se admiten el .txt de movimientos de cuenta de Sabadell y el .xls de movimientos de tarjeta de CaixaBank, tal como se descargan. No se ha cargado nada.
       submit: Cargar extracto
       title: Importar un extracto en %{name}
     row:
@@ -68,6 +68,7 @@ es:
       before_cutoff: Anterior al corte
       concept: Concepto
       counter_amount: Importe en la otra cuenta, en
+      create_rule: 'Crear regla: %{condition} → %{target}'
       date: Fecha
       decision: Es…
       duplicate: Duplicada
@@ -76,6 +77,12 @@ es:
         income: Ingreso
       line: Línea %{line}
       movement: Movimiento
+      payee: Se guardará como «%{name}»
+      reasons:
+        deleted_rule: Regla ya borrada
+        recorded_on: Ya registrado el %{date}
+        rule: 'Regla: %{pattern}'
+        transfer: Casa con el extracto de %{name}
       save: Guardar
       skip: Omitir
       transfer_from: Transferencia desde %{name}
@@ -87,9 +94,20 @@ es:
     show:
       commit: Confirmar
       committed: Confirmado
-      help: Corrige el concepto, la fecha o el importe si hace falta y decide cada fila. Guarda cada fila y, cuando estén todas, confirma.
+      filter_all: Todas
+      filter_label: Filtrar las filas
+      filter_undecided: Sin decidir
+      help: 'Tholos propone lo que reconoce y dice por qué: revísalo, cambia lo que no encaje y decide el resto. Guarda cada fila que cambies y, cuando estén todas, confirma.'
+      none_undecided: No queda ninguna fila sin decidir. Ya puedes confirmar.
       rows:
         one: 1 fila
         other: "%{count} filas"
       rows_label: Filas del extracto
       title: Extracto de %{name}
+    summary:
+      proposed:
+        one: 1 fila propuesta
+        other: "%{count} filas propuestas"
+      undecided:
+        one: 1 sin decidir
+        other: "%{count} sin decidir"

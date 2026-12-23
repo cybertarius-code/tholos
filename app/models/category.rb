@@ -27,6 +27,8 @@ class Category < ApplicationRecord
   has_many :budget_lines, dependent: :delete_all
   # Los deseos (US-0408) se quedan sin categoría
   has_many :wishlist_items, dependent: :nullify
+  # Las reglas de importación (US-0604) se borran con ella
+  has_many :categorization_rules, dependent: :delete_all
 
   enum :kind, KINDS.index_with(&:itself), validate: true
   enum :report_group, REPORT_GROUPS.index_with(&:itself), prefix: true, validate: { allow_nil: true }
@@ -75,12 +77,13 @@ class Category < ApplicationRecord
     transactions.exists?
   end
 
-  # Archivar un padre archiva también sus hijas
+  # Archivar un padre archiva también sus hijas y apaga las reglas de todas (US-0604)
   def archive!
     transaction do
       now = Time.current
       update!(archived_at: now)
       children.active.update_all(archived_at: now, updated_at: now)
+      CategorizationRule.disable_for(category_ids: [ id, *children.ids ])
     end
   end
 

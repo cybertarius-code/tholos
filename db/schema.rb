@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -132,6 +132,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
     t.check_constraint "report_group IS NULL OR (report_group::text = ANY (ARRAY['essentials'::character varying, 'lifestyle'::character varying, 'growth'::character varying, 'work'::character varying, 'finance'::character varying, 'other'::character varying]::text[]))", name: "categories_report_group_check"
   end
 
+  create_table "categorization_rules", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.integer "position", default: 0, null: false
+    t.string "pattern", null: false
+    t.string "match", default: "contains", null: false
+    t.bigint "account_id"
+    t.string "direction"
+    t.bigint "min_cents"
+    t.bigint "max_cents"
+    t.bigint "category_id"
+    t.bigint "counter_account_id"
+    t.string "payee"
+    t.boolean "enabled", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_categorization_rules_on_account_id"
+    t.index ["category_id"], name: "index_categorization_rules_on_category_id"
+    t.index ["counter_account_id"], name: "index_categorization_rules_on_counter_account_id"
+    t.index ["household_id", "position"], name: "index_categorization_rules_on_household_id_and_position"
+    t.check_constraint "direction IS NULL OR (direction::text = ANY (ARRAY['in'::character varying, 'out'::character varying]::text[]))", name: "categorization_rules_direction_check"
+    t.check_constraint "match::text = ANY (ARRAY['contains'::character varying, 'starts_with'::character varying]::text[])", name: "categorization_rules_match_check"
+    t.check_constraint "min_cents >= 0 AND max_cents >= 0 AND min_cents <= max_cents", name: "categorization_rules_importes"
+    t.check_constraint "num_nonnulls(category_id, counter_account_id) = 1", name: "categorization_rules_un_destino"
+    t.check_constraint "payee IS NULL OR category_id IS NOT NULL", name: "categorization_rules_beneficiario"
+  end
+
   create_table "contributions", force: :cascade do |t|
     t.bigint "goal_id", null: false
     t.bigint "amount_cents", null: false
@@ -232,7 +258,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
     t.date "date", null: false
     t.string "concept", null: false
     t.bigint "amount_cents", null: false
-    t.bigint "balance_cents", null: false
+    t.bigint "balance_cents"
     t.string "import_ref", null: false
     t.string "proposal", default: "none", null: false
     t.boolean "skipped", default: false, null: false
@@ -243,13 +269,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
     t.bigint "counter_account_id"
     t.bigint "matched_transaction_id"
     t.bigint "counter_amount_cents"
+    t.string "bank_reference"
+    t.string "payee"
+    t.bigint "categorization_rule_id"
+    t.integer "occurrence"
+    t.index ["categorization_rule_id"], name: "index_import_rows_on_categorization_rule_id"
     t.index ["category_id"], name: "index_import_rows_on_category_id"
     t.index ["counter_account_id"], name: "index_import_rows_on_counter_account_id"
     t.index ["import_id", "line"], name: "index_import_rows_on_import_id_and_line", unique: true
     t.index ["matched_transaction_id"], name: "index_import_rows_on_matched_transaction_id"
     t.check_constraint "(skipped::integer + num_nonnulls(category_id, counter_account_id, matched_transaction_id)) <= 1", name: "import_rows_una_decision"
     t.check_constraint "counter_amount_cents IS NULL OR counter_account_id IS NOT NULL AND counter_amount_cents > 0", name: "import_rows_importe_en_la_otra_cuenta"
-    t.check_constraint "proposal::text = ANY (ARRAY['none'::character varying, 'duplicate'::character varying, 'before_cutoff'::character varying]::text[])", name: "import_rows_proposal_check"
+    t.check_constraint "num_nonnulls(balance_cents, occurrence) = 1", name: "import_rows_saldo_o_aparicion"
+    t.check_constraint "proposal::text = ANY (ARRAY['none'::character varying, 'duplicate'::character varying, 'before_cutoff'::character varying, 'recorded'::character varying, 'transfer'::character varying, 'rule'::character varying]::text[])", name: "import_rows_proposal_check"
   end
 
   create_table "imports", force: :cascade do |t|
@@ -508,6 +540,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
   add_foreign_key "budgets", "households"
   add_foreign_key "categories", "categories", column: ["parent_id", "kind"], primary_key: ["id", "kind"], name: "categories_parent_kind_fk", on_delete: :restrict
   add_foreign_key "categories", "households"
+  add_foreign_key "categorization_rules", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "categorization_rules_account_household_fk", on_delete: :cascade
+  add_foreign_key "categorization_rules", "accounts", column: ["counter_account_id", "household_id"], primary_key: ["id", "household_id"], name: "categorization_rules_counter_account_household_fk", on_delete: :cascade
+  add_foreign_key "categorization_rules", "categories", column: ["category_id", "household_id"], primary_key: ["id", "household_id"], name: "categorization_rules_category_household_fk", on_delete: :cascade
+  add_foreign_key "categorization_rules", "households"
   add_foreign_key "contributions", "goals"
   add_foreign_key "contributions", "transactions", on_delete: :cascade
   add_foreign_key "goal_tasks", "goals", on_delete: :cascade
@@ -521,6 +557,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
   add_foreign_key "holdings", "securities", column: ["security_id", "household_id"], primary_key: ["id", "household_id"], name: "holdings_security_household_fk", on_delete: :restrict
   add_foreign_key "import_rows", "accounts", column: "counter_account_id", on_delete: :nullify
   add_foreign_key "import_rows", "categories", on_delete: :nullify
+  add_foreign_key "import_rows", "categorization_rules", on_delete: :nullify
   add_foreign_key "import_rows", "imports", on_delete: :cascade
   add_foreign_key "import_rows", "transactions", column: "matched_transaction_id", on_delete: :nullify
   add_foreign_key "imports", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "imports_account_household_fk", on_delete: :restrict

@@ -56,6 +56,21 @@ RSpec.describe "Imports", type: :request do
       expect(response.body).to include(I18n.t("imports.new.problems.wrong_format"))
     end
 
+    it "carga una tarjeta de CaixaBank, sin saldo por fila, y corrige una fila (US-0601)" do
+      card = create(:account, household: household, name: "Tarjeta", kind: "credit_card", opening_date: Date.new(2026, 1, 1))
+      get new_account_import_path(card)
+      expect(response.body).to include("Sabadell:", "CaixaBank:", ".xls")
+
+      post account_imports_path(card), params: { file: caixabank_file([ [ "05/01/2026", "CAFETERIA LUNA", 2.4 ] ]) }
+      follow_redirect!
+      expect(response.body).to include("CAFETERIA LUNA", %(value="-2,40"))
+      expect(response.body).not_to include("Saldo:")
+
+      row = rows_of(Import.last).first
+      patch import_row_path(row), params: { import_row: { decision: restaurants.id.to_s } }
+      expect(response.body).to include("Crear regla", "CAFETERIA LUNA")
+    end
+
     it "corrige una fila en su Turbo Frame y no deja cambiar las anteriores al corte" do
       import = staged_import
       before_cutoff, _, purchase = rows_of(import)
@@ -69,6 +84,16 @@ RSpec.describe "Imports", type: :request do
       patch import_row_path(before_cutoff), params: { import_row: { decision: restaurants.id } }
       expect(response).to have_http_status(:unprocessable_content)
       expect(before_cutoff.reload).to be_skipped
+    end
+
+    it "un importe que no es un número se avisa en la fila y no se guarda" do
+      row = rows_of(staged_import).third
+
+      patch import_row_path(row), params: { import_row: { amount_input: "dos" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Importe no es un número")
+      expect(row.reload.amount_cents).to eq(-240)
     end
 
     it "confirmar con filas sin decidir dice cuáles faltan" do
@@ -215,6 +240,33 @@ RSpec.describe "Imports", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(row.reload.counter_account_id).to be_nil
+    end
+  end
+
+  describe "propuestas (US-0603)" do
+    before { sign_in_as(user) }
+
+    let!(:movement) { create(:transaction, account: account, amount_cents: -240, date: Date.new(2026, 1, 4)) }
+    let(:import) { staged_import }
+
+    it "dice por qué propone cada fila, cuenta las propuestas y filtra las que faltan" do
+      get account_import_path(account, import)
+      expect(response.body).to include("Ya registrado el #{I18n.l(movement.date, format: :short)}", "1 fila propuesta", "2 sin decidir")
+
+      get account_import_path(account, import, filter: "undecided")
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("ol turbo-frame").size).to eq(2)
+      expect(page.text).to include("5 filas")
+      expect(page.text).not_to include("FARMACIA")
+    end
+
+    it "al cambiar una propuesta deja de serlo y el recuento llega con la fila" do
+      row = rows_of(import).third
+
+      patch import_row_path(row), params: { import_row: { decision: restaurants.id } }
+
+      expect(row.reload).to have_attributes(proposal: "none", category_id: restaurants.id)
+      expect(response.body).to include(%(<turbo-stream action="replace" target="import_summary">), "0 filas propuestas", "2 sin decidir")
     end
   end
 end

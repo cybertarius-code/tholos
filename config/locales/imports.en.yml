@@ -52,12 +52,12 @@ en:
         one: Nothing was loaded. The file has 1 error
         other: Nothing was loaded. The file has %{count} errors
       file: Statement
-      file_help: The .txt that Sabadell online banking downloads ("Account movements"). It is not stored.
+      file_help: 'Sabadell: the "Account movements" .txt. CaixaBank: the .xls with a card''s transactions. Tholos recognises the bank and does not store the file.'
       intro: Upload the statement, review each row and confirm. Nothing counts in the balance or the reports until you confirm.
       problems:
         missing_file: Choose the statement file.
         too_big: The file is too big to be a statement.
-        wrong_format: This file doesn't look like a Sabadell statement (a .txt with fields separated by "|", in Windows-1252). Nothing was loaded.
+        wrong_format: This file is not from a supported bank. Tholos accepts Sabadell's account movements .txt and CaixaBank's card transactions .xls, as downloaded. Nothing was loaded.
       submit: Load statement
       title: Import a statement into %{name}
     row:
@@ -68,6 +68,7 @@ en:
       before_cutoff: Before cutoff
       concept: Description
       counter_amount: Amount in the other account, in
+      create_rule: 'Create rule: %{condition} → %{target}'
       date: Date
       decision: It is…
       duplicate: Duplicate
@@ -76,6 +77,12 @@ en:
         income: Income
       line: Line %{line}
       movement: Movement
+      payee: It will be saved as "%{name}"
+      reasons:
+        deleted_rule: Rule already deleted
+        recorded_on: Already recorded on %{date}
+        rule: 'Rule: %{pattern}'
+        transfer: Matches the %{name} statement
       save: Save
       skip: Skip
       transfer_from: Transfer from %{name}
@@ -87,9 +94,20 @@ en:
     show:
       commit: Confirm
       committed: Confirmed
-      help: Fix the description, date or amount if needed and decide each row. Save each row and, when they are all done, confirm.
+      filter_all: All
+      filter_label: Filter rows
+      filter_undecided: Undecided
+      help: 'Tholos proposes what it recognizes and says why: check it, change what doesn''t fit and decide the rest. Save each row you change and, when they are all done, confirm.'
+      none_undecided: No undecided rows left. You can confirm now.
       rows:
         one: 1 row
         other: "%{count} rows"
       rows_label: Statement rows
       title: "%{name} statement"
+    summary:
+      proposed:
+        one: 1 row proposed
+        other: "%{count} rows proposed"
+      undecided:
+        one: 1 undecided
+        other: "%{count} undecided"

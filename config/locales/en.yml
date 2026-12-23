@@ -9,9 +9,6 @@ en:
           attributes:
             email_address:
               taken: has already been taken
-  coming_soon:
-    message: This section will be available in a future phase.
-    title: Coming in a future phase
   navigation:
     accounts: Accounts
     budget: Budget
@@ -57,6 +54,16 @@ en:
       unknown_browser: Browser
       unknown_device: Unknown device
       unknown_system: OS
+    show:
+      categories:
+        text: How your expenses and income are classified.
+        title: Categories
+      rules:
+        text: What to propose from the statement description.
+        title: Import rules
+      security:
+        text: Password and open sessions.
+        title: Security
     theme:
       dark: Dark
       label: Appearance

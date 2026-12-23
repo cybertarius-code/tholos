@@ -2,12 +2,14 @@
 # envía desde su Turbo Frame y responde con la fila.
 class ImportRowsController < ApplicationController
   def update
-    @row = ImportRow.joins(:import).where(imports: { household_id: Current.household.id }).includes(:import).find(params[:id])
+    @row = ImportRow.joins(:import).where(imports: { household_id: Current.household.id }).includes(:import, :categorization_rule).find(params[:id])
     return head :unprocessable_content if @row.locked?
 
     @row.commit_error = nil
-    status = @row.update(row_params) ? :ok : :unprocessable_content
-    render partial: "imports/row", locals: { row: @row }, status: status
+    suggestion = Imports::RuleSuggestion.new(@row)
+    saved = @row.update(row_params)
+    render partial: "imports/row", status: (saved ? :ok : :unprocessable_content),
+      locals: { row: @row, summary: ImportRow.summary(@row.import_id), suggested_rule: (suggestion.rule if saved) }
   end
 
   private

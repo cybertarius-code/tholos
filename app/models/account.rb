@@ -18,6 +18,10 @@ class Account < ApplicationRecord
   # Bienes que financia este préstamo (US-0505)
   has_many :financed_assets, class_name: "Asset", foreign_key: :loan_account_id, inverse_of: :loan_account,
     dependent: :restrict_with_error
+  # Reglas de importación (US-0604): se borran con la cuenta
+  has_many :categorization_rules, dependent: :delete_all
+  has_many :transfer_rules, class_name: "CategorizationRule", foreign_key: :counter_account_id,
+    inverse_of: :counter_account, dependent: :delete_all
   has_many :incoming_recurring_payments, class_name: "RecurringPayment", foreign_key: :to_account_id,
     inverse_of: :to_account, dependent: :restrict_with_error
 
@@ -144,8 +148,12 @@ class Account < ApplicationRecord
     transactions.exists?
   end
 
+  # Apaga también sus reglas de importación (US-0604)
   def close!
-    closed!
+    transaction do
+      closed!
+      CategorizationRule.disable_for(account_ids: [ id ])
+    end
   end
 
   def reopen!
