@@ -36,6 +36,7 @@ module Imports
         raise ActiveRecord::Rollback unless result.success?
 
         mark_proposals(import)
+        Propose.call(import)
       end
 
       result.success? ? Result.new(import:, errors: [], problem: nil) : failure(errors: result.errors)

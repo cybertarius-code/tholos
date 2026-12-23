@@ -22,6 +22,16 @@ module ImportsHelper
     ].compact)
   end
 
+  # Por qué Tholos propone la decisión de esta fila (US-0603)
+  def import_proposal_reason(row)
+    if row.proposal_recorded?
+      movement = import_candidates(row.import).find { |candidate| candidate.id == row.matched_transaction_id } if row.import.staged?
+      movement ? t("imports.row.reasons.recorded_on", date: l(movement.date, format: :short)) : t("imports.row.already_recorded")
+    elsif row.proposal_transfer?
+      t("imports.row.reasons.transfer", name: import_accounts_by_id[row.counter_account_id]&.name)
+    end
+  end
+
   # Moneda de la cuenta importada: el extracto no la trae
   def import_currency(row)
     import_accounts_by_id.fetch(row.import.account_id).currency
@@ -86,7 +96,7 @@ module ImportsHelper
     def import_candidates(import)
       @import_candidates ||= {}
       @import_candidates[import.id] ||= begin
-        rows = ImportRow.where(import_id: import.id).where(proposal: "none")
+        rows = ImportRow.where(import_id: import.id).where.not(proposal: ImportRow::LOCKED_PROPOSALS)
         range = rows.pick(Arel.sql("MIN(date) - #{ImportRow::MATCH_WINDOW}"), Arel.sql("MAX(date) + #{ImportRow::MATCH_WINDOW}"))
         if range.compact.size == 2
           Transaction.where(account_id: import.account_id, household_id: import.household_id, import_ref: nil, date: range[0]..range[1])

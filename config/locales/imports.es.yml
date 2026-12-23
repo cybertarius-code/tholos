@@ -76,6 +76,9 @@ es:
         income: Ingreso
       line: Línea %{line}
       movement: Movimiento
+      reasons:
+        recorded_on: Ya registrado el %{date}
+        transfer: Casa con el extracto de %{name}
       save: Guardar
       skip: Omitir
       transfer_from: Transferencia desde %{name}
@@ -87,9 +90,20 @@ es:
     show:
       commit: Confirmar
       committed: Confirmado
-      help: Corrige el concepto, la fecha o el importe si hace falta y decide cada fila. Guarda cada fila y, cuando estén todas, confirma.
+      filter_all: Todas
+      filter_label: Filtrar las filas
+      filter_undecided: Sin decidir
+      help: 'Tholos propone lo que reconoce y dice por qué: revísalo, cambia lo que no encaje y decide el resto. Guarda cada fila que cambies y, cuando estén todas, confirma.'
+      none_undecided: No queda ninguna fila sin decidir. Ya puedes confirmar.
       rows:
         one: 1 fila
         other: "%{count} filas"
       rows_label: Filas del extracto
       title: Extracto de %{name}
+    summary:
+      proposed:
+        one: 1 fila propuesta
+        other: "%{count} filas propuestas"
+      undecided:
+        one: 1 sin decidir
+        other: "%{count} sin decidir"

@@ -19,41 +19,46 @@ module Imports
     end
 
     def call
-      rows = ImportRow.where(import_id: @import.id).includes(:category).order(:line).to_a
-      undecided = rows.select(&:undecided?).map(&:line)
-      return Result.new(created: 0, linked: 0, undecided_lines: undecided, failed_line: nil) if undecided.any?
+      @account = Account.find(@import.account_id)
+      @created = @linked = 0
+      @counter_legs = []
+      undecided = []
+      failed_row = message = nil
 
-      ImportRow.where(import_id: @import.id).where.not(commit_error: nil).update_all(commit_error: nil)
-      created, linked, failed_row, message = apply(rows.reject(&:skipped?))
-      failed_row&.update_column(:commit_error, message)
+      ActiveRecord::Base.transaction do
+        # Dos confirmaciones a la vez: la segunda espera y ve la importación ya
+        # confirmada o, si es el extracto de la otra cuenta de una transferencia,
+        # su fila ya enlazada (US-0603). Por eso las filas se leen después.
+        @import.lock!
+        household
+        raise ActiveRecord::Rollback if @import.confirmed?
 
-      Result.new(created:, linked:, undecided_lines: [], failed_line: failed_row&.line)
+        rows = ImportRow.where(import_id: @import.id).includes(:category).order(:line).to_a
+        undecided = rows.select(&:undecided?).map(&:line)
+        raise ActiveRecord::Rollback if undecided.any?
+
+        rows.reject(&:skipped?).each do |row|
+          next unless (message = apply_row(row))
+
+          failed_row = row
+          raise ActiveRecord::Rollback
+        end
+
+        ImportRow.where(import_id: @import.id).where.not(commit_error: nil).update_all(commit_error: nil)
+        @import.update!(status: :confirmed, confirmed_at: Time.current)
+        SettleTransfers.call(@import, @counter_legs)
+      end
+
+      mark_failed(failed_row, message) if failed_row
+      @created = @linked = 0 if failed_row
+      Result.new(created: @created, linked: @linked, undecided_lines: undecided, failed_line: failed_row&.line)
     end
 
     private
-      def apply(rows)
-        @account = Account.find(@import.account_id)
-        @created = 0
-        @linked = 0
-        failed = nil
-
-        ActiveRecord::Base.transaction do
-          # Dos confirmaciones a la vez: la segunda espera y ve la importación ya confirmada
-          @import.lock!
-          raise ActiveRecord::Rollback if @import.confirmed?
-
-          rows.each do |row|
-            message = apply_row(row)
-            next unless message
-
-            failed = [ row, message ]
-            raise ActiveRecord::Rollback
-          end
-
-          @import.update!(status: :confirmed, confirmed_at: Time.current)
-        end
-
-        failed ? [ 0, 0, *failed ] : [ @created, @linked, nil, nil ]
+      # Solo la fila que ha fallado queda señalada
+      def mark_failed(row, message)
+        ImportRow.where(import_id: @import.id).where.not(commit_error: nil).update_all(commit_error: nil)
+        row.update_column(:commit_error, message)
       end
 
       # Devuelve el motivo si la fila no se puede aplicar
@@ -89,12 +94,13 @@ module Imports
                                     date: row.date, notes: row.concept)
         leg = row.amount_cents.negative? ? transfer.outflow : transfer.inflow
         leg.update!(import_ref: row.import_ref)
+        @counter_legs << [ transfer.counterpart_of(leg), row.bank_reference ]
         @created += 2
         nil
       end
 
       def household
-        @household ||= Household.find(@import.household_id)
+        @household ||= Household.lock.find(@import.household_id)
       end
 
       # Solo si sigue sin huella: dos filas no pueden enlazar el mismo movimiento.
