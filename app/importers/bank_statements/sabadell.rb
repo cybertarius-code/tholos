@@ -6,12 +6,6 @@ module BankStatements
     HEADERS = %w[ fecha concepto fecha_valor importe saldo referencia_1 referencia_2 ].freeze
     TO_CENTS = ->(value) { (value * 100).round.to_i }
 
-    # Lo que cambia en cada movimiento: tarjeta enmascarada, fechas e
-    # identificadores (cuatro cifras o más, solas o entre letras)
-    VARIABLE_PART = %r{\S*\d[\dX*]*[X*]{2,}\S*|\b\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?\b|\S*\d{4,}\S*}i
-    # Inicios de concepto que por sí solos no dicen de quién es (SPK-0008 §1)
-    GENERIC = /\A(?:COMPRA TARJ\.?|ADEUDO RECIBO|ABONO TRANSFERENCIA|TRANSFERENCIA (?:A|DE)|(?:PAGO|ABONO) BIZUM(?: (?:A|DE))?)\z/i
-
     model ImportRow
     csv col_sep: "|", encoding: "Windows-1252:UTF-8", headers: HEADERS
 
@@ -23,13 +17,13 @@ module BankStatements
     # La misma en los dos lados de una transferencia y en su comisión (US-0603)
     column :bank_reference, header: "referencia_1", transform: ->(value) { value.to_s.strip.presence }
 
-    # Texto para una regla a partir de un concepto (US-0605): el trozo más largo
-    # sin partes variables, seguido, porque la regla busca texto literal.
-    #   "COMPRA TARJ. 1234XXXXXXXX5678 FARMACIA SOL" => "FARMACIA SOL"
-    def self.suggested_pattern(concept)
-      pieces = concept.to_s.squish.split(VARIABLE_PART).map { |piece| piece.gsub(/\A[\s,:;-]+|[\s,:;-]+\z/, "") }.compact_blank
-      specific = pieces.grep_v(GENERIC)
-      (specific.presence || pieces).max_by(&:length)
+    # La primera línea tiene los siete campos separados por "|", y el fichero no
+    # es UTF-8 (un Windows-1252 con tildes casi nunca es UTF-8 válido).
+    def self.reads?(path)
+      raw = File.binread(path)
+      return false if !raw.ascii_only? && raw.dup.force_encoding(Encoding::UTF_8).valid_encoding?
+
+      raw.lines.first.to_s.chomp.split("|", -1).size >= HEADERS.size
     end
   end
 end

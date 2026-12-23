@@ -52,12 +52,12 @@ en:
         one: Nothing was loaded. The file has 1 error
         other: Nothing was loaded. The file has %{count} errors
       file: Statement
-      file_help: The .txt that Sabadell online banking downloads ("Account movements"). It is not stored.
+      file_help: 'Sabadell: the "Account movements" .txt. CaixaBank: the .xls with a card''s transactions. Tholos recognises the bank and does not store the file.'
       intro: Upload the statement, review each row and confirm. Nothing counts in the balance or the reports until you confirm.
       problems:
         missing_file: Choose the statement file.
         too_big: The file is too big to be a statement.
-        wrong_format: This file doesn't look like a Sabadell statement (a .txt with fields separated by "|", in Windows-1252). Nothing was loaded.
+        wrong_format: This file is not from a supported bank. Tholos accepts Sabadell's account movements .txt and CaixaBank's card transactions .xls, as downloaded. Nothing was loaded.
       submit: Load statement
       title: Import a statement into %{name}
     row:

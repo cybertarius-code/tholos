@@ -56,6 +56,21 @@ RSpec.describe "Imports", type: :request do
       expect(response.body).to include(I18n.t("imports.new.problems.wrong_format"))
     end
 
+    it "carga una tarjeta de CaixaBank, sin saldo por fila, y corrige una fila (US-0601)" do
+      card = create(:account, household: household, name: "Tarjeta", kind: "credit_card", opening_date: Date.new(2026, 1, 1))
+      get new_account_import_path(card)
+      expect(response.body).to include("Sabadell:", "CaixaBank:", ".xls")
+
+      post account_imports_path(card), params: { file: caixabank_file([ [ "05/01/2026", "CAFETERIA LUNA", 2.4 ] ]) }
+      follow_redirect!
+      expect(response.body).to include("CAFETERIA LUNA", %(value="-2,40"))
+      expect(response.body).not_to include("Saldo:")
+
+      row = rows_of(Import.last).first
+      patch import_row_path(row), params: { import_row: { decision: restaurants.id.to_s } }
+      expect(response.body).to include("Crear regla", "CAFETERIA LUNA")
+    end
+
     it "corrige una fila en su Turbo Frame y no deja cambiar las anteriores al corte" do
       import = staged_import
       before_cutoff, _, purchase = rows_of(import)

@@ -57,6 +57,12 @@ RSpec.describe Imports::Stage do
   end
 
   describe "huella" do
+    it "la de Sabadell no cambia: los movimientos ya importados la llevan guardada" do
+      ref = ImportRow.fingerprint(account_id: 1, date: Date.new(2026, 1, 5), amount_cents: -240, concept: " cafeteria  luna", balance_cents: 760)
+
+      expect(ref).to eq(Digest::SHA256.hexdigest("1|2026-01-05|-240|CAFETERIA LUNA|760"))
+    end
+
     it "dos filas iguales con distinto saldo tienen huellas distintas" do
       attributes = { account_id: 1, date: Date.new(2026, 1, 5), amount_cents: -240, concept: "CAFETERIA LUNA" }
 
