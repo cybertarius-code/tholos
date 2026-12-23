@@ -52,9 +52,10 @@ en:
     income_goal:
       amount: Goal (%{currency})
       change: Change the goal
+      converted: Includes %{amounts}, converted to %{base} at each day's ECB rate.
       help: Only income in the budget currency counts; leave it empty to remove it.
       missing: "%{amount} to go"
-      other_currencies: 'Not counted (no conversion until F6): income in other currencies of %{amounts}.'
+      other_currencies: 'Not counted, no exchange rate: income of %{amounts}.'
       progress: "%{income} of %{goal}"
       reached: Goal exceeded by %{amount}
       save: Save
@@ -67,6 +68,7 @@ en:
       cancel: Cancel
       category: Category
       choose: Choose a category
+      converted: Includes spending of %{amounts}, converted to %{base} at each day's ECB rate.
       create:
         success: Line for %{name} added.
       destroy:
@@ -75,7 +77,7 @@ en:
       edit: Edit
       edit_named: Edit the line for %{name}
       empty: No lines yet. Add the expense categories you want to track this month.
-      other_currencies: 'Not in the budget (no conversion until F6): spending in other currencies of %{amounts}.'
+      other_currencies: 'Not in the budget, no exchange rate: spending of %{amounts}.'
       parent_sum: Sum of its subcategories' lines
       remove: Remove line
       save: Save

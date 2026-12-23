@@ -5,12 +5,15 @@
 #
 # La BD garantiza como mucho una salida y una entrada (transactions_un_lado_por_signo)
 # y que un lado no lleve categoría (transactions_un_solo_tipo). El resto del
-# invariante vive aquí: exactamente dos lados, importes opuestos, misma fecha,
-# misma moneda, mismo hogar y cuentas distintas y abiertas. Crear, editar y
-# borrar ocurren en una única transacción de BD.
+# invariante vive aquí: exactamente dos lados de signo contrario, misma fecha,
+# mismo hogar y cuentas distintas y abiertas. Con la misma moneda, los importes
+# son opuestos; con monedas distintas, cada lado lleva el suyo, el real de cada
+# extracto (US-0611, ADR-0021), y el cambio aplicado se calcula y no se guarda.
+# Crear, editar y borrar ocurren en una única transacción de BD.
 #
-# El formulario trabaja con atributos virtuales (cuentas, importe, fecha y
-# notas); antes de validar se copian a los dos lados.
+# El formulario trabaja con atributos virtuales (cuentas, importes, fecha y
+# notas); antes de validar se copian a los dos lados. `amount` es lo que sale y
+# `to_amount` lo que llega, los dos en positivo.
 class Transfer < ApplicationRecord
   belongs_to :household
   has_many :legs, class_name: "Transaction", inverse_of: :transfer,
@@ -25,9 +28,10 @@ class Transfer < ApplicationRecord
   # La usan el formulario, la importación (US-0114) y los pagos recurrentes
   # (US-0203: los dos lados programados; solo la salida lleva el pago, porque
   # el índice único (pago, fecha) no admite los dos).
-  def self.record!(household:, from:, to:, amount_cents:, date:, notes: nil, status: :cleared, recurring_payment_id: nil)
+  # to_amount_cents: lo que llega, solo si las cuentas tienen distinta moneda.
+  def self.record!(household:, from:, to:, amount_cents:, date:, to_amount_cents: nil, notes: nil, status: :cleared, recurring_payment_id: nil)
     transfer = new(household: household, from_account_id: from&.id, to_account_id: to&.id,
-                   amount_cents: amount_cents, date: date, notes: notes, status: status,
+                   amount_cents: amount_cents, to_amount_cents: to_amount_cents, date: date, notes: notes, status: status,
                    recurring_payment_id: recurring_payment_id)
     transfer.save!
     transfer
@@ -78,12 +82,12 @@ class Transfer < ApplicationRecord
     defined?(@notes) ? @notes.to_s.strip.presence : inflow&.notes
   end
 
-  # Importe positivo en céntimos; el de salida es su opuesto
+  # Lo que sale, en positivo y en la moneda de la cuenta de origen
   def amount_cents
     return @amount_cents if defined?(@amount_cents)
     return amount_input_cents if defined?(@amount_input)
 
-    inflow&.amount_cents
+    outflow&.amount_cents&.abs
   end
 
   def amount_cents=(value)
@@ -98,14 +102,56 @@ class Transfer < ApplicationRecord
   # Importe del formulario, en positivo y con coma decimal
   def amount_input
     return @amount_input if defined?(@amount_input)
-    return if amount_cents.nil?
 
-    format("%.#{subunit_digits}f", amount_cents.to_d / subunit_to_unit).tr(".", ",")
+    format_input(amount_cents, currency)
   end
 
   def amount_input=(value)
     remove_instance_variable(:@amount_cents) if defined?(@amount_cents)
     @amount_input = value.to_s.strip
+  end
+
+  # Lo que llega, en positivo y en la moneda de la cuenta de destino. Con la
+  # misma moneda es lo mismo que sale, aunque se haya indicado otra cosa.
+  def to_amount_cents
+    return amount_cents unless cross_currency?
+    return @to_amount_cents if @to_amount_cents
+    return input_cents(@to_amount_input, to_currency) if defined?(@to_amount_input)
+
+    # Al editar solo se conserva si ya era una transferencia entre estas monedas
+    inflow.amount_cents if inflow && inflow.currency == to_currency && outflow&.currency == currency
+  end
+
+  def to_amount_cents=(value)
+    remove_instance_variable(:@to_amount_input) if defined?(@to_amount_input)
+    @to_amount_cents = value&.to_i
+  end
+
+  def to_amount
+    Money.new(to_amount_cents, to_currency) if to_amount_cents
+  end
+
+  def to_amount_input
+    return @to_amount_input if defined?(@to_amount_input)
+
+    format_input(to_amount_cents, to_currency) if cross_currency?
+  end
+
+  def to_amount_input=(value)
+    @to_amount_cents = nil
+    @to_amount_input = value.to_s.strip
+  end
+
+  # Cuentas de distinta moneda: hacen falta los dos importes
+  def cross_currency?
+    currency.present? && to_currency.present? && currency != to_currency
+  end
+
+  # Cambio aplicado: cuántas unidades de la moneda de destino da una de la de origen
+  def rate
+    return unless cross_currency? && amount_cents.to_i.positive? && to_amount_cents.to_i.positive?
+
+    to_amount.to_d / amount.to_d
   end
 
   def from_account
@@ -117,7 +163,11 @@ class Transfer < ApplicationRecord
   end
 
   def currency
-    from_account&.currency || inflow&.currency
+    from_account&.currency || outflow&.currency
+  end
+
+  def to_currency
+    to_account&.currency || inflow&.currency
   end
 
   private
@@ -130,10 +180,19 @@ class Transfer < ApplicationRecord
     end
 
     def amount_input_cents
-      amount = Transaction.parse_amount_input(@amount_input)
-      return if amount.nil?
+      input_cents(@amount_input, currency)
+    end
 
-      (amount.abs * subunit_to_unit).round(0, BigDecimal::ROUND_HALF_UP).to_i
+    def input_cents(text, code)
+      amount = Transaction.parse_amount_input(text)
+      (amount.abs * subunit_to_unit(code)).round(0, BigDecimal::ROUND_HALF_UP).to_i if amount
+    end
+
+    def format_input(cents, code)
+      return if cents.nil?
+
+      units = subunit_to_unit(code)
+      format("%.#{Math.log10(units).round}f", cents.to_d / units).tr(".", ",")
     end
 
     def inputs_are_valid
@@ -143,11 +202,8 @@ class Transfer < ApplicationRecord
       errors.add(:date, :blank) if date.nil?
       return if errors.include?(:from_account_id) || errors.include?(:to_account_id)
 
-      if from_account_id == to_account_id
-        errors.add(:to_account_id, :same_as_from)
-      elsif from_account.currency != to_account.currency
-        errors.add(:to_account_id, :currency_mismatch)
-      end
+      errors.add(:to_account_id, :same_as_from) if from_account_id == to_account_id
+      validate_to_amount if cross_currency?
     end
 
     def validate_amount
@@ -155,6 +211,14 @@ class Transfer < ApplicationRecord
         errors.add(:amount, @amount_input.blank? ? :blank : :not_a_number)
       elsif !amount_cents.to_i.positive?
         errors.add(:amount, :must_be_positive)
+      end
+    end
+
+    def validate_to_amount
+      if to_amount_cents.nil?
+        errors.add(:to_amount, @to_amount_input.present? ? :not_a_number : :blank)
+      elsif !to_amount_cents.positive?
+        errors.add(:to_amount, :must_be_positive)
       end
     end
 
@@ -176,8 +240,8 @@ class Transfer < ApplicationRecord
       sync_legs
       if legs.size != 2 || outflow.nil? || inflow.nil?
         errors.add(:base, :two_legs)
-      elsif outflow.amount_cents != -inflow.amount_cents || outflow.date != inflow.date ||
-          outflow.currency != inflow.currency || outflow.household_id != inflow.household_id
+      elsif outflow.date != inflow.date || outflow.household_id != inflow.household_id ||
+          (outflow.currency == inflow.currency && outflow.amount_cents != -inflow.amount_cents)
         errors.add(:base, :unbalanced)
       end
 
@@ -191,9 +255,10 @@ class Transfer < ApplicationRecord
     def sync_legs
       out_leg = outflow || legs.build
       in_leg = inflow || legs.build
-      cents = amount_cents.to_i
+      sent = amount_cents.to_i
+      received = to_amount_cents.to_i
 
-      { out_leg => [ from_account, -cents ], in_leg => [ to_account, cents ] }.each do |leg, (account, signed_cents)|
+      { out_leg => [ from_account, -sent ], in_leg => [ to_account, received ] }.each do |leg, (account, signed_cents)|
         leg.assign_attributes(household_id: household_id, account_id: account.id, currency: account.currency,
                               amount_cents: signed_cents, date: date, notes: notes, category_id: nil, payee: nil)
         leg.status = @status if defined?(@status)
@@ -201,15 +266,7 @@ class Transfer < ApplicationRecord
       out_leg.recurring_payment_id = @recurring_payment_id if defined?(@recurring_payment_id)
     end
 
-    def money_currency
-      Money::Currency.find(currency.to_s) || Money.default_currency
-    end
-
-    def subunit_to_unit
-      money_currency.subunit_to_unit
-    end
-
-    def subunit_digits
-      Math.log10(subunit_to_unit).round
+    def subunit_to_unit(code)
+      (Money::Currency.find(code.to_s) || Money.default_currency).subunit_to_unit
     end
 end

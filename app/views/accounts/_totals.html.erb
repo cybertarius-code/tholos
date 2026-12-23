@@ -1,4 +1,4 @@
-<%# Totales del grupo por moneda (sin conversión hasta F6) %>
+<%# Totales del grupo por moneda (sin convertir) %>
 <p class="text-sm text-slate-600 dark:text-slate-400">
   <% Account.totals_by_currency(accounts, balances).each_with_index do |(currency, (current, projected)), index| %>
     <%= " · " unless index.zero? %>

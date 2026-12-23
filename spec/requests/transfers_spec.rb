@@ -28,10 +28,10 @@ RSpec.describe "Transfers", type: :request do
       visa = create(:account, :credit_card, household: household, name: "Visa")
 
       get new_transfer_path(account_id: checking.id)
-      expect(response.body).to match(/name="transfer\[from_account_id\]".*?<option selected="selected" value="#{checking.id}">/m)
+      expect(response.body).to match(/name="transfer\[from_account_id\]".*?<option[^>]* selected="selected" value="#{checking.id}">/m)
 
       get new_transfer_path(account_id: visa.id)
-      expect(response.body).to match(/name="transfer\[to_account_id\]".*?<option selected="selected" value="#{visa.id}">/m)
+      expect(response.body).to match(/name="transfer\[to_account_id\]".*?<option[^>]* selected="selected" value="#{visa.id}">/m)
     end
 
     it "POST registra los dos lados y vuelve a la cuenta de origen" do
@@ -54,15 +54,35 @@ RSpec.describe "Transfers", type: :request do
       expect(Transaction.income_and_expense).to be_empty
     end
 
-    it "POST con la misma cuenta, otra moneda o una cuenta cerrada muestra el error y no guarda nada" do
+    it "POST con la misma cuenta, otra moneda sin importe de llegada o una cuenta cerrada muestra el error y no guarda nada" do
       dollars = create(:account, household: household, currency: "USD")
       closed = create(:account, :closed, household: household)
 
+      # Entre monedas falta el importe de llegada (US-0611)
       [ checking, dollars, closed ].each do |to|
         expect { post transfers_path, params: transfer_params(to: to) }.not_to change(Transaction, :count)
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('role="alert"')
       end
+    end
+
+    it "entre monedas guarda los dos importes y enseña el otro lado y el cambio (US-0611)" do
+      dollars = create(:account, household: household, name: "Sabadell USD", currency: "USD", opening_balance_cents: 200_000)
+      params = transfer_params(from: dollars, to: checking, amount: "1.000")
+      params[:transfer][:to_amount_input] = "930"
+      post transfers_path, params: params
+
+      expect(response).to redirect_to(account_path(dollars))
+      follow_redirect!
+      expect(response.body).to include("930,00 € · 1 USD = 0,93 EUR")
+      get transactions_path
+      expect(response.body).to include("930,00 € · 1 USD = 0,93 EUR", "1.000,00 $ · 1 USD = 0,93 EUR")
+
+      transfer = Transfer.last
+      get edit_transfer_path(transfer)
+      expect(response.body).to include('value="1000,00"', 'value="930,00"', "1 USD = 0,93 EUR")
+      get new_transaction_duplicate_path(Transaction.find_by!(transfer_id: transfer.id, currency: "EUR"))
+      expect(response.body).to include('value="1000,00"', 'value="930,00"')
     end
 
     it "PATCH actualiza los dos lados" do

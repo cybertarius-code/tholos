@@ -61,6 +61,16 @@ RSpec.describe "Net worth", type: :request do
     expect(page.at_css("[data-history-notice]")).to be_nil
   end
 
+  it "convierte las cuentas en otra moneda y enseña el importe original (US-0613)" do
+    create(:exchange_rate, currency: "USD", date: Date.current - 1, rate: "1.2500")
+    create(:account, household: household, name: "Dólares", currency: "USD", opening_balance_cents: 100_000)
+
+    get net_worth_path
+
+    expect(page.css("[data-breakdown='cash'] li").map { |node| node.text.squish }).to include("Dólares 1.000,00 $ 800,00 €")
+    expect(page.at_css("[data-excluded]")).to be_nil
+  end
+
   it "avisa de lo que queda fuera y de lo que no tiene precio" do
     create(:account, household: household, name: "Dólares", currency: "USD", opening_balance_cents: 20_000)
     create(:account, household: household, name: "Comunes", opening_balance_cents: 5_000, include_in_net_worth: false)
@@ -69,7 +79,7 @@ RSpec.describe "Net worth", type: :request do
     get net_worth_path
 
     excluded = page.css("[data-excluded] li").map { |node| node.text.squish }
-    expect(excluded).to contain_exactly("Dólares En USD, sin conversión hasta F6 200,00 $", "Comunes Marcado para no contar 50,00 €")
+    expect(excluded).to contain_exactly("Dólares En USD, sin tipo de cambio 200,00 $", "Comunes Marcado para no contar 50,00 €")
     expect(text("#net-worth-unvalued")).to eq(I18n.t("net_worth.show.unvalued", count: 1))
     expect(text("[data-breakdown='investments']")).to include("Sin precio")
   end

@@ -81,9 +81,12 @@ module Imports
       # El signo de la fila da la dirección: negativo, "transferencia a"
       def record_transfer(row)
         counter = Account.find_by(id: row.counter_account_id, household_id: @import.household_id)
-        from, to = row.amount_cents.negative? ? [ @account, counter ] : [ counter, @account ]
-        transfer = Transfer.record!(household: household, from: from, to: to,
-                                    amount_cents: row.amount_cents.abs, date: row.date, notes: row.concept)
+        # Lo que se mueve en la otra cuenta: lo mismo, o su importe si es de otra moneda (US-0611)
+        here = row.amount_cents.abs
+        there = counter && counter.currency != @account.currency ? row.counter_amount_cents : here
+        from, to, sent, received = row.amount_cents.negative? ? [ @account, counter, here, there ] : [ counter, @account, there, here ]
+        transfer = Transfer.record!(household: household, from: from, to: to, amount_cents: sent, to_amount_cents: received,
+                                    date: row.date, notes: row.concept)
         leg = row.amount_cents.negative? ? transfer.outflow : transfer.inflow
         leg.update!(import_ref: row.import_ref)
         @created += 2

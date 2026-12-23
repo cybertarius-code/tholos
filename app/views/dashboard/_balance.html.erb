@@ -1,4 +1,5 @@
-<%# Saldo total disponible (US-0307): cuentas abiertas de activo, por moneda. Locals: overview %>
+<%# Saldo total disponible (US-0307): cuentas abiertas de activo, en moneda base y,
+    si hay otras, el desglose por moneda (US-0612). Locals: overview %>
 <% available = overview.available_by_currency %>
 <% liabilities = overview.liabilities_by_currency %>
 <%= render layout: "dashboard/card", locals: { id: "dashboard_balance", title: t("dashboard.balance.title"),
@@ -6,10 +7,21 @@
   <% if available.empty? && liabilities.empty? %>
     <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("dashboard.balance.empty") %></p>
   <% else %>
-    <% available.each_with_index do |(currency, cents), index| %>
-      <p class="<%= index.zero? ? "text-3xl font-semibold" : "mt-1 text-lg font-medium" %> tabular-nums <%= cents.negative? ? "text-error" : "text-ink dark:text-slate-100" %>">
-        <%= MoneyComponent.new(cents: cents, currency: currency).formatted_amount %>
+    <% base = Current.household.base_currency %>
+    <% if (total = overview.available_cents) %>
+      <p class="text-3xl font-semibold tabular-nums <%= total.negative? ? "text-error" : "text-ink dark:text-slate-100" %>" data-available-total>
+        <%= MoneyComponent.new(cents: total, currency: base).formatted_amount %>
       </p>
+    <% end %>
+    <% if available.keys.any? { |currency| currency != base } %>
+      <ul class="mt-1 flex flex-wrap gap-x-3 text-sm tabular-nums text-slate-700 dark:text-slate-300" aria-label="<%= t("dashboard.balance.by_currency") %>" data-available-by-currency>
+        <% available.each do |currency, cents| %>
+          <li><%= MoneyComponent.new(cents: cents, currency: currency).formatted_amount %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <% if overview.available_without_rate.any? %>
+      <p role="note" class="mt-1 text-xs text-warning"><%= t("dashboard.balance.without_rate", currencies: overview.available_without_rate.keys.to_sentence) %></p>
     <% end %>
     <%# Huchas (US-0410, PRD-F4 §9): informativo, no mueve saldos %>
     <% if overview.sinking_funds? %>

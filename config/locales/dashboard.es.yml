@@ -3,10 +3,12 @@ es:
   dashboard:
     balance:
       assigned: Asignado a huchas
+      by_currency: Por moneda
       empty: Aún no hay cuentas abiertas.
       liabilities: 'Tarjetas y préstamos: %{amounts}'
       link: Ver cuentas
       title: Saldo disponible
+      without_rate: 'Sin contar lo que está en %{currencies}: no hay tipo de cambio.'
       without_sinking_funds: Disponible sin huchas
     budget:
       all_good: Todas las partidas van en rango.

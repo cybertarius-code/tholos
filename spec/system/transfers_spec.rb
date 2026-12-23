@@ -91,16 +91,21 @@ RSpec.describe "Transfers", type: :system do
     expect(page).to have_content("125,50 €")
   end
 
-  it "muestra el error con monedas distintas o una cuenta cerrada y no guarda nada" do
-    create(:account, household: household, name: "Sabadell USD", currency: "USD")
+  it "entre monedas pide lo que llega; con la misma moneda, un solo importe (US-0611)" do
+    create(:account, household: household, name: "Sabadell USD", currency: "USD", opening_balance_cents: 200_000)
     closed = create(:account, household: household, name: "Vieja")
     sign_in
     visit new_transfer_path(account_id: checking.id)
-    select "Sabadell USD (USD)", from: "Hacia"
-    fill_in "Importe", with: "10"
+    expect(page).to have_no_field("transfer[to_amount_input]")
+    select "Sabadell USD (USD)", from: "Desde"
+    select "Corriente BBVA (EUR)", from: "Hacia"
+    fill_in "Importe (USD)", with: "1000"
+    fill_in "Importe que llega (EUR)", with: "930"
     click_button I18n.t("transfers.form.submit")
-    expect(page).to have_content(I18n.t("activerecord.errors.models.transfer.attributes.to_account_id.currency_mismatch"))
+    expect(page).to have_content(I18n.t("transfers.create.success"))
+    expect(page).to have_content("930,00 € · 1 USD = 0,93 EUR")
 
+    visit new_transfer_path(account_id: checking.id)
     # Se cierra con el formulario ya abierto: el select aún la ofrece
     select "Vieja (EUR)", from: "Hacia"
     closed.update!(status: "closed")
@@ -108,7 +113,7 @@ RSpec.describe "Transfers", type: :system do
     click_button I18n.t("transfers.form.submit")
     expect(page).to have_content(I18n.t("activerecord.errors.models.transfer.attributes.to_account_id.closed"))
 
-    expect(Transaction.count).to eq(0)
+    expect(Transfer.count).to eq(1)
   end
 
   context "en móvil (390 px)" do

@@ -8,6 +8,7 @@ en:
         from_account_id: From
         notes: Notes
         to_account_id: To
+        to_amount: Amount received
     errors:
       models:
         transfer:
@@ -17,13 +18,14 @@ en:
             base:
               invalid_legs: The transfer could not be saved.
               two_legs: A transfer has exactly one outflow and one inflow.
-              unbalanced: Both sides must have opposite amounts, the same date and the same currency.
+              unbalanced: Both sides must have the same date and opposite signs and, in the same currency, the same amount.
             from_account_id:
               closed: is closed
             to_account_id:
               closed: is closed
-              currency_mismatch: has a different currency; transfers between currencies will come later
               same_as_from: must be different from the source account
+            to_amount:
+              must_be_positive: must be greater than zero
     models:
       transfer:
         one: Transfer
@@ -43,9 +45,11 @@ en:
       cancel: Cancel
       choose_account: Choose an account
       submit: Save transfer
+      to_amount_help: In the currency of the destination account, as shown in its statement. Only if the accounts have different currencies.
       to_help: To pay the credit card, choose the card as the destination.
     new:
       intro: Move money between two of your accounts. It does not count as an expense or income.
       title: New transfer
+    rate: 1 %{from} = %{rate} %{to}
     update:
       success: Transfer updated.

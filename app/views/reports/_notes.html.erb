@@ -1,12 +1,17 @@
-<%# Avisos del informe: ajustes del periodo y lo que queda fuera por moneda (US-0305). Locals: report %>
+<%# Avisos del informe: ajustes del periodo (US-0305), lo que incluye convertido y
+    lo que queda fuera por no tener tipo de cambio (US-0612). Locals: report %>
 <% if report.adjustments_cents.nonzero? %>
   <p role="note" class="mt-4 rounded-lg border border-line px-3 py-2 text-sm text-ink dark:text-slate-100">
     <%= t("reports.adjustments", amount: report_money(report.adjustments_cents, report.currency)) %>
   </p>
 <% end %>
+<% if report.converted_currencies.any? %>
+  <p role="note" class="mt-4 rounded-lg border border-line px-3 py-2 text-sm text-ink dark:text-slate-100" data-converted>
+    <%= t("reports.converted_currencies", base: report.currency, amounts: report_currency_amounts(report.converted_currencies)) %>
+  </p>
+<% end %>
 <% if report.other_currencies.any? %>
   <p role="note" class="mt-4 rounded-lg border border-line bg-amber-50 px-3 py-2 text-sm text-ink dark:bg-slate-800 dark:text-slate-100">
-    <%= t("reports.other_currencies", amounts: report.other_currencies.map { |code, totals|
-          t("reports.other_currency", currency: code, income: report_money(totals[:income], code), expense: report_money(totals[:expense], code)) }.to_sentence) %>
+    <%= t("reports.other_currencies", amounts: report_currency_amounts(report.other_currencies)) %>
   </p>
 <% end %>

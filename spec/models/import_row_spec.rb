@@ -64,12 +64,41 @@ RSpec.describe ImportRow do
       expect(row.errors).to include(:decision)
     end
 
-    it "la cuenta de la transferencia: activa, del hogar, de la misma moneda y distinta de la importada" do
+    it "la cuenta de la transferencia: activa, del hogar y distinta de la importada" do
       expect(build_row(decision: "transfer:#{create(:account, household: household).id}")).to be_valid
-      expect(build_row(decision: "transfer:#{create(:account, household: household, currency: "USD").id}").tap(&:valid?).errors[:counter_account_id]).to eq([ "tiene otra moneda" ])
       expect(build_row(decision: "transfer:#{create(:account, :closed, household: household).id}").tap(&:valid?).errors[:counter_account_id]).to eq([ "está cerrada" ])
       expect(build_row(decision: "transfer:#{create(:account).id}")).not_to be_valid
       expect(build_row(decision: "transfer:#{account.id}")).not_to be_valid
+    end
+
+    it "con una cuenta de otra moneda exige el importe en ella, en positivo (US-0611)" do
+      decision = "transfer:#{create(:account, household: household, currency: "USD").id}"
+
+      { nil => :blank, "x" => :not_a_number, "0" => :must_be_positive }.each do |input, error|
+        expect(build_row(decision: decision, counter_amount_input: input).tap(&:valid?).errors).to be_added(:counter_amount, error)
+      end
+      row = build_row(counter_amount_input: "-1.002,50", decision: decision)
+      expect(row).to be_valid
+      expect(row.counter_amount_cents).to eq(100_250)
+
+      row.update!(decision: "skip")
+      expect(row.counter_amount_cents).to be_nil
+    end
+
+    it "con la misma moneda, el importe en la otra cuenta se descarta" do
+      row = build_row(decision: "transfer:#{create(:account, household: household).id}", counter_amount_input: "5")
+      row.save!
+
+      expect(row.counter_amount_cents).to be_nil
+    end
+
+    it "borrar la otra cuenta deja la fila sin decidir" do
+      other = create(:account, household: household, currency: "USD")
+      row = build_row(decision: "transfer:#{other.id}", counter_amount_input: "5")
+      row.save!
+
+      other.destroy!
+      expect(ImportRow.undecided.where(id: row.id).pluck(:counter_amount_cents)).to eq([ nil ])
     end
 
     it "ya registrado: de esta cuenta, mismo importe, sin huella y a ± 7 días" do

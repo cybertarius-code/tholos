@@ -1,4 +1,4 @@
-<%= form_with model: transfer, class: "max-w-xl" do |form| %>
+<%= form_with model: transfer, class: "max-w-xl", data: { controller: "transfer-form" } do |form| %>
   <% if transfer.errors[:base].any? %>
     <p class="mb-4 text-sm text-error" role="alert"><%= transfer.errors[:base].to_sentence %></p>
   <% end %>
@@ -8,23 +8,35 @@
     <%= render FormFieldComponent.new(
       form: form, attribute: :from_account_id, label: t("activerecord.attributes.transfer.from_account_id"),
       input_type: :select, choices: accounts, error: transfer.errors[:from_account_id].first,
-      input_options: { required: true }
+      input_options: { required: true, data: { transfer_form_target: "from", action: "transfer-form#update" } }
     ) %>
 
     <%= render FormFieldComponent.new(
       form: form, attribute: :to_account_id, label: t("activerecord.attributes.transfer.to_account_id"),
       input_type: :select, choices: accounts, error: transfer.errors[:to_account_id].first,
-      help_text: t("transfers.form.to_help"), input_options: { required: true }
+      help_text: t("transfers.form.to_help"),
+      input_options: { required: true, data: { transfer_form_target: "to", action: "transfer-form#update" } }
     ) %>
   </div>
 
   <div class="grid gap-x-4 sm:grid-cols-2">
     <%= render FormFieldComponent.new(
-      form: form, attribute: :amount_input, label: t("activerecord.attributes.transfer.amount"),
+      form: form, attribute: :amount_input,
+      label: safe_join([ t("activerecord.attributes.transfer.amount"), tag.span(data: { transfer_form_target: "fromCurrency" }) ]),
       help_text: t("transfers.form.amount_help"), error: transfer.errors[:amount].first,
       input_options: { required: true, inputmode: "decimal", autocomplete: "off", placeholder: "0,00",
                        autofocus: transfer.new_record? }
     ) %>
+
+    <%# Solo con cuentas de distinta moneda (US-0611); sin JavaScript se ve siempre %>
+    <div data-transfer-form-target="received">
+      <%= render FormFieldComponent.new(
+        form: form, attribute: :to_amount_input,
+        label: safe_join([ t("activerecord.attributes.transfer.to_amount"), tag.span(data: { transfer_form_target: "toCurrency" }) ]),
+        help_text: [ t("transfers.form.to_amount_help"), transfer_rate(transfer) ].compact.join(" "), error: transfer.errors[:to_amount].first,
+        input_options: { inputmode: "decimal", autocomplete: "off", placeholder: "0,00" }
+      ) %>
+    </div>
 
     <%= render FormFieldComponent.new(
       form: form, attribute: :date, label: t("activerecord.attributes.transfer.date"),

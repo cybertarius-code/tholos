@@ -39,6 +39,7 @@ module Transactions
           from_account_id: open_account_id(original.from_account_id),
           to_account_id: open_account_id(original.to_account_id),
           amount_cents: original.amount_cents,
+          to_amount_cents: original.to_amount_cents,
           notes: original.notes,
           date: Date.current
         )

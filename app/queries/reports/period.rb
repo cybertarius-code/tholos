@@ -6,8 +6,9 @@
 # - Ingreso o gasto lo da categories.kind, sumando con signo: una devolución
 #   resta del gasto y un ingreso negativo, de los ingresos. Sin categoría, cuenta
 #   por su signo (ADR-0014 H).
-# - Solo la moneda base del hogar; lo de otras monedas queda fuera con su total
-#   en un aviso (sin conversión hasta F6).
+# - En la moneda base del hogar: cada movimiento en otra moneda se convierte con
+#   el tipo de su día (ExchangeRate, US-0612). El informe dice cuánto incluye
+#   convertido, y lo que no tiene tipo queda fuera con su total en un aviso.
 # - Los gastos van en positivo: 120 € gastados son 12_000.
 module Reports
   class Period
@@ -69,7 +70,7 @@ module Reports
       transfer_sums.sum { |(adjustment, _kind), cents| adjustment ? cents : 0 }
     end
 
-    # Sin nada que contar en la moneda base (tampoco ajustes ni transferencias)
+    # Sin nada que contar, tampoco convertido (tampoco ajustes ni transferencias)
     def empty?
       base_entries.empty? && transfer_sums.empty?
     end
@@ -101,34 +102,46 @@ module Reports
       cents_by_category("expense").except(nil)
     end
 
-    # Fuera del informe por estar en otra moneda: { "USD" => { income: 250000, expense: 1200 } }
+    # Fuera del informe por no tener tipo de cambio, en su moneda: { "USD" => { income: 250000, expense: 1200 } }
     def other_currencies
-      @other_currencies ||= entries.reject { |entry| entry.currency == currency }.group_by(&:currency).sort.to_h do |code, list|
-        [ code, { income: list.select { |e| e.flow == "income" }.sum(&:cents), expense: list.select { |e| e.flow == "expense" }.sum(&:cents) } ]
-      end.reject { |_, totals| totals.values.all?(&:zero?) }
+      @other_currencies ||= totals_in_their_currency(&:missing_cents)
+    end
+
+    # Incluido y convertido, en su moneda: { "USD" => { income: 250000, expense: 1200 } }
+    def converted_currencies
+      @converted_currencies ||= totals_in_their_currency(&:original_cents)
     end
 
     private
       # Una suma de movimientos: mes, categoría, moneda, flujo y céntimos con el
-      # signo del flujo (un gasto de 12 € son 1200; una devolución, negativa)
-      Entry = Data.define(:month, :category_id, :currency, :flow, :cents)
+      # signo del flujo (un gasto de 12 € son 1200; una devolución, negativa).
+      # cents: en moneda base, nil si nada tiene tipo; original_cents: eso mismo
+      # en su moneda; missing_cents: lo que no tiene tipo, en su moneda
+      Entry = Data.define(:month, :category_id, :currency, :flow, :cents, :original_cents, :missing_cents)
+
+      ENTRY_KEYS = [ Arel.sql("date_trunc('month', transactions.date)::date"), Arel.sql("transactions.category_id"), Arel.sql("transactions.currency"),
+                     Arel.sql("CASE WHEN transactions.category_id IS NULL THEN transactions.amount_cents > 0 END") ].freeze
 
       # Una consulta: suma por mes, categoría y moneda, y por signo si no hay categoría
       def entries
-        @entries ||= Transaction.actual.income_and_expense.where(household_id: household.id, date: range)
-          .group(Arel.sql("date_trunc('month', transactions.date)::date"), :category_id, :currency,
-                 Arel.sql("CASE WHEN transactions.category_id IS NULL THEN transactions.amount_cents > 0 END"))
-          .sum(:amount_cents)
-          .filter_map do |(month, category_id, code, positive), cents|
+        @entries ||= Transaction.actual.income_and_expense.with_exchange_rate.where(household_id: household.id, date: range)
+          .group(*ENTRY_KEYS).pluck(*ENTRY_KEYS, *ExchangeRate.totals_sql(currency))
+          .filter_map do |month, category_id, code, positive, *sums|
             flow = category_id ? categories_by_id[category_id]&.kind : (positive ? "income" : "expense")
             next unless flow
 
-            Entry.new(month, category_id, code, flow, flow == "income" ? cents : -cents)
+            Entry.new(month, category_id, code, flow, *sums.map { |cents| flow == "income" || cents.nil? ? cents : -cents })
           end
       end
 
+      def totals_in_their_currency(&amount)
+        entries.reject { |entry| entry.currency == currency }.group_by(&:currency).sort.to_h do |code, list|
+          [ code, %w[ income expense ].to_h { |flow| [ flow.to_sym, list.select { |entry| entry.flow == flow }.sum(&amount) ] } ]
+        end.reject { |_, totals| totals.values.all?(&:zero?) }
+      end
+
       def base_entries
-        @base_entries ||= entries.select { |entry| entry.currency == currency }
+        @base_entries ||= entries.reject { |entry| entry.cents.nil? }
       end
 
       def flow_total(flow)
@@ -163,9 +176,11 @@ module Reports
 
       # Una consulta: transferencias (por tipo de la cuenta) y ajustes del mes
       def transfer_sums
-        @transfer_sums ||= Transaction.actual.where(household_id: household.id, date: range, currency: currency)
+        @transfer_sums ||= Transaction.actual.with_exchange_rate.where(household_id: household.id, date: range)
           .where("transactions.transfer_id IS NOT NULL OR transactions.adjustment")
-          .joins(:account).group(:adjustment, "accounts.kind").sum(:amount_cents)
+          .joins(:account).group(:adjustment, "accounts.kind")
+          .pluck(:adjustment, "accounts.kind", ExchangeRate.totals_sql(currency).first)
+          .filter_map { |adjustment, kind, cents| [ [ adjustment, kind ], cents ] if cents }.to_h
       end
 
       def transfer_total(kinds)

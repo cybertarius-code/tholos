@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -145,6 +145,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.check_constraint "amount_cents <> 0", name: "contributions_importe_no_cero"
   end
 
+  create_table "exchange_rates", force: :cascade do |t|
+    t.string "currency", limit: 3, null: false
+    t.date "date", null: false
+    t.decimal "rate", precision: 18, scale: 8, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["currency", "date"], name: "index_exchange_rates_on_currency_and_date", unique: true
+    t.check_constraint "rate > 0::numeric", name: "exchange_rates_rate_positivo"
+  end
+
   create_table "goal_tasks", force: :cascade do |t|
     t.bigint "goal_id", null: false
     t.string "name", null: false
@@ -232,11 +242,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.datetime "updated_at", null: false
     t.bigint "counter_account_id"
     t.bigint "matched_transaction_id"
+    t.bigint "counter_amount_cents"
     t.index ["category_id"], name: "index_import_rows_on_category_id"
     t.index ["counter_account_id"], name: "index_import_rows_on_counter_account_id"
     t.index ["import_id", "line"], name: "index_import_rows_on_import_id_and_line", unique: true
     t.index ["matched_transaction_id"], name: "index_import_rows_on_matched_transaction_id"
     t.check_constraint "(skipped::integer + num_nonnulls(category_id, counter_account_id, matched_transaction_id)) <= 1", name: "import_rows_una_decision"
+    t.check_constraint "counter_amount_cents IS NULL OR counter_account_id IS NOT NULL AND counter_amount_cents > 0", name: "import_rows_importe_en_la_otra_cuenta"
     t.check_constraint "proposal::text = ANY (ARRAY['none'::character varying, 'duplicate'::character varying, 'before_cutoff'::character varying]::text[])", name: "import_rows_proposal_check"
   end
 

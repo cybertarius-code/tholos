@@ -2,9 +2,11 @@
 es:
   reports:
     adjustments: 'Ajustes del periodo: %{amount}. No cuentan como ingreso ni gasto.'
+    converted_currencies: 'Incluye importes en otra moneda, convertidos a %{base} con el tipo del BCE de cada día: %{amounts}.'
     csv:
       amount: Importe
       category: Categoría
+      converted_currency: Incluido y convertido (%{currency})
       cumulative: Balance acumulado
       currency: Moneda
       figure: Cifra
@@ -21,7 +23,7 @@ es:
         income: Ingreso
       group: Grupo
       month: Mes
-      other_currency: Fuera del informe (%{currency})
+      other_currency: Fuera del informe, sin tipo de cambio (%{currency})
       other_currency_totals: ingresos %{income}; gastos %{expense}
       savings_rate: Tasa de ahorro (%)
       share: "% del total"
@@ -54,7 +56,7 @@ es:
       variation_amount: "%{amount} frente a %{month}"
       variation_none: Sin comparación con %{month}
       variation_points: "%{points} puntos frente a %{month}"
-    other_currencies: 'Fuera del informe por estar en otra moneda (sin conversión todavía): %{amounts}.'
+    other_currencies: 'Fuera del informe por no tener tipo de cambio: %{amounts}.'
     other_currency: "%{currency}, ingresos %{income} y gastos %{expense}"
     table:
       amount: Importe

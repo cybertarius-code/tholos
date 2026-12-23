@@ -1,6 +1,6 @@
 # Coste mensual y anual de los recurrentes (US-0206): solo gastos activos
 # (la nómina y las transferencias no son coste; lo pausado o cancelado no se
-# paga), por moneda y sin conversión hasta F6. Las categorías hijas suman en
+# paga), por moneda y sin convertir. Las categorías hijas suman en
 # su padre (ADR-0015). Se redondea al céntimo al final de cada suma.
 module RecurringPayments
   class Summary

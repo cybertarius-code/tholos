@@ -14,10 +14,22 @@ class DashboardOverview
     @today = today
   end
 
-  # Saldo actual de las cuentas abiertas de activo, por moneda y sin conversión
-  # hasta F6: { "EUR" => 1234500 }
+  # Saldo actual de las cuentas abiertas de activo, cada moneda en la suya:
+  # { "EUR" => 1234500, "USD" => 20000 }
   def available_by_currency
-    totals_by_currency(open_accounts.reject(&:liability?))
+    @available_by_currency ||= totals_by_currency(open_accounts.reject(&:liability?))
+  end
+
+  # El total en moneda base con el tipo de hoy (US-0612). Lo que no tiene tipo
+  # queda fuera; nil si no hay ninguna cuenta que sumar.
+  def available_cents
+    convertible = available_by_currency.select { |currency, _| converter.convertible?(currency) }
+    convertible.sum { |currency, cents| converter.convert(cents, from: currency) } if convertible.any?
+  end
+
+  # Lo que queda fuera del total por no tener tipo de cambio
+  def available_without_rate
+    available_by_currency.reject { |currency, _| converter.convertible?(currency) }
   end
 
   # Tarjetas y préstamos, aparte (saldo negativo = deuda)
@@ -33,7 +45,8 @@ class DashboardOverview
   def budget
     return @budget if defined?(@budget)
 
-    @budget = Budget.find_by(household_id: household.id, month: today.beginning_of_month)
+    # Con sus partidas, en una sola consulta (find_by haría dos)
+    @budget = Budget.eager_load(:lines).where(household_id: household.id, month: today.beginning_of_month).to_a.first
   end
 
   # Las partidas cerca del límite o excedidas, de más a menos consumo (una de
@@ -81,7 +94,7 @@ class DashboardOverview
 
   # Saldo disponible en moneda base menos lo asignado a huchas (PRD-F4 §9)
   def available_without_sinking_funds_cents
-    available_by_currency.fetch(household.base_currency, 0) - assigned_to_sinking_funds_cents
+    available_cents.to_i - assigned_to_sinking_funds_cents
   end
 
   # Últimos movimientos reales (sin los programados)
@@ -119,6 +132,11 @@ class DashboardOverview
 
     def balances
       @balances ||= Account.balances_for(open_accounts)
+    end
+
+    # Sin consulta si todas las cuentas están en la moneda base
+    def converter
+      @converter ||= ExchangeRate.converter(available_by_currency.keys, on: today, to: household.base_currency)
     end
 
     def totals_by_currency(list)

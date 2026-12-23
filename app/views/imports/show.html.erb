@@ -4,7 +4,7 @@
     <div class="min-w-0">
       <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title", name: @account.name) %></h1>
       <p class="mt-1 break-words text-sm text-slate-600 dark:text-slate-400">
-        <%= @import.filename %> · <%= t(".rows", count: @rows.size) %>
+        <%= @import.filename %> · <%= @account.currency %> · <%= t(".rows", count: @rows.size) %>
         <% if @import.confirmed? %>
           <%= render BadgeComponent.new(variant: :success) do %><%= t(".committed") %><% end %>
         <% end %>

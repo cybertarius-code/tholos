@@ -21,10 +21,13 @@ class ImportRow < ApplicationRecord
 
   constraint_error "import_rows_una_decision", :decision, :invalid
 
+  before_validation :drop_unneeded_counter_amount
+
   validates :date, :concept, presence: true
   validate :amount_is_valid
   validate :category_is_valid, if: :category_id_changed?
   validate :counter_account_is_valid, if: :counter_account_id_changed?
+  validate :counter_amount_is_valid, if: :cross_currency_transfer?
   validate :matched_transaction_is_valid, if: -> { matched_transaction_id && (matched_transaction_id_changed? || amount_cents_changed? || date_changed?) }
 
   scope :undecided, -> { where(skipped: false, category_id: nil, counter_account_id: nil, matched_transaction_id: nil) }
@@ -82,7 +85,55 @@ class ImportRow < ApplicationRecord
     self.amount_cents = (amount * 100).round(0, BigDecimal::ROUND_HALF_UP).to_i if amount
   end
 
+  # Transferencia con una cuenta de otra moneda (US-0611): hace falta el
+  # importe en esa cuenta, que el extracto no trae
+  def cross_currency_transfer?
+    return false unless transfer?
+
+    candidate, imported = transfer_accounts.values_at(counter_account_id, import.account_id)
+    candidate.present? && imported.present? && candidate.currency != imported.currency
+  end
+
+  # Importe en la otra cuenta, siempre en positivo: el signo lo da la fila
+  def counter_amount_input
+    return @counter_amount_input if defined?(@counter_amount_input)
+
+    format("%.2f", counter_amount_cents.to_d / 100).tr(".", ",") if counter_amount_cents
+  end
+
+  def counter_amount_input=(value)
+    @counter_amount_input = value.to_s.strip
+    amount = Transaction.parse_amount_input(@counter_amount_input)
+    self.counter_amount_cents = ((amount.abs * 100).round(0, BigDecimal::ROUND_HALF_UP).to_i if amount)
+  end
+
+  # Para el mensaje de error
+  def counter_amount
+    counter_amount_cents
+  end
+
   private
+    # La importada y la de la transferencia, por id
+    def transfer_accounts
+      ids = [ counter_account_id, import.account_id ]
+      return @transfer_accounts if @transfer_accounts && @transfer_accounts_ids == ids
+
+      @transfer_accounts_ids = ids
+      @transfer_accounts = Account.where(id: ids, household_id: import.household_id).index_by(&:id)
+    end
+
+    def drop_unneeded_counter_amount
+      self.counter_amount_cents = nil unless cross_currency_transfer?
+    end
+
+    def counter_amount_is_valid
+      if counter_amount_cents.nil?
+        errors.add(:counter_amount, @counter_amount_input.present? ? :not_a_number : :blank)
+      elsif !counter_amount_cents.positive?
+        errors.add(:counter_amount, :must_be_positive)
+      end
+    end
+
     def amount_is_valid
       if defined?(@amount_input) && Transaction.parse_amount_input(@amount_input).nil?
         errors.add(:amount, @amount_input.blank? ? :blank : :not_a_number)
@@ -102,19 +153,15 @@ class ImportRow < ApplicationRecord
       end
     end
 
-    # Activa, del hogar, de la misma moneda y distinta de la importada
+    # Activa, del hogar y distinta de la importada
     def counter_account_is_valid
       return if counter_account_id.nil?
 
-      accounts = Account.where(id: [ counter_account_id, import.account_id ], household_id: import.household_id).index_by(&:id)
-      candidate = accounts[counter_account_id]
-      imported = accounts.fetch(import.account_id)
-      if candidate.nil? || candidate.id == imported.id
+      candidate = transfer_accounts[counter_account_id]
+      if candidate.nil? || candidate.id == import.account_id
         errors.add(:counter_account_id, :invalid)
       elsif candidate.closed?
         errors.add(:counter_account_id, :closed)
-      elsif candidate.currency != imported.currency
-        errors.add(:counter_account_id, :currency_mismatch)
       end
     end
 

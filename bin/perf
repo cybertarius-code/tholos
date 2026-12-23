@@ -61,6 +61,7 @@ def fixture_ids
     goal = Goal.find_by!(household_id: household.id, name: "Vacaciones")
     holding = Holding.where(household_id: household.id, status: "open").order(:id).first
     asset = Asset.where(household_id: household.id).where.not(loan_account_id: nil).first
+    abort "NO_SEED" unless Account.exists?(household_id: household.id, currency: "USD")
     abort "NO_SEED" unless holding && asset && NetWorthSnapshot.exists?(household_id: household.id)
     month = Transaction.where(household_id: household.id).where(date: ..Date.current).maximum(:date).strftime("%Y-%m")
     puts({ account_id: account.id, category_id: food.id, month: month, goal_id: goal.id, holding_id: holding.id, security_id: holding.security_id, asset_id: asset.id }.to_json)

@@ -10,6 +10,11 @@
   <% end %>
 </dl>
 
+<% if overview.converted_spend.any? %>
+  <p role="note" class="mt-4 rounded-lg border border-line px-3 py-2 text-sm text-ink dark:text-slate-100" data-converted-spend>
+    <%= t("budgets.lines.converted", base: budget.currency, amounts: overview.converted_spend.map { |currency, cents| MoneyComponent.new(cents: cents, currency: currency).formatted_amount }.to_sentence) %>
+  </p>
+<% end %>
 <% if overview.other_currency_spend.any? %>
   <p role="note" class="mt-4 rounded-lg border border-line bg-amber-50 px-3 py-2 text-sm text-ink dark:bg-slate-800 dark:text-slate-100">
     <%= t("budgets.lines.other_currencies", amounts: overview.other_currency_spend.map { |currency, cents| MoneyComponent.new(cents: cents, currency: currency).formatted_amount }.to_sentence) %>
