@@ -34,6 +34,10 @@ en:
       contains: Contains "%{pattern}"
       starts_with: Starts with "%{pattern}"
     create:
+      applied:
+        one: Rule created. It was applied to 1 more row of this statement.
+        other: Rule created. It was applied to %{count} more rows of this statement.
+        zero: Rule created. It will apply to your next statements.
       success: Rule created. It will apply to your next statements.
     destroy:
       success: Rule deleted.
@@ -56,6 +60,7 @@ en:
       cancel: Cancel
       choose_target: Choose a category or an account
       conditions: More conditions
+      from_import: It will also apply to the undecided rows of this statement.
       pattern_help: Literal text, no wildcards. Case and accents don't matter.
       payee_help: 'Optional, only with a category: the movement is saved with this name instead of the bank description.'
       submit: Save rule

@@ -73,6 +73,12 @@ class ImportRow < ApplicationRecord
     { total: total, undecided: undecided, proposed: proposed }
   end
 
+  # Tal como vino del banco: nadie ha corregido su fecha, importe ni concepto
+  def original?
+    import_ref == self.class.fingerprint(account_id: import.account_id, date: date, amount_cents: amount_cents,
+                                         concept: concept, balance_cents: balance_cents)
+  end
+
   def locked?
     LOCKED_PROPOSALS.include?(proposal) || import.confirmed?
   end
@@ -155,7 +161,11 @@ class ImportRow < ApplicationRecord
     self.counter_amount_cents = ((amount.abs * 100).round(0, BigDecimal::ROUND_HALF_UP).to_i if amount)
   end
 
-  # Para el mensaje de error
+  # Para los mensajes de error, que leen el atributo
+  def amount
+    amount_cents
+  end
+
   def counter_amount
     counter_amount_cents
   end

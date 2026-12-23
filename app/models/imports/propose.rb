@@ -11,7 +11,8 @@ module Imports
   # 3. Reglas de categorización (US-0604): la primera que encaja.
   #
   # Con varios candidatos no se propone nada. Lo que ha decidido el usuario no se
-  # toca. Trabaja en memoria: las consultas no crecen con las filas.
+  # toca. Trabaja en memoria: las consultas no crecen con las filas. Devuelve los
+  # id de las filas propuestas.
   class Propose
     TRANSFER_WINDOW = 2
 
@@ -26,12 +27,13 @@ module Imports
       @account = Account.find(@import.account_id)
       @all = ImportRow.where(import_id: @import.id).order(:line).to_a
       rows = @all.select(&:proposable?)
-      return if rows.empty?
+      return [] if rows.empty?
 
       rows = propose_recorded(rows)
       rows = propose_transfers(rows)
       propose_by_rules(rows)
       ImportRow.apply_proposals(@changes)
+      @changes.keys
     end
 
     private

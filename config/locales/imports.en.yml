@@ -68,6 +68,7 @@ en:
       before_cutoff: Before cutoff
       concept: Description
       counter_amount: Amount in the other account, in
+      create_rule: 'Create rule: %{condition} → %{target}'
       date: Date
       decision: It is…
       duplicate: Duplicate
