@@ -76,8 +76,11 @@ es:
         income: Ingreso
       line: Línea %{line}
       movement: Movimiento
+      payee: Se guardará como «%{name}»
       reasons:
+        deleted_rule: Regla ya borrada
         recorded_on: Ya registrado el %{date}
+        rule: 'Regla: %{pattern}'
         transfer: Casa con el extracto de %{name}
       save: Guardar
       skip: Omitir

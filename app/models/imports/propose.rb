@@ -8,6 +8,8 @@ module Imports
   #    por la referencia del banco, que coincide en los dos y sirve también entre
   #    monedas; si no, por importe opuesto y ± 2 días.
   #
+  # 3. Reglas de categorización (US-0604): la primera que encaja.
+  #
   # Con varios candidatos no se propone nada. Lo que ha decidido el usuario no se
   # toca. Trabaja en memoria: las consultas no crecen con las filas.
   class Propose
@@ -27,7 +29,8 @@ module Imports
       return if rows.empty?
 
       rows = propose_recorded(rows)
-      propose_transfers(rows)
+      rows = propose_transfers(rows)
+      propose_by_rules(rows)
       ImportRow.apply_proposals(@changes)
     end
 
@@ -48,14 +51,35 @@ module Imports
           .where.not(id: @all.filter_map(&:matched_transaction_id)).to_a
       end
 
+      # Devuelve las que siguen adelante, como propose_recorded
       def propose_transfers(rows)
-        return if rows.empty?
+        return rows if rows.empty?
 
         others = other_statement_rows(rows)
-        return if others.empty?
+        return rows if others.empty?
 
         paired = pair_by_reference(rows, others)
         pair_by_amount(rows - paired.keys, others - paired.values)
+      end
+
+      # Solo filas sin decidir. Una regla hacia una cuenta de otra moneda también
+      # cuenta como la primera, pero deja la fila sin decidir: falta el importe
+      # de llegada (US-0611).
+      def propose_by_rules(rows)
+        rows = rows.select(&:undecided?)
+        return if rows.empty?
+
+        rules = CategorizationRule.where(household_id: @import.household_id).enabled.ordered.to_a
+        return if rules.empty?
+
+        currencies = Account.where(id: rules.filter_map(&:counter_account_id)).pluck(:id, :currency).to_h
+        rows.each do |row|
+          rule = rules.find { |candidate| candidate.matches?(concept: row.concept, amount_cents: row.amount_cents, account_id: @account.id) }
+          next if rule.nil? || (rule.counter_account_id && currencies[rule.counter_account_id] != @account.currency)
+
+          propose(row, "rule", category_id: rule.category_id, counter_account_id: rule.counter_account_id,
+                               categorization_rule_id: rule.id, payee: rule.payee)
+        end
       end
 
       # Filas de los demás extractos sin confirmar, de cuentas abiertas. El mismo
@@ -94,6 +118,7 @@ module Imports
           candidates.fetch(-row.amount_cents, []).select { |other| near?(row, other, TRANSFER_WINDOW) }
         end
         unique_pairs(options).each { |row, other| propose_pair(row, other) }
+        rows.select { |row| options[row].empty? }
       end
 
       # Los dos lados quedan propuestos. El otro no cambia si el usuario ya lo

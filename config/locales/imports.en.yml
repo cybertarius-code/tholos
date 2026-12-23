@@ -76,8 +76,11 @@ en:
         income: Income
       line: Line %{line}
       movement: Movement
+      payee: It will be saved as "%{name}"
       reasons:
+        deleted_rule: Rule already deleted
         recorded_on: Already recorded on %{date}
+        rule: 'Rule: %{pattern}'
         transfer: Matches the %{name} statement
       save: Save
       skip: Skip

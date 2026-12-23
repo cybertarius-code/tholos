@@ -1,0 +1,58 @@
+<% content_for :head do %>
+  <%# Subir/Bajar redirige aquí: se refresca con morphing y conserva el scroll %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% end %>
+
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <p><%= link_to t(".back"), settings_path, class: "text-sm text-accent underline hover:no-underline" %></p>
+  <div class="mt-2 flex flex-wrap items-start justify-between gap-4">
+    <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+    <% if @rules.any? %>
+      <%= render ButtonComponent.new(href: new_categorization_rule_path) do %><%= t(".new") %><% end %>
+    <% end %>
+  </div>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".intro") %></p>
+
+  <% if @rules.any? %>
+    <ol class="mt-6 divide-y divide-line" aria-label="<%= t(".list_label") %>">
+      <% @rules.each_with_index do |rule, index| %>
+        <li id="<%= dom_id(rule) %>" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+          <div class="min-w-0 flex-1 basis-64">
+            <p class="break-words text-sm font-medium <%= rule.enabled? ? "text-ink dark:text-slate-100" : "text-slate-600 dark:text-slate-400" %>">
+              <%= rule_condition(rule) %> → <%= rule_target_label(rule) %>
+              <% unless rule.enabled? %><%= render BadgeComponent.new do %><%= t(".disabled") %><% end %><% end %>
+            </p>
+            <% details = rule_details(rule) %>
+            <% if details.present? %><p class="break-words text-xs text-slate-600 dark:text-slate-400"><%= details %></p><% end %>
+            <% blocked = rule_blocked_reason(rule) %>
+            <% if blocked %><p class="text-xs text-warning"><%= blocked %></p><% end %>
+          </div>
+          <div class="flex flex-wrap items-center">
+            <% { "up" => [ "↑", index.zero? ], "down" => [ "↓", index == @rules.size - 1 ] }.each do |direction, (arrow, disabled)| %>
+              <%= form_with url: categorization_rule_position_path(rule), method: :patch do %>
+                <%= hidden_field_tag :direction, direction, id: nil %>
+                <%= render ButtonComponent.new(variant: :ghost, size: :small, type: "submit", disabled: disabled, class: "min-w-11",
+                      aria: { label: t(".move_#{direction}", pattern: rule.pattern) }) do %><span aria-hidden="true"><%= arrow %></span><% end %>
+              <% end %>
+            <% end %>
+            <%= render ButtonComponent.new(variant: :ghost, size: :small, href: categorization_rule_trial_path(rule),
+                  aria: { label: t(".try_named", pattern: rule.pattern) }) do %><%= t(".try") %><% end %>
+            <% unless blocked && !rule.enabled? %>
+              <%= form_with url: categorization_rule_activation_path(rule), method: (rule.enabled? ? :delete : :post) do %>
+                <% action = rule.enabled? ? "disable" : "enable" %>
+                <%= render ButtonComponent.new(variant: :ghost, size: :small, type: "submit",
+                      aria: { label: t(".#{action}_named", pattern: rule.pattern) }) do %><%= t(".#{action}") %><% end %>
+              <% end %>
+            <% end %>
+            <%= render ButtonComponent.new(variant: :ghost, size: :small, href: edit_categorization_rule_path(rule),
+                  aria: { label: t(".edit_named", pattern: rule.pattern) }) do %><%= t(".edit") %><% end %>
+          </div>
+        </li>
+      <% end %>
+    </ol>
+  <% else %>
+    <div class="mt-6">
+      <%= render EmptyStateComponent.new(icon: "⚙️", title: t(".empty_title"), text: t(".empty_text"), action_label: t(".new"), action_href: new_categorization_rule_path) %>
+    </div>
+  <% end %>
+</section>

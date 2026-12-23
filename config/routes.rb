@@ -46,7 +46,7 @@ Rails.application.routes.draw do
       resources :valuations, only: %i[ create destroy ], path: "valoraciones", module: :assets
     end
   end
-  get "ajustes", to: "coming_soon#show", defaults: { section: "settings" }, as: :settings
+  get "ajustes", to: "settings#show", as: :settings
   resources :accounts, path: "cuentas", path_names: { new: "nueva", edit: "editar" } do
     resource :closure, only: [ :create, :destroy ], path: "cierre", module: :accounts
     resource :adjustment, only: [ :new, :create ], path: "ajuste", path_names: { new: "nuevo" }, module: :accounts
@@ -76,6 +76,14 @@ Rails.application.routes.draw do
     scope module: :categories do
       resource :archive, only: [ :create, :destroy ], path: "archivo"
       resource :position, only: :update, path: "posicion"
+    end
+  end
+  # Reglas de categorización (US-0604)
+  resources :categorization_rules, path: "ajustes/reglas", except: :show, path_names: { new: "nueva", edit: "editar" } do
+    scope module: :categorization_rules do
+      resource :position, only: :update, path: "posicion"
+      resource :activation, only: %i[ create destroy ], path: "activacion"
+      resource :trial, only: :show, path: "prueba"
     end
   end
   resources :homes, only: [ :index, :show ]

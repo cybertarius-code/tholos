@@ -16,7 +16,6 @@ RSpec.describe "Goals", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).to include(I18n.t("goals.index.empty_title"))
-    expect(response.body).not_to include(I18n.t("coming_soon.title"))
   end
 
   it "crea una meta en el hogar actual" do

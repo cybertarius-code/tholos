@@ -1,0 +1,101 @@
+---
+en:
+  activerecord:
+    attributes:
+      categorization_rule:
+        account_id: Only in account
+        direction: Only if it is
+        enabled: Enabled
+        match: The description
+        max_input: Maximum amount
+        min_input: Minimum amount
+        pattern: Text
+        payee: Payee
+        target: Propose
+    errors:
+      models:
+        categorization_rule:
+          attributes:
+            account_id:
+              closed: is closed
+            max_input:
+              less_than_min: is less than the minimum
+            target:
+              archived: is an archived category
+              closed: is a closed account
+              same_account: is the same account as the condition
+  categorization_rules:
+    activations:
+      create:
+        success: Rule enabled.
+      destroy:
+        success: Rule disabled.
+    conditions:
+      contains: Contains "%{pattern}"
+      starts_with: Starts with "%{pattern}"
+    create:
+      success: Rule created. It will apply to your next statements.
+    destroy:
+      success: Rule deleted.
+    details:
+      account: 'Account: %{name}'
+      between: From %{min} to %{max}
+      from: From %{min}
+      payee: 'Payee: %{name}'
+      up_to: Up to %{max}
+    directions:
+      in: Money in
+      out: Money out
+    edit:
+      destroy: Delete rule
+      destroy_confirm: Delete this rule? Movements already imported don't change.
+      title: Edit rule
+    form:
+      any_account: Any account
+      any_direction: In or out
+      cancel: Cancel
+      choose_target: Choose a category or an account
+      conditions: More conditions
+      pattern_help: Literal text, no wildcards. Case and accents don't matter.
+      payee_help: 'Optional, only with a category: the movement is saved with this name instead of the bank description.'
+      submit: Save rule
+      transfer_group: Transfer with
+    index:
+      archived_category: Its category is archived. Choose another one to enable it.
+      back: "← Settings"
+      closed_account: One of its accounts is closed. Choose another one to enable it.
+      disable: Disable
+      disable_named: Disable the rule %{pattern}
+      disabled: Disabled
+      edit: Edit
+      edit_named: Edit the rule %{pattern}
+      empty_text: For example, if the description contains MERCADONA, propose Groceries.
+      empty_title: No rules yet
+      enable: Enable
+      enable_named: Enable the rule %{pattern}
+      intro: When you import a statement, the first matching rule applies, from top to bottom. Already recorded movements and transfers between statements come first. Existing movements don't change.
+      list_label: Rules, in order
+      move_down: Move the rule %{pattern} down
+      move_up: Move the rule %{pattern} up
+      new: New rule
+      title: Import rules
+      try: Try
+      try_named: Try the rule %{pattern}
+    matches:
+      contains: contains
+      starts_with: starts with
+    new:
+      title: New rule
+    transfer_with: Transfer with %{name}
+    trials:
+      show:
+        back: "← Rules"
+        count:
+          one: 1 movement matches.
+          other: "%{count} movements match."
+        edit: Edit rule
+        intro: Movements from the last %{days} days that match. This is only a test and changes nothing; an earlier rule in the list may take precedence.
+        limited: Showing the latest %{count}.
+        title: Try rule
+    update:
+      success: Rule saved.

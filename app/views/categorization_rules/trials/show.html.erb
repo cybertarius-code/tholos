@@ -1,0 +1,26 @@
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <p><%= link_to t(".back"), categorization_rules_path, class: "text-sm text-accent underline hover:no-underline" %></p>
+  <h1 class="mt-2 break-words text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+  <p class="mt-1 break-words text-sm text-ink dark:text-slate-100"><%= rule_condition(@rule) %> → <%= rule_target_label(@rule) %></p>
+  <% details = rule_details(@rule) %>
+  <% if details.present? %><p class="text-xs text-slate-600 dark:text-slate-400"><%= details %></p><% end %>
+  <p class="mt-3 text-sm text-slate-600 dark:text-slate-400"><%= t(".intro", days: CategorizationRule::TRIAL_DAYS) %></p>
+
+  <% limit = CategorizationRules::TrialsController::LIMIT %>
+  <p class="mt-4 text-sm font-medium text-ink dark:text-slate-100" role="status">
+    <%= t(".count", count: @matches.size) %>
+    <% if @matches.size > limit %><%= t(".limited", count: limit) %><% end %>
+  </p>
+  <ul class="mt-2 divide-y divide-line">
+    <% @matches.first(limit).each do |movement, concept| %>
+      <li class="flex items-start justify-between gap-4 py-3 text-sm">
+        <span class="min-w-0">
+          <span class="block break-words font-medium text-ink dark:text-slate-100"><%= concept %></span>
+          <span class="block text-xs text-slate-600 dark:text-slate-400"><%= l(movement.date, format: :short) %> · <%= import_accounts_by_id[movement.account_id]&.name %></span>
+        </span>
+        <span class="shrink-0 whitespace-nowrap"><%= render MoneyComponent.new(cents: movement.amount_cents, currency: movement.currency) %></span>
+      </li>
+    <% end %>
+  </ul>
+  <div class="mt-4"><%= render ButtonComponent.new(variant: :secondary, href: edit_categorization_rule_path(@rule)) do %><%= t(".edit") %><% end %></div>
+</section>

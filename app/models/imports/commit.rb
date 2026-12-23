@@ -75,7 +75,7 @@ module Imports
 
       def create_movement(row)
         movement = Transaction.new(household_id: @import.household_id, account: @account, category: row.category,
-                                   amount_cents: row.amount_cents, date: row.date, payee: row.concept,
+                                   amount_cents: row.amount_cents, date: row.date, payee: row.payee || row.concept,
                                    status: :cleared, import_ref: row.import_ref)
         return movement.errors.full_messages.to_sentence unless movement.save
 

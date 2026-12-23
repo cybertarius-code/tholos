@@ -9,9 +9,6 @@ es:
           attributes:
             email_address:
               taken: ya ha sido tomado
-  coming_soon:
-    message: Esta sección estará disponible en una próxima fase.
-    title: Disponible en una próxima fase
   navigation:
     accounts: Cuentas
     budget: Presupuesto
@@ -57,6 +54,16 @@ es:
       unknown_browser: Navegador
       unknown_device: Dispositivo desconocido
       unknown_system: SO
+    show:
+      categories:
+        text: Cómo se clasifican tus gastos e ingresos.
+        title: Categorías
+      rules:
+        text: Qué proponer según el concepto del extracto.
+        title: Reglas de importación
+      security:
+        text: Contraseña y sesiones abiertas.
+        title: Seguridad
     theme:
       dark: Oscuro
       label: Apariencia

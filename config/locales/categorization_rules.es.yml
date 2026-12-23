@@ -1,0 +1,101 @@
+---
+es:
+  activerecord:
+    attributes:
+      categorization_rule:
+        account_id: Solo en la cuenta
+        direction: Solo si es
+        enabled: Activada
+        match: El concepto
+        max_input: Importe máximo
+        min_input: Importe mínimo
+        pattern: Texto
+        payee: Beneficiario
+        target: Proponer
+    errors:
+      models:
+        categorization_rule:
+          attributes:
+            account_id:
+              closed: está cerrada
+            max_input:
+              less_than_min: es menor que el mínimo
+            target:
+              archived: es una categoría archivada
+              closed: es una cuenta cerrada
+              same_account: es la misma cuenta de la condición
+  categorization_rules:
+    activations:
+      create:
+        success: Regla activada.
+      destroy:
+        success: Regla desactivada.
+    conditions:
+      contains: Contiene «%{pattern}»
+      starts_with: Empieza por «%{pattern}»
+    create:
+      success: Regla creada. Se aplicará a los próximos extractos.
+    destroy:
+      success: Regla borrada.
+    details:
+      account: 'Cuenta: %{name}'
+      between: De %{min} a %{max}
+      from: Desde %{min}
+      payee: 'Beneficiario: %{name}'
+      up_to: Hasta %{max}
+    directions:
+      in: Entrada de dinero
+      out: Salida de dinero
+    edit:
+      destroy: Borrar regla
+      destroy_confirm: "¿Borrar esta regla? Los movimientos ya importados no cambian."
+      title: Editar regla
+    form:
+      any_account: Cualquier cuenta
+      any_direction: Entrada o salida
+      cancel: Cancelar
+      choose_target: Elige una categoría o una cuenta
+      conditions: Más condiciones
+      pattern_help: Texto tal cual, sin comodines. Da igual mayúsculas o tildes.
+      payee_help: 'Opcional, solo con una categoría: el movimiento se guarda con este nombre en vez del concepto del banco.'
+      submit: Guardar regla
+      transfer_group: Transferencia con
+    index:
+      archived_category: Su categoría está archivada. Elige otra para activarla.
+      back: "← Ajustes"
+      closed_account: Una de sus cuentas está cerrada. Elige otra para activarla.
+      disable: Desactivar
+      disable_named: Desactivar la regla %{pattern}
+      disabled: Desactivada
+      edit: Editar
+      edit_named: Editar la regla %{pattern}
+      empty_text: Por ejemplo, si el concepto contiene MERCADONA, proponer Alimentación.
+      empty_title: Todavía no hay reglas
+      enable: Activar
+      enable_named: Activar la regla %{pattern}
+      intro: Al importar un extracto se aplica la primera regla que encaja, de arriba abajo. Lo ya registrado y las transferencias entre extractos van antes. Los movimientos que ya existen no cambian.
+      list_label: Reglas, por orden
+      move_down: Bajar la regla %{pattern}
+      move_up: Subir la regla %{pattern}
+      new: Nueva regla
+      title: Reglas de importación
+      try: Probar
+      try_named: Probar la regla %{pattern}
+    matches:
+      contains: contiene
+      starts_with: empieza por
+    new:
+      title: Nueva regla
+    transfer_with: Transferencia con %{name}
+    trials:
+      show:
+        back: "← Reglas"
+        count:
+          one: Encaja 1 movimiento.
+          other: Encajan %{count} movimientos.
+        edit: Editar regla
+        intro: Movimientos de los últimos %{days} días que encajan. Es solo una prueba y no cambia nada; otra regla anterior de la lista puede adelantarse a esta.
+        limited: Se muestran los %{count} más recientes.
+        title: Probar regla
+    update:
+      success: Regla guardada.

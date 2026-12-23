@@ -12,21 +12,11 @@ RSpec.describe "Navigation", type: :request do
     expect(response.body).to include(I18n.t("recurring_payments.upcoming.title"))
   end
 
-  %i[ settings ].each do |section|
-    it "renders #{section} as coming soon" do
+  %i[ accounts transactions goals wishlist_items settings ].each do |section|
+    it "renders #{section}" do
       get public_send("#{section}_path")
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include(I18n.t("coming_soon.title"))
-    end
-  end
-
-  %i[ accounts transactions goals wishlist_items ].each do |section|
-    it "renders #{section} as a real section, not coming soon" do
-      get public_send("#{section}_path")
-
-      expect(response).to have_http_status(:ok)
-      expect(response.body).not_to include(I18n.t("coming_soon.title"))
     end
   end
 
@@ -34,7 +24,6 @@ RSpec.describe "Navigation", type: :request do
     get net_worth_path
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).not_to include(I18n.t("coming_soon.title"))
   end
 
   it "links to categories from settings" do
@@ -43,11 +32,10 @@ RSpec.describe "Navigation", type: :request do
     expect(response.body).to include(%(href="#{categories_path}"))
   end
 
-  it "renders the budget as a real section, not coming soon (US-0301)" do
+  it "renders the budget (US-0301)" do
     get budgets_path
     follow_redirect!
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).not_to include(I18n.t("coming_soon.title"))
   end
 end
