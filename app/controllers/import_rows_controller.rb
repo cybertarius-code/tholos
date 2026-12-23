@@ -7,7 +7,7 @@ class ImportRowsController < ApplicationController
 
     @row.commit_error = nil
     status = @row.update(row_params) ? :ok : :unprocessable_content
-    render partial: "imports/row", locals: { row: @row }, status: status
+    render partial: "imports/row", locals: { row: @row, summary: ImportRow.summary(@row.import_id) }, status: status
   end
 
   private

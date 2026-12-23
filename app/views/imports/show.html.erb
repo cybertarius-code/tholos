@@ -4,7 +4,7 @@
     <div class="min-w-0">
       <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title", name: @account.name) %></h1>
       <p class="mt-1 break-words text-sm text-slate-600 dark:text-slate-400">
-        <%= @import.filename %> · <%= @account.currency %> · <%= t(".rows", count: @rows.size) %>
+        <%= @import.filename %> · <%= @account.currency %> · <%= t(".rows", count: @summary[:total]) %>
         <% if @import.confirmed? %>
           <%= render BadgeComponent.new(variant: :success) do %><%= t(".committed") %><% end %>
         <% end %>
@@ -19,6 +19,20 @@
 
   <% if @import.staged? %>
     <p class="mt-4 text-sm text-slate-600 dark:text-slate-400"><%= t(".help") %></p>
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <%= render "imports/summary", summary: @summary %>
+      <nav class="flex gap-2" aria-label="<%= t(".filter_label") %>">
+        <% { false => t(".filter_all"), true => t(".filter_undecided") }.each do |undecided, label| %>
+          <%= render ButtonComponent.new(variant: (@only_undecided == undecided ? :primary : :secondary), size: :small,
+                href: account_import_path(@account, @import, filter: ("undecided" if undecided)),
+                aria: { current: ("true" if @only_undecided == undecided) }) do %><%= label %><% end %>
+        <% end %>
+      </nav>
+    </div>
+  <% end %>
+
+  <% if @rows.empty? && @only_undecided %>
+    <p class="mt-6 text-sm text-ink dark:text-slate-100"><%= t(".none_undecided") %></p>
   <% end %>
 
   <ol class="mt-4 divide-y divide-line" aria-label="<%= t(".rows_label") %>">

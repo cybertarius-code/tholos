@@ -22,7 +22,10 @@ class ImportsController < ApplicationController
 
   def show
     @import = @account.imports.find(params[:id])
-    @rows = ImportRow.where(import_id: @import.id).includes(:category).order(:line).to_a
+    @summary = ImportRow.summary(@import.id)
+    @only_undecided = @import.staged? && params[:filter] == "undecided"
+    rows = ImportRow.where(import_id: @import.id).includes(:category).order(:line)
+    @rows = (@only_undecided ? rows.undecided : rows).to_a
     @rows.each { |row| row.association(:import).target = @import }
   end
 

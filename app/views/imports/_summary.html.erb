@@ -1,0 +1,4 @@
+<p id="import_summary" class="text-sm text-slate-600 dark:text-slate-400">
+  <%= t("imports.summary.proposed", count: summary[:proposed]) %> ·
+  <span class="<%= "font-medium text-warning" if summary[:undecided].positive? %>"><%= t("imports.summary.undecided", count: summary[:undecided]) %></span>
+</p>

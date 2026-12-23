@@ -49,6 +49,7 @@ RSpec.describe "Imports", type: :system do
     expect(page).to have_content("Faltan por decidir las filas: 3, 4 y 5")
 
     decide(3, "Restaurantes", concept: "Farmacia")
+    expect(page).to have_content("2 sin decidir") # el recuento se actualiza sin recargar (US-0603)
     decide(4, "Otros ingresos")
     decide(5, "Omitir")
     expect(ImportRow.find_by!(line: 3).concept).to eq("Farmacia")
@@ -79,7 +80,9 @@ RSpec.describe "Imports", type: :system do
       attach_file "Extracto", file_fixture("sabadell_ahorro.txt")
       click_button I18n.t("imports.new.submit")
       expect(page).to have_content("Extracto cargado con 1 fila")
-      decide(1, "10 ene 2026 · PARA AHORRO SABADELL · 300,00 €")
+      # US-0603: ya sale propuesto
+      expect(page).to have_content("Ya registrado el 10 ene 2026")
+      expect(page).to have_content("1 fila propuesta · 0 sin decidir")
       click_button I18n.t("imports.show.commit")
       expect(page).to have_content("Se han creado 0 movimientos. Se ha enlazado 1 movimiento ya registrado.")
     end

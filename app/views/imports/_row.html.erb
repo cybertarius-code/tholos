@@ -9,6 +9,8 @@
         <%= render BadgeComponent.new do %><%= t("imports.row.before_cutoff") %><% end %>
       <% elsif row.undecided? %>
         <%= render BadgeComponent.new(variant: :warning) do %><%= t("imports.row.undecided") %><% end %>
+      <% elsif row.proposed? %>
+        <%= render BadgeComponent.new(variant: :success) do %><%= import_proposal_reason(row) %><% end %>
       <% end %>
       <span class="ml-auto"><%= t("imports.row.balance") %> <%= render MoneyComponent.new(cents: row.balance_cents, currency: import_currency(row)) %></span>
     </div>
@@ -63,4 +65,8 @@
       <% end %>
     <% end %>
   </div>
+  <%# Al guardar una fila, el recuento de arriba se actualiza con ella (US-0603) %>
+  <% if local_assigns[:summary] %>
+    <%= turbo_stream.replace "import_summary", partial: "imports/summary", locals: { summary: summary } %>
+  <% end %>
 <% end %>

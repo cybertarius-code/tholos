@@ -16,8 +16,14 @@ class ImportRow < ApplicationRecord
 
   # duplicate: su huella ya está en un movimiento; before_cutoff: fecha igual o
   # anterior al saldo inicial de la cuenta. Las dos se omiten y no se pueden cambiar.
-  enum :proposal, { none: "none", duplicate: "duplicate", before_cutoff: "before_cutoff" },
+  # recorded, transfer y rule: la decisión la ha propuesto Tholos (US-0603) y se
+  # puede cambiar; entonces vuelve a none.
+  enum :proposal, %w[ none duplicate before_cutoff recorded transfer rule ].index_with(&:itself),
     prefix: true, default: :none, validate: true
+  LOCKED_PROPOSALS = %w[ duplicate before_cutoff ].freeze
+  # Lo que rellena una propuesta, con su tipo en la BD
+  PROPOSED_COLUMNS = { proposal: "varchar", category_id: "bigint", counter_account_id: "bigint",
+                       counter_amount_cents: "bigint", matched_transaction_id: "bigint" }.freeze
 
   constraint_error "import_rows_una_decision", :decision, :invalid
 
@@ -37,8 +43,45 @@ class ImportRow < ApplicationRecord
     Digest::SHA256.hexdigest([ account_id, date.iso8601, amount_cents, concept.to_s.squish.upcase, balance_cents ].join("|"))
   end
 
+  # Guarda las propuestas de muchas filas en una sola consulta:
+  # { id => { proposal: "transfer", counter_account_id: 3 } }. Lo que no se
+  # indica queda vacío.
+  def self.apply_proposals(changes)
+    return if changes.empty?
+
+    records = changes.map { |id, values| { id: id, **values } }
+    assignments = PROPOSED_COLUMNS.keys.map { |column| "#{column} = proposed.#{column}" }.join(", ")
+    definition = PROPOSED_COLUMNS.map { |column, type| "#{column} #{type}" }.join(", ")
+    connection.exec_update(sanitize_sql_array([ <<~SQL.squish, records.to_json ]), "Import proposals")
+      UPDATE import_rows SET #{assignments}, updated_at = CURRENT_TIMESTAMP
+      FROM jsonb_to_recordset(CAST(? AS jsonb)) AS proposed(id bigint, #{definition})
+      WHERE import_rows.id = proposed.id
+    SQL
+  end
+
+  # Recuento de la revisión, en una consulta
+  def self.summary(import_id)
+    decided = "(skipped OR num_nonnulls(category_id, counter_account_id, matched_transaction_id) > 0)"
+    total, undecided, proposed = where(import_id: import_id).pick(
+      Arel.sql("COUNT(*)"), Arel.sql("COUNT(*) FILTER (WHERE NOT #{decided})"),
+      Arel.sql("COUNT(*) FILTER (WHERE #{decided} AND proposal IN ('recorded', 'transfer', 'rule'))")
+    )
+    { total: total, undecided: undecided, proposed: proposed }
+  end
+
   def locked?
-    !proposal_none? || import.confirmed?
+    LOCKED_PROPOSALS.include?(proposal) || import.confirmed?
+  end
+
+  # Tholos puede proponer su decisión: no la ha tomado el usuario. Una regla
+  # (US-0604) cede ante "ya registrado" y ante una transferencia.
+  def proposable?
+    !LOCKED_PROPOSALS.include?(proposal) && (undecided? || proposal_rule?)
+  end
+
+  # La decisión vigente es la que propuso Tholos
+  def proposed?
+    !undecided? && !proposal_none? && !LOCKED_PROPOSALS.include?(proposal)
   end
 
   def undecided?
@@ -64,6 +107,7 @@ class ImportRow < ApplicationRecord
   end
 
   def decision=(value)
+    self.proposal = "none" if value.to_s != decision
     kind, id = value.to_s.split(":", 2)
     self.skipped = kind == "skip"
     self.counter_account_id = (id.presence if kind == "transfer")

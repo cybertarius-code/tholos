@@ -217,4 +217,31 @@ RSpec.describe "Imports", type: :request do
       expect(row.reload.counter_account_id).to be_nil
     end
   end
+
+  describe "propuestas (US-0603)" do
+    before { sign_in_as(user) }
+
+    let!(:movement) { create(:transaction, account: account, amount_cents: -240, date: Date.new(2026, 1, 4)) }
+    let(:import) { staged_import }
+
+    it "dice por qué propone cada fila, cuenta las propuestas y filtra las que faltan" do
+      get account_import_path(account, import)
+      expect(response.body).to include("Ya registrado el #{I18n.l(movement.date, format: :short)}", "1 fila propuesta", "2 sin decidir")
+
+      get account_import_path(account, import, filter: "undecided")
+      page = Nokogiri::HTML(response.body)
+      expect(page.css("ol turbo-frame").size).to eq(2)
+      expect(page.text).to include("5 filas")
+      expect(page.text).not_to include("FARMACIA")
+    end
+
+    it "al cambiar una propuesta deja de serlo y el recuento llega con la fila" do
+      row = rows_of(import).third
+
+      patch import_row_path(row), params: { import_row: { decision: restaurants.id } }
+
+      expect(row.reload).to have_attributes(proposal: "none", category_id: restaurants.id)
+      expect(response.body).to include(%(<turbo-stream action="replace" target="import_summary">), "0 filas propuestas", "2 sin decidir")
+    end
+  end
 end

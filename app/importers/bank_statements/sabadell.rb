@@ -14,5 +14,7 @@ module BankStatements
     column :concept, header: "concepto", required: true
     column :amount_cents, header: "importe", type: :decimal, required: true, transform: TO_CENTS
     column :balance_cents, header: "saldo", type: :decimal, required: true, transform: TO_CENTS
+    # La misma en los dos lados de una transferencia y en su comisión (US-0603)
+    column :bank_reference, header: "referencia_1", transform: ->(value) { value.to_s.strip.presence }
   end
 end
