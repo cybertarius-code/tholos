@@ -134,6 +134,63 @@ RSpec.describe Reports::Monthly do
     expect(report.other_currencies).to eq("USD" => { income: 300_000, expense: 1_200 })
   end
 
+  describe "movimientos en dólares, convertidos con el tipo de su día (US-0612)" do
+    before do
+      create(:exchange_rate, currency: "USD", date: Date.new(2026, 11, 9), rate: "1.0690")
+      create(:exchange_rate, currency: "USD", date: Date.new(2026, 11, 20), rate: "1.1000")
+    end
+
+    it "la nómina de 2.000 $ a 1,0690 son 1.870,91 €, y el aviso dice cuánto hay en dólares" do
+      movement(200_000, category: salary, account: usd, date: Date.new(2026, 11, 10))
+      movement(-2_000, category: groceries)
+      movement(-1_200, category: groceries, account: usd, date: Date.new(2026, 11, 21))
+
+      # 12 $ a 1,1 = 10,91 €
+      expect(report).to have_attributes(income_cents: 187_091, expense_cents: 2_000 + 1_091)
+      expect(report.expense_rows.sole).to have_attributes(category: groceries, cents: 3_091)
+      expect(report.converted_currencies).to eq("USD" => { income: 200_000, expense: 1_200 })
+      expect(report.other_currencies).to be_empty
+    end
+
+    it "redondea cada movimiento antes de sumar" do
+      # 0,50 $ son 46,77 → 47: tres suman 141, y juntos serían 140,32 → 140
+      3.times { movement(-50, category: groceries, account: usd, date: Date.new(2026, 11, 10)) }
+
+      expect(report.expense_cents).to eq(141)
+    end
+
+    it "una devolución en dólares resta del gasto" do
+      movement(-10_690, category: groceries, account: usd, date: Date.new(2026, 11, 10))
+      movement(1_069, category: groceries, account: usd, date: Date.new(2026, 11, 10))
+
+      expect(report.expense_cents).to eq(9_000)
+      expect(report.income_cents).to eq(0)
+    end
+
+    it "lo anterior al primer tipo queda fuera y sale en el aviso, no como cero" do
+      movement(-5_000, category: groceries, account: usd, date: Date.new(2026, 11, 2))
+      movement(-1_069, category: groceries, account: usd, date: Date.new(2026, 11, 10))
+
+      expect(report.expense_cents).to eq(1_000)
+      expect(report.other_currencies).to eq("USD" => { income: 0, expense: 5_000 })
+      expect(report.converted_currencies).to eq("USD" => { income: 0, expense: 1_069 })
+    end
+
+    it "un mes solo en dólares no está vacío" do
+      movement(-1_069, category: groceries, account: usd, date: Date.new(2026, 11, 10))
+
+      expect(report).not_to be_empty
+    end
+
+    it "los ajustes y el ahorro en dólares también se convierten" do
+      usd_savings = create(:account, household: household, name: "Ahorro USD", currency: "USD", kind: "savings")
+      Transfer.record!(household: household, from: checking, to: usd_savings, amount_cents: 10_000, to_amount_cents: 10_690, date: Date.new(2026, 11, 10))
+      movement(-2_138, adjustment: true, account: usd, date: Date.new(2026, 11, 10))
+
+      expect(report).to have_attributes(savings_cents: 10_000, adjustments_cents: -2_000, expense_cents: 0)
+    end
+  end
+
   it "compara cada cifra con el mes anterior (importe y %)" do
     movement(-10_000, category: groceries, date: Date.new(2026, 10, 5))
     movement(-12_000, category: groceries)

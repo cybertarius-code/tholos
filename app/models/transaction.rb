@@ -61,6 +61,8 @@ class Transaction < ApplicationRecord
   scope :actual, -> { where(status: %w[ cleared pending ]) }
   scope :on_or_before, ->(date) { where(date: ..date) }
   # Ni transferencias, ni ajustes, ni el efectivo de las operaciones de inversión (ADR-0020)
+  # Con el tipo de cambio de su fecha, para sumar en moneda base (ExchangeRate, US-0612)
+  scope :with_exchange_rate, -> { joins(ExchangeRate.join_sql) }
   scope :income_and_expense, -> { where(transfer_id: nil, adjustment: false, trade: false) }
   scope :recent_first, -> { order(date: :desc, id: :desc) }
 

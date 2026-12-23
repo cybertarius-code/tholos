@@ -30,8 +30,34 @@ RSpec.describe DashboardOverview do
       expect(overview.liabilities_by_currency).to eq("EUR" => -30_000)
     end
 
+    it "el total va en moneda base, con el tipo de hoy (US-0612)" do
+      create(:exchange_rate, currency: "USD", date: Date.new(2026, 12, 8), rate: "1.2500")
+      create(:exchange_rate, currency: "USD", date: Date.new(2026, 12, 10), rate: "2.0000") # mañana
+      checking
+      create(:account, household: household, name: "USD", currency: "USD", opening_balance_cents: 20_000)
+
+      expect(overview.available_cents).to eq(100_000 + 16_000)
+      expect(overview.available_without_sinking_funds_cents).to eq(116_000)
+      expect(overview.available_without_rate).to be_empty
+    end
+
+    it "sin tipo de cambio, el total deja fuera los dólares y lo dice" do
+      checking
+      create(:account, household: household, name: "USD", currency: "USD", opening_balance_cents: 20_000)
+
+      expect(overview.available_cents).to eq(100_000)
+      expect(overview.available_without_rate).to eq("USD" => 20_000)
+    end
+
+    it "solo dólares y sin tipo: no hay total, en vez de cero" do
+      create(:account, household: household, name: "USD", currency: "USD", opening_balance_cents: 20_000)
+
+      expect(overview.available_cents).to be_nil
+    end
+
     it "sin cuentas, vacío" do
       expect(overview.available_by_currency).to be_empty
+      expect(overview.available_cents).to be_nil
     end
   end
 

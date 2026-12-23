@@ -11,19 +11,20 @@ RSpec.describe PerformanceSeed do
     Household.find_by!(name: "Rendimiento")
   end
 
-  it "crea el hogar con 8 cuentas, las categorías por defecto y exactamente el total pedido" do
+  it "crea el hogar con 8 cuentas en euros y una en USD, las categorías por defecto y exactamente el total pedido" do
     expect(seed.call).to eq(400)
 
-    expect(household.accounts.count).to eq(8)
+    expect(household.accounts.group(:currency).count).to eq("EUR" => 8, "USD" => 1)
     expect(household.categories.count).to eq(23)
-    # Sin contar el efectivo de las operaciones de inversión (US-0503)
-    expect(Transaction.where(household_id: household.id, trade: false).count).to eq(400)
+    # Sin contar el efectivo de las operaciones de inversión (US-0503) ni la cuenta en USD (US-0612)
+    expect(Transaction.where(household_id: household.id, trade: false, currency: "EUR").count).to eq(400)
+    expect(Transaction.where(household_id: household.id, currency: "USD").count).to eq(20)
     expect(User.find_by!(email_address: "perf@tholos.local").authenticate("password1234")).to be_truthy
   end
 
   it "reparte 3 años e incluye transferencias, ajustes, ingresos, programados y pendientes" do
     seed(total: 2_000).call
-    movements = Transaction.where(household_id: household.id, trade: false)
+    movements = Transaction.where(household_id: household.id, trade: false, currency: "EUR")
 
     expect(movements.minimum(:date)).to be >= today.prev_year(3)
     expect(movements.maximum(:date)).to be > today
@@ -55,8 +56,8 @@ RSpec.describe PerformanceSeed do
     expect(seed.call).to eq(0)
     expect(Household.where(name: "Rendimiento").count).to eq(1)
     expect(User.where(email_address: "perf@tholos.local").count).to eq(1)
-    expect(Account.count).to eq(8)
-    expect(Transaction.where(trade: false).count).to eq(400)
+    expect(Account.count).to eq(9)
+    expect(Transaction.where(trade: false).count).to eq(420)
     expect(Goal.count).to eq(PerformanceSeed::GOALS.size)
     expect(Security.count).to eq(PerformanceSeed::SECURITIES)
   end
@@ -93,6 +94,7 @@ RSpec.describe PerformanceSeed do
       Valuation.delete_all
       Asset.delete_all
       Account.delete_all
+      ExchangeRate.delete_all
       rows
     end
 

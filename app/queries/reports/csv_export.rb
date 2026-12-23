@@ -31,8 +31,10 @@ module Reports
         FIGURES.each { |figure| csv << [ label("figures.#{figure}"), money(@report.public_send(figure)) ] }
         rate = @report.savings_rate
         csv << [ label("savings_rate"), rate && decimal(rate.round(1)) ]
-        @report.other_currencies.each do |code, totals|
-          csv << [ label("other_currency", currency: code), label("other_currency_totals", income: money(totals[:income]), expense: money(totals[:expense])) ]
+        { "converted_currency" => @report.converted_currencies, "other_currency" => @report.other_currencies }.each do |key, currencies|
+          currencies.each do |code, totals|
+            csv << [ label(key, currency: code), label("other_currency_totals", income: money(totals[:income]), expense: money(totals[:expense])) ]
+          end
         end
         csv << []
       end

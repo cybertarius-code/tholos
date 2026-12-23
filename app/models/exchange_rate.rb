@@ -7,7 +7,7 @@
 # (en valor absoluto), y después se suma.
 #
 # Hay dos caminos que dan lo mismo al céntimo: Ruby (convert y converter) y SQL
-# (join_sql y base_cents_sql), para sumar movimientos sin cargarlos.
+# (join_sql con base_cents_sql o totals_sql), para sumar movimientos sin cargarlos.
 class ExchangeRate < ApplicationRecord
   BASE = "EUR".freeze
 
@@ -65,5 +65,15 @@ class ExchangeRate < ApplicationRecord
     same = "WHEN #{table}.currency = #{connection.quote(base)} THEN #{table}.amount_cents"
     converted = "WHEN fx.rate IS NOT NULL THEN ROUND(#{table}.amount_cents::numeric(40, 20) / fx.rate)::bigint" if base == BASE
     "(CASE #{same} #{converted} END)"
+  end
+
+  # Tres sumas para un GROUP BY, con join_sql: lo convertido a la moneda base
+  # (nil si ninguna fila tiene tipo), eso mismo en su moneda, y lo que queda
+  # fuera por no tener tipo, también en su moneda
+  def self.totals_sql(base, table = "transactions")
+    converted = base_cents_sql(base, table)
+    [ "SUM(#{converted})::bigint",
+      "COALESCE(SUM(#{table}.amount_cents) FILTER (WHERE #{converted} IS NOT NULL), 0)::bigint",
+      "COALESCE(SUM(#{table}.amount_cents) FILTER (WHERE #{converted} IS NULL), 0)::bigint" ].map { |sql| Arel.sql(sql) }
   end
 end

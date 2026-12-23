@@ -52,9 +52,10 @@ es:
     income_goal:
       amount: Objetivo (%{currency})
       change: Cambiar el objetivo
-      help: Solo cuentan los ingresos en la moneda del presupuesto; déjalo vacío para quitarlo.
+      converted: Incluye %{amounts}, convertidos a %{base} con el tipo del BCE de cada día.
+      help: Los ingresos en otra moneda cuentan convertidos; déjalo vacío para quitarlo.
       missing: Faltan %{amount}
-      other_currencies: 'No cuentan (sin conversión hasta F6): ingresos en otras monedas por %{amounts}.'
+      other_currencies: 'No cuentan, por no tener tipo de cambio: ingresos por %{amounts}.'
       progress: "%{income} de %{goal}"
       reached: Objetivo superado en %{amount}
       save: Guardar
@@ -67,6 +68,7 @@ es:
       cancel: Cancelar
       category: Categoría
       choose: Elige una categoría
+      converted: Incluye gastos por %{amounts}, convertidos a %{base} con el tipo del BCE de cada día.
       create:
         success: Partida de %{name} añadida.
       destroy:
@@ -75,7 +77,7 @@ es:
       edit: Editar
       edit_named: Editar la partida de %{name}
       empty: Todavía no hay partidas. Añade las categorías de gasto que quieras controlar este mes.
-      other_currencies: 'No entran en el presupuesto (sin conversión hasta F6): gastos en otras monedas por %{amounts}.'
+      other_currencies: 'No entran en el presupuesto, por no tener tipo de cambio: gastos por %{amounts}.'
       parent_sum: Suma de las partidas de sus subcategorías
       remove: Quitar partida
       save: Guardar

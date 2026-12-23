@@ -13,6 +13,13 @@ module ReportsHelper
     MoneyComponent.new(cents: cents, currency: currency).formatted_amount
   end
 
+  # "USD, ingresos 2.000,00 $ y gastos 12,00 $"
+  def report_currency_amounts(currencies)
+    currencies.map do |code, totals|
+      t("reports.other_currency", currency: code, income: report_money(totals[:income], code), expense: report_money(totals[:expense], code))
+    end.to_sentence
+  end
+
   # "Cine", "Ocio (general)" o "Sin categoría"
   def report_row_name(row)
     return t("reports.uncategorized") if row.uncategorized?

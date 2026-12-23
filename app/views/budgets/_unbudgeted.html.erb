@@ -36,7 +36,7 @@
                               class: "font-medium text-ink underline decoration-line underline-offset-4 dark:text-slate-100" %>
                     <% end %>
                   </span>
-                  <span class="tabular-nums"><%= MoneyComponent.new(cents: movement.amount_cents, currency: movement.currency).formatted_amount %></span>
+                  <span class="tabular-nums"><%= MoneyComponent.new(cents: movement.amount_cents, currency: movement.currency).formatted_amount %><% if movement.currency != budget.currency %> <span class="text-slate-600 dark:text-slate-400">(<%= money.call(movement.base_cents) %>)</span><% end %></span>
                 </li>
               <% end %>
             </ul>

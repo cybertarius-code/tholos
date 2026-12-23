@@ -27,7 +27,7 @@ en:
           attributes:
             account_id:
               closed: is closed
-              currency_mismatch: must be in %{currency}, the security currency (no currency exchange until F6)
+              currency_mismatch: must be in %{currency}, the security currency
               not_investment: must be an investment account
             amount:
               negative: cannot be negative
@@ -55,7 +55,7 @@ en:
         gain: Gain/loss
         holding: Holding
         value: Value
-      currencies_note: Each currency is shown separately; no conversion until F6.
+      currencies_note: Each currency is shown separately, not converted. In Net worth they add up in the base currency.
       empty: Record your first buy to see the holding, its value and its return here.
       empty_title: No investments yet
       new_trade: Record trade

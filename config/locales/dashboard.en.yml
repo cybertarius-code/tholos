@@ -3,10 +3,12 @@ en:
   dashboard:
     balance:
       assigned: Assigned to sinking funds
+      by_currency: By currency
       empty: No open accounts yet.
       liabilities: 'Cards and loans: %{amounts}'
       link: See accounts
       title: Available balance
+      without_rate: 'Not counting what is in %{currencies}: there is no exchange rate.'
       without_sinking_funds: Available without sinking funds
     budget:
       all_good: All budget lines are on track.

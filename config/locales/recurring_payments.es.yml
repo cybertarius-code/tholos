@@ -40,7 +40,7 @@ es:
               present: solo se usa en los gastos
             to_account_id:
               closed: está cerrada
-              currency_mismatch: tiene otra moneda; las transferencias entre monedas llegarán más adelante
+              currency_mismatch: tiene otra moneda; una transferencia recurrente va entre cuentas de la misma moneda
               same_as_from: debe ser distinta de la de origen
     models:
       recurring_payment:
