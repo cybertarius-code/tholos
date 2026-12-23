@@ -6,8 +6,10 @@ class ImportRowsController < ApplicationController
     return head :unprocessable_content if @row.locked?
 
     @row.commit_error = nil
-    status = @row.update(row_params) ? :ok : :unprocessable_content
-    render partial: "imports/row", locals: { row: @row, summary: ImportRow.summary(@row.import_id) }, status: status
+    suggestion = Imports::RuleSuggestion.new(@row)
+    saved = @row.update(row_params)
+    render partial: "imports/row", status: (saved ? :ok : :unprocessable_content),
+      locals: { row: @row, summary: ImportRow.summary(@row.import_id), suggested_rule: (suggestion.rule if saved) }
   end
 
   private

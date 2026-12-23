@@ -68,6 +68,7 @@ es:
       before_cutoff: Anterior al corte
       concept: Concepto
       counter_amount: Importe en la otra cuenta, en
+      create_rule: 'Crear regla: %{condition} → %{target}'
       date: Fecha
       decision: Es…
       duplicate: Duplicada

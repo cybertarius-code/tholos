@@ -1,4 +1,9 @@
 <%= form_with model: rule, class: "max-w-xl" do |form| %>
+  <% if @import %>
+    <%= hidden_field_tag :import_id, @import.id, id: nil %>
+    <p class="text-sm text-slate-600 dark:text-slate-400"><%= t("categorization_rules.form.from_import") %></p>
+  <% end %>
+
   <div class="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
     <%= render FormFieldComponent.new(
       form: form, attribute: :match, label: t("activerecord.attributes.categorization_rule.match"),
@@ -49,6 +54,11 @@
 
   <div class="flex flex-wrap gap-3">
     <%= render ButtonComponent.new(type: "submit") do %><%= t("categorization_rules.form.submit") %><% end %>
-    <%= render ButtonComponent.new(variant: :secondary, href: categorization_rules_path) do %><%= t("categorization_rules.form.cancel") %><% end %>
+    <% if modal_request? %>
+      <%= render ButtonComponent.new(variant: :secondary, data: { action: "modal#close" }) do %><%= t("categorization_rules.form.cancel") %><% end %>
+    <% else %>
+      <%= render ButtonComponent.new(variant: :secondary,
+            href: (@import ? account_import_path(@import.account_id, @import) : categorization_rules_path)) do %><%= t("categorization_rules.form.cancel") %><% end %>
+    <% end %>
   </div>
 <% end %>

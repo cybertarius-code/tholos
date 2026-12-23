@@ -34,6 +34,10 @@ es:
       contains: Contiene «%{pattern}»
       starts_with: Empieza por «%{pattern}»
     create:
+      applied:
+        one: Regla creada. Se ha aplicado a 1 fila más de este extracto.
+        other: Regla creada. Se ha aplicado a %{count} filas más de este extracto.
+        zero: Regla creada. Se aplicará a los próximos extractos.
       success: Regla creada. Se aplicará a los próximos extractos.
     destroy:
       success: Regla borrada.
@@ -56,6 +60,7 @@ es:
       cancel: Cancelar
       choose_target: Elige una categoría o una cuenta
       conditions: Más condiciones
+      from_import: Se aplicará también a las filas sin decidir de este extracto.
       pattern_help: Texto tal cual, sin comodines. Da igual mayúsculas o tildes.
       payee_help: 'Opcional, solo con una categoría: el movimiento se guarda con este nombre en vez del concepto del banco.'
       submit: Guardar regla

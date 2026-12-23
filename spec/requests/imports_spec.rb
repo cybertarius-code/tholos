@@ -71,6 +71,16 @@ RSpec.describe "Imports", type: :request do
       expect(before_cutoff.reload).to be_skipped
     end
 
+    it "un importe que no es un número se avisa en la fila y no se guarda" do
+      row = rows_of(staged_import).third
+
+      patch import_row_path(row), params: { import_row: { amount_input: "dos" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Importe no es un número")
+      expect(row.reload.amount_cents).to eq(-240)
+    end
+
     it "confirmar con filas sin decidir dice cuáles faltan" do
       import = staged_import
 

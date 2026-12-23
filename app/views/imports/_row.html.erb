@@ -70,6 +70,14 @@
       <% end %>
     <% end %>
   </div>
+  <%# Recién decidida a mano: ofrece la regla para el próximo extracto (US-0605) %>
+  <% if local_assigns[:suggested_rule] %>
+    <p class="pb-3 text-sm">
+      <%= link_to t("imports.row.create_rule", condition: rule_condition(suggested_rule).downcase_first, target: rule_target_label(suggested_rule)),
+            new_categorization_rule_path(import_id: row.import_id, categorization_rule: { pattern: suggested_rule.pattern, target: suggested_rule.target, payee: suggested_rule.payee }.compact),
+            data: { turbo_frame: "modal" }, class: "inline-block min-h-6 break-words text-accent underline hover:no-underline" %>
+    </p>
+  <% end %>
   <%# Al guardar una fila, el recuento de arriba se actualiza con ella (US-0603) %>
   <% if local_assigns[:summary] %>
     <%= turbo_stream.replace "import_summary", partial: "imports/summary", locals: { summary: summary } %>
