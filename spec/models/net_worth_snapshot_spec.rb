@@ -83,6 +83,21 @@ RSpec.describe NetWorthSnapshot do
     expect(lines_of(snapshot).map(&:last)).to eq([ 499_000 ])
   end
 
+  it "recalcular un automático guardado sin tipos incluye los dólares, con el tipo de su fecha (US-0613)" do
+    november = Date.new(2026, 11, 30)
+    usd = create(:account, household: household, name: "Dólares", currency: "USD", opening_balance_cents: 100_000)
+    snapshot = capture(source: "auto", on: november)
+    expect(snapshot.net_worth_cents).to eq(500_000)
+
+    create(:exchange_rate, currency: "USD", date: Date.new(2026, 11, 27), rate: "1.2500")
+    create(:exchange_rate, currency: "USD", date: today, rate: "1.0000")
+    described_class.find(snapshot.id).recalculate!
+
+    expect(snapshot.reload).to have_attributes(source: "auto", currency: "EUR", net_worth_cents: 580_000)
+    expect(lines_of(snapshot)).to include([ "Account", usd.id, "Dólares", "cash", 80_000 ])
+    expect(lines_of(snapshot).sum(&:last)).to eq(snapshot.net_worth_cents)
+  end
+
   describe ".for_totals" do
     def totals(date: "2026-03-31", assets: "10.000", liabilities: "")
       described_class.for_totals(household, { date: date, assets_input: assets, liabilities_input: liabilities })

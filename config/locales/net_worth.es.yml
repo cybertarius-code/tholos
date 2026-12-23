@@ -31,7 +31,7 @@ es:
       investments: Inversiones
       liabilities: Pasivos
     exclusions:
-      currency: En %{currency}, sin conversión hasta F6
+      currency: En %{currency}, sin tipo de cambio
       setting: Marcado para no contar
     figures:
       assets: Activos
@@ -58,7 +58,7 @@ es:
       empty: Crea tus cuentas, inversiones y bienes para ver cuánto tienes y de dónde viene.
       empty_title: Aún no hay patrimonio que calcular
       excluded: Fuera del patrimonio
-      excluded_help: El patrimonio solo suma lo incluido y en %{currency}.
+      excluded_help: El patrimonio solo suma lo incluido y lo que se puede convertir a %{currency}.
       history: Ver el histórico
       net_worth: Patrimonio neto
       new_account: Nueva cuenta

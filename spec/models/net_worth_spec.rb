@@ -55,7 +55,7 @@ RSpec.describe NetWorth do
     expect(calculate.net_worth_cents).to eq(1_200_000)
   end
 
-  it "deja fuera las cuentas excluidas, las cerradas y las de otra moneda; lista las excluidas y las de otra moneda" do
+  it "deja fuera las cuentas excluidas, las cerradas y lo que no tiene tipo de cambio; lista las excluidas y lo que no tiene tipo" do
     account("Corriente", "checking", 100_000)
     account("Comunes", "checking", 50_000, include_in_net_worth: false)
     account("Vieja", "checking", 70_000, status: "closed")
@@ -67,6 +67,58 @@ RSpec.describe NetWorth do
     expect(result.excluded.map { |line| [ line.label, line.exclusion, line.amount_cents, line.currency ] }).to contain_exactly(
       [ "Comunes", :setting, 50_000, "EUR" ], [ "Dólares", :currency, 200_000, "USD" ], [ "Condo", :currency, 5_000_000, "USD" ]
     )
+  end
+
+  describe "en otras monedas (US-0613)" do
+    before do
+      create(:exchange_rate, currency: "USD", date: Date.new(2026, 11, 27), rate: "1.2500")
+      create(:exchange_rate, currency: "USD", date: Date.new(2026, 12, 21), rate: "1.0000")
+      create(:exchange_rate, currency: "USD", date: Date.new(2026, 12, 23), rate: "4.0000") # mañana
+    end
+
+    it "convierte cuentas, préstamos, posiciones y bienes con el último tipo hasta la fecha" do
+      account("Dólares", "checking", 100_000, currency: "USD")
+      account("Préstamo", "loan", -50_000, currency: "USD")
+      broker = account("Broker USD", "investment", 95_000, currency: "USD")
+      security = create(:security, household: household, currency: "USD")
+      buy!(security, "10", "950", date: Date.new(2026, 11, 20), account: broker)
+      create(:price, security: security, date: Date.new(2026, 11, 20), price_cents: 10_000)
+      create(:asset, household: household, name: "Condo", currency: "USD", purchase_price_cents: 5_000_000)
+
+      expect(calculate.totals).to eq("cash" => 100_000, "investments" => 100_000, "assets" => 5_000_000, "liabilities" => -50_000)
+
+      # El 30/11, un lunes, vale el tipo del viernes 27: 1,25
+      november = calculate(on: Date.new(2026, 11, 30))
+      expect(november.totals).to eq("cash" => 80_000, "investments" => 80_000, "assets" => 4_000_000, "liabilities" => -40_000)
+      expect(november.excluded).to be_empty
+      expect(november.lines_for("cash").sole)
+        .to have_attributes(amount_cents: 80_000, currency: "EUR", original_cents: 100_000, original_currency: "USD", converted?: true)
+    end
+
+    it "lo marcado para no contar sigue fuera, en su moneda" do
+      account("Dólares", "checking", 100_000, currency: "USD", include_in_net_worth: false)
+
+      expect(calculate.excluded.sole).to have_attributes(exclusion: :setting, amount_cents: 100_000, currency: "USD", converted?: false)
+    end
+
+    it "lo que no tiene tipo sigue apartado, sin contar como cero" do
+      account("Dólares", "checking", 100_000, currency: "USD")
+      create(:asset, household: household, name: "Cottage", currency: "GBP", purchase_price_cents: 5_000_000)
+
+      expect(calculate.net_worth_cents).to eq(100_000)
+      expect(calculate.excluded.sole).to have_attributes(label: "Cottage", exclusion: :currency, amount_cents: 5_000_000, currency: "GBP")
+    end
+
+    it "consulta los tipos una sola vez, y ninguna si todo está en euros" do
+      queries = 0
+      counter = ->(*, payload) { queries += 1 if payload[:sql].include?("exchange_rates") && payload[:name] != "SCHEMA" }
+      count = -> { queries = 0; ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { calculate }; queries }
+
+      account("Corriente", "checking", 100_000)
+      expect(count.call).to eq(0)
+      3.times { |index| account("Dólares #{index}", "checking", 100_000, currency: "USD") }
+      expect(count.call).to eq(1)
+    end
   end
 
   it "una posición sin precio y un bien sin valor cuentan 0, con aviso" do

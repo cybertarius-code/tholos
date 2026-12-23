@@ -1,6 +1,7 @@
 # Patrimonio de un hogar en una fecha (US-0507): lo usan el resumen y los
-# snapshots. Solo suma lo que está en la moneda base e incluido en el
-# patrimonio; lo demás va en `excluded` (sin conversión hasta F6).
+# snapshots, en la moneda base. Lo que está en otra moneda se convierte con el
+# último tipo de cambio hasta esa fecha (US-0613). Lo que no tiene tipo y lo
+# marcado para no contar van en `excluded`, en su moneda.
 #
 # - cash: saldo de las cuentas abiertas de activo, salvo las de inversión
 # - investments: efectivo de las cuentas de inversión + posiciones a mercado
@@ -17,7 +18,7 @@ class NetWorth::Calculation
     @household = household
     @on = on
     @accounts = household.accounts.ordered.to_a
-    @excluded, @lines = [ *account_lines, *holding_lines, *asset_lines ].partition(&:exclusion)
+    @excluded, @lines = convert([ *account_lines, *holding_lines, *asset_lines ]).partition(&:exclusion)
   end
 
   def currency
@@ -97,8 +98,15 @@ class NetWorth::Calculation
     end
 
     def line(item, label, classification, amount_cents, included:, valued: true)
-      exclusion = if !included then :setting elsif item.currency != currency then :currency end
       NetWorth::Line.new(item: item, label: label, classification: classification, amount_cents: amount_cents,
-                         currency: item.currency, valued: valued, exclusion: exclusion)
+                         currency: item.currency, valued: valued, exclusion: (:setting unless included))
+    end
+
+    # Una consulta como mucho, y ninguna si todo lo incluido está en la moneda base
+    def convert(all_lines)
+      foreign = all_lines.select { |line| line.exclusion.nil? && line.currency != currency }
+      converter = ExchangeRate.converter(foreign.map(&:currency), on: on, to: currency)
+      converted = foreign.to_h { |line| [ line, line.converted(converter, currency) ] }
+      all_lines.map { |line| converted.fetch(line, line) }
     end
 end
