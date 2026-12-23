@@ -42,9 +42,15 @@ class ImportRow < ApplicationRecord
 
   scope :undecided, -> { where(skipped: false, category_id: nil, counter_account_id: nil, matched_transaction_id: nil) }
 
-  # Huella: SHA256(cuenta | fecha | importe | concepto normalizado | saldo)
-  def self.fingerprint(account_id:, date:, amount_cents:, concept:, balance_cents:)
-    Digest::SHA256.hexdigest([ account_id, date.iso8601, amount_cents, concept.to_s.squish.upcase, balance_cents ].join("|"))
+  # Huella: SHA256(cuenta | fecha | importe | concepto normalizado | saldo). Si el
+  # banco no da el saldo, en su lugar va el número de aparición ("n1", "n2"…).
+  def self.fingerprint(account_id:, date:, amount_cents:, concept:, balance_cents: nil, occurrence: nil)
+    last = balance_cents || "n#{occurrence}"
+    Digest::SHA256.hexdigest([ account_id, date.iso8601, amount_cents, normalize_concept(concept), last ].join("|"))
+  end
+
+  def self.normalize_concept(concept)
+    concept.to_s.squish.upcase
   end
 
   # Guarda las propuestas de muchas filas en una sola consulta:
@@ -76,7 +82,7 @@ class ImportRow < ApplicationRecord
   # Tal como vino del banco: nadie ha corregido su fecha, importe ni concepto
   def original?
     import_ref == self.class.fingerprint(account_id: import.account_id, date: date, amount_cents: amount_cents,
-                                         concept: concept, balance_cents: balance_cents)
+                                         concept: concept, balance_cents: balance_cents, occurrence: occurrence)
   end
 
   def locked?

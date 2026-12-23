@@ -18,7 +18,7 @@ module Imports
     def rule
       return unless @concept && decided_by_hand? && !covered?
 
-      pattern = BankStatements::Sabadell.suggested_pattern(@concept)
+      pattern = BankStatements.suggested_pattern(@concept)
       return if pattern.blank?
 
       rule = CategorizationRule.new(household_id: @row.import.household_id, pattern: pattern, target: @row.decision,

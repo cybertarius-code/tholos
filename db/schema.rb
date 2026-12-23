@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -258,7 +258,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_230000) do
     t.date "date", null: false
     t.string "concept", null: false
     t.bigint "amount_cents", null: false
-    t.bigint "balance_cents", null: false
+    t.bigint "balance_cents"
     t.string "import_ref", null: false
     t.string "proposal", default: "none", null: false
     t.boolean "skipped", default: false, null: false
@@ -272,6 +272,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_230000) do
     t.string "bank_reference"
     t.string "payee"
     t.bigint "categorization_rule_id"
+    t.integer "occurrence"
     t.index ["categorization_rule_id"], name: "index_import_rows_on_categorization_rule_id"
     t.index ["category_id"], name: "index_import_rows_on_category_id"
     t.index ["counter_account_id"], name: "index_import_rows_on_counter_account_id"
@@ -279,6 +280,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_230000) do
     t.index ["matched_transaction_id"], name: "index_import_rows_on_matched_transaction_id"
     t.check_constraint "(skipped::integer + num_nonnulls(category_id, counter_account_id, matched_transaction_id)) <= 1", name: "import_rows_una_decision"
     t.check_constraint "counter_amount_cents IS NULL OR counter_account_id IS NOT NULL AND counter_amount_cents > 0", name: "import_rows_importe_en_la_otra_cuenta"
+    t.check_constraint "num_nonnulls(balance_cents, occurrence) = 1", name: "import_rows_saldo_o_aparicion"
     t.check_constraint "proposal::text = ANY (ARRAY['none'::character varying, 'duplicate'::character varying, 'before_cutoff'::character varying, 'recorded'::character varying, 'transfer'::character varying, 'rule'::character varying]::text[])", name: "import_rows_proposal_check"
   end
 

@@ -2,7 +2,7 @@ require "rails_helper"
 
 # Texto que se propone para una regla (US-0605). Conceptos inventados, con las
 # formas vistas en SPK-0008 §1.
-RSpec.describe BankStatements::Sabadell, ".suggested_pattern" do
+RSpec.describe BankStatements, ".suggested_pattern" do
   {
     "COMPRA TARJ. 1234XXXXXXXX5678 FARMACIA SOL" => "FARMACIA SOL",
     "COMPRA TARJ. 1234XXXXXXXX5678 PANADERÍA EL TRIGO-MADRID" => "PANADERÍA EL TRIGO-MADRID",
@@ -15,6 +15,9 @@ RSpec.describe BankStatements::Sabadell, ".suggested_pattern" do
     "PARA AHORRO SABADELL" => "PARA AHORRO SABADELL",
     "COMISIÓN DIVISA" => "COMISIÓN DIVISA",
     "COMPRA TARJ. 1234XXXXXXXX5678" => "COMPRA TARJ.",
+    "AMAZON* 1A2BC3DE4" => "AMAZON",
+    "Tienda*AB1CD2EF3" => "Tienda",
+    "SUPERMERCADO LUNA 1234" => "SUPERMERCADO LUNA",
     "0001234567" => nil
   }.each do |concept, pattern|
     it "#{concept} → #{pattern.inspect}" do

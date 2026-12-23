@@ -52,12 +52,12 @@ es:
         one: No se ha cargado nada. El fichero tiene 1 error
         other: No se ha cargado nada. El fichero tiene %{count} errores
       file: Extracto
-      file_help: El .txt que descarga Sabadell desde la banca online («Movimientos de cuenta»). No se guarda.
+      file_help: 'Sabadell: el .txt de «Movimientos de cuenta». CaixaBank: el .xls con los movimientos de una tarjeta. Tholos reconoce de qué banco es y no guarda el fichero.'
       intro: Sube el extracto, revisa cada fila y confirma. Nada cuenta en el saldo ni en los informes hasta confirmar.
       problems:
         missing_file: Elige el fichero del extracto.
         too_big: El fichero es demasiado grande para ser un extracto.
-        wrong_format: Este fichero no parece un extracto de Sabadell (un .txt con los campos separados por «|», en Windows-1252). No se ha cargado nada.
+        wrong_format: Este fichero no es de un banco admitido. Se admiten el .txt de movimientos de cuenta de Sabadell y el .xls de movimientos de tarjeta de CaixaBank, tal como se descargan. No se ha cargado nada.
       submit: Cargar extracto
       title: Importar un extracto en %{name}
     row:

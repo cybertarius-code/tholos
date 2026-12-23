@@ -12,7 +12,10 @@
       <% elsif row.proposed? %>
         <%= render BadgeComponent.new(variant: :success) do %><%= import_proposal_reason(row) %><% end %>
       <% end %>
-      <span class="ml-auto"><%= t("imports.row.balance") %> <%= render MoneyComponent.new(cents: row.balance_cents, currency: import_currency(row)) %></span>
+      <%# Algunos bancos no dan el saldo (US-0601) %>
+      <% if row.balance_cents %>
+        <span class="ml-auto"><%= t("imports.row.balance") %> <%= render MoneyComponent.new(cents: row.balance_cents, currency: import_currency(row)) %></span>
+      <% end %>
     </div>
 
     <%# El concepto del banco no cambia: es el movimiento el que lleva el beneficiario (US-0604) %>
