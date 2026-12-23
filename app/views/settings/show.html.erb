@@ -1,0 +1,27 @@
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t("navigation.settings") %></h1>
+  <ul class="mt-4 divide-y divide-line">
+    <% { categories: categories_path, rules: categorization_rules_path, security: settings_sessions_path }.each do |section, path| %>
+      <li class="py-3">
+        <%= link_to t(".#{section}.title"), path, class: "inline-flex min-h-6 items-center font-medium text-accent underline hover:no-underline" %>
+        <p class="text-sm text-slate-600 dark:text-slate-400"><%= t(".#{section}.text") %></p>
+      </li>
+    <% end %>
+  </ul>
+  <div class="mt-6 max-w-sm">
+    <label for="theme-preference" class="block text-sm font-medium text-ink"><%= t("settings.theme.label") %></label>
+    <select id="theme-preference"
+            data-controller="theme"
+            data-action="change->theme#change"
+            class="mt-2 block w-full rounded-md border border-line bg-surface px-3 py-2 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <% theme_labels = {
+        "system" => t("settings.theme.system"),
+        "light" => t("settings.theme.light"),
+        "dark" => t("settings.theme.dark")
+      } %>
+      <% ApplicationHelper::THEMES.each do |theme| %>
+        <option value="<%= theme %>" <%= "selected" if theme_preference == theme %>><%= theme_labels.fetch(theme) %></option>
+      <% end %>
+    </select>
+  </div>
+</section>

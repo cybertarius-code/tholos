@@ -15,6 +15,11 @@
       <span class="ml-auto"><%= t("imports.row.balance") %> <%= render MoneyComponent.new(cents: row.balance_cents, currency: import_currency(row)) %></span>
     </div>
 
+    <%# El concepto del banco no cambia: es el movimiento el que lleva el beneficiario (US-0604) %>
+    <% if row.payee %>
+      <p class="mt-1 break-words text-xs text-slate-600 dark:text-slate-400"><%= t("imports.row.payee", name: row.payee) %></p>
+    <% end %>
+
     <% if row.commit_error %>
       <p class="mt-1 text-sm text-error" role="alert"><%= row.commit_error %></p>
     <% end %>

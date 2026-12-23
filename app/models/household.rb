@@ -6,6 +6,7 @@ class Household < ApplicationRecord
   has_many :transactions
   has_many :transfers
   has_many :imports
+  has_many :categorization_rules
   has_many :recurring_payments
   has_many :budgets
   has_many :goals

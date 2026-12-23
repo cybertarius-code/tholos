@@ -10,6 +10,8 @@ class ImportRow < ApplicationRecord
   belongs_to :category, optional: true
   belongs_to :counter_account, class_name: "Account", optional: true
   belongs_to :matched_transaction, class_name: "Transaction", optional: true
+  # La regla que ha propuesto la decisión (US-0604), con su beneficiario en payee
+  belongs_to :categorization_rule, optional: true
 
   # Margen de fechas para "ya registrado"
   MATCH_WINDOW = 7
@@ -23,11 +25,13 @@ class ImportRow < ApplicationRecord
   LOCKED_PROPOSALS = %w[ duplicate before_cutoff ].freeze
   # Lo que rellena una propuesta, con su tipo en la BD
   PROPOSED_COLUMNS = { proposal: "varchar", category_id: "bigint", counter_account_id: "bigint",
-                       counter_amount_cents: "bigint", matched_transaction_id: "bigint" }.freeze
+                       counter_amount_cents: "bigint", matched_transaction_id: "bigint",
+                       categorization_rule_id: "bigint", payee: "varchar" }.freeze
 
   constraint_error "import_rows_una_decision", :decision, :invalid
 
   before_validation :drop_unneeded_counter_amount
+  before_validation :drop_rule_payee, on: :update, if: :concept_changed?
 
   validates :date, :concept, presence: true
   validate :amount_is_valid
@@ -107,7 +111,7 @@ class ImportRow < ApplicationRecord
   end
 
   def decision=(value)
-    self.proposal = "none" if value.to_s != decision
+    assign_attributes(proposal: "none", categorization_rule_id: nil, payee: nil) if value.to_s != decision
     kind, id = value.to_s.split(":", 2)
     self.skipped = kind == "skip"
     self.counter_account_id = (id.presence if kind == "transfer")
@@ -168,6 +172,11 @@ class ImportRow < ApplicationRecord
 
     def drop_unneeded_counter_amount
       self.counter_amount_cents = nil unless cross_currency_transfer?
+    end
+
+    # Un concepto corregido a mano manda sobre el beneficiario de la regla
+    def drop_rule_payee
+      self.payee = nil
     end
 
     def counter_amount_is_valid

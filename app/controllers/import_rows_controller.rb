@@ -2,7 +2,7 @@
 # envía desde su Turbo Frame y responde con la fila.
 class ImportRowsController < ApplicationController
   def update
-    @row = ImportRow.joins(:import).where(imports: { household_id: Current.household.id }).includes(:import).find(params[:id])
+    @row = ImportRow.joins(:import).where(imports: { household_id: Current.household.id }).includes(:import, :categorization_rule).find(params[:id])
     return head :unprocessable_content if @row.locked?
 
     @row.commit_error = nil

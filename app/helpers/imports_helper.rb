@@ -3,20 +3,10 @@ module ImportsHelper
   # dos grupos, gastos e ingresos (la categoría da el tipo, como en US-0104), y
   # (US-0114) "Transferencia a/desde" otra cuenta y "Ya registrado"
   def import_decision_options(row)
-    categories = import_categories
-    names = categories.index_by(&:id)
-    groups = Category::KINDS.map do |kind|
-      options = categories.select { |category| category.kind == kind && (!category.archived? || category.id == row.category_id) }.map do |category|
-        label = category.root? ? category.name : "#{names[category.parent_id]&.name} › #{category.name}"
-        tag.option(label, value: category.id, selected: category.id == row.category_id)
-      end
-      tag.optgroup(safe_join(options), label: t("imports.row.kinds.#{kind}"))
-    end
-
     safe_join([
       tag.option(t("imports.row.undecided"), value: "", selected: row.undecided?),
       tag.option(t("imports.row.skip"), value: "skip", selected: row.skipped?),
-      *groups,
+      *import_category_groups(row.category_id),
       import_transfer_group(row),
       import_recorded_group(row)
     ].compact)
@@ -29,6 +19,19 @@ module ImportsHelper
       movement ? t("imports.row.reasons.recorded_on", date: l(movement.date, format: :short)) : t("imports.row.already_recorded")
     elsif row.proposal_transfer?
       t("imports.row.reasons.transfer", name: import_accounts_by_id[row.counter_account_id]&.name)
+    elsif row.proposal_rule?
+      row.categorization_rule ? t("imports.row.reasons.rule", pattern: row.categorization_rule.pattern) : t("imports.row.reasons.deleted_rule")
+    end
+  end
+
+  # <optgroup> de gastos e ingresos con las categorías activas y la elegida
+  def import_category_groups(selected_id)
+    names = import_categories.index_by(&:id)
+    Category::KINDS.map do |kind|
+      options = import_categories.select { |category| category.kind == kind && (!category.archived? || category.id == selected_id) }.map do |category|
+        tag.option(category_full_name(category, names), value: category.id, selected: category.id == selected_id)
+      end
+      tag.optgroup(safe_join(options), label: t("imports.row.kinds.#{kind}"))
     end
   end
 
@@ -54,6 +57,15 @@ module ImportsHelper
     elsif row.already_recorded? then t("imports.row.already_recorded")
     else row.category&.name
     end
+  end
+
+  # Compartidos con las reglas (CategorizationRulesHelper): una consulta por petición
+  def import_accounts_by_id
+    @import_accounts_by_id ||= Current.household.accounts.ordered.to_a.index_by(&:id)
+  end
+
+  def import_categories
+    @import_categories ||= Current.household.categories.ordered.to_a
   end
 
   private
@@ -105,14 +117,5 @@ module ImportsHelper
           []
         end
       end
-    end
-
-    def import_accounts_by_id
-      @import_accounts_by_id ||= Current.household.accounts.ordered.to_a.index_by(&:id)
-    end
-
-    # Una consulta por petición, aunque haya muchas filas
-    def import_categories
-      @import_categories ||= Current.household.categories.ordered.to_a
     end
 end
