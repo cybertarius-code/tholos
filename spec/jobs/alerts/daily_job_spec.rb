@@ -73,6 +73,16 @@ RSpec.describe Alerts::DailyJob do
     expect(by_user.fetch(user.email_address).text_part.decoded).not_to include("Ajeno")
   end
 
+  it "fija el fondo claro, para que se lea también en modo oscuro" do
+    create(:notification_preference, membership: membership)
+    create(:recurring_payment, account: account, starts_on: today)
+    run
+
+    html = Nokogiri::HTML(mails.last.html_part.decoded)
+    expect(html.at_css("body")["style"]).to include("background-color: #ffffff")
+    expect(html.at_css("meta[name='color-scheme']")["content"]).to eq("light")
+  end
+
   it "permite la baja con un clic desde el cliente de correo" do
     create(:notification_preference, membership: membership)
     create(:recurring_payment, account: account, starts_on: today)
