@@ -1,0 +1,24 @@
+<section class="rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <%= link_to t(".back"), settings_path, class: "inline-flex min-h-6 items-center text-sm text-accent underline hover:no-underline" %>
+  <h1 class="mt-2 text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+  <p class="mt-1 max-w-xl text-sm text-slate-600 dark:text-slate-400"><%= t(".intro", email: Current.user.email_address) %></p>
+
+  <%= form_with url: settings_notifications_path, method: :patch, scope: :preferences, class: "mt-2 max-w-xl" do |form| %>
+    <div class="divide-y divide-line">
+      <% @preferences.each do |preference| %>
+        <%= form.fields_for preference.kind, preference do |fields| %>
+          <div>
+            <%= render FormFieldComponent.new(form: fields, attribute: :enabled, input_type: :checkbox,
+                  label: t("alerts.kinds.#{preference.kind}.title"), help_text: t("alerts.kinds.#{preference.kind}.help")) %>
+            <% if preference.upcoming_payment? %>
+              <%= render FormFieldComponent.new(form: fields, attribute: :days_before, input_type: :number,
+                    label: t(".days_before"), error: preference.errors[:days_before].first,
+                    input_options: { min: NotificationPreference::DAYS_BEFORE.min, max: NotificationPreference::DAYS_BEFORE.max, required: true, class: "sm:max-w-32" }) %>
+            <% end %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+    <%= render ButtonComponent.new(type: "submit") do %><%= t(".submit") %><% end %>
+  <% end %>
+</section>

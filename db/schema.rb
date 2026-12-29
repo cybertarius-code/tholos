@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -60,6 +60,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "alert_deliveries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "kind", null: false
+    t.string "subject_type", null: false
+    t.bigint "subject_id", null: false
+    t.date "period", null: false
+    t.datetime "created_at", null: false
+    t.index ["user_id", "kind", "subject_type", "subject_id", "period"], name: "index_alert_deliveries_once", unique: true
+    t.check_constraint "kind::text = ANY (ARRAY['upcoming_payment'::character varying, 'budget_exceeded'::character varying, 'goal_behind'::character varying, 'weekly_summary'::character varying]::text[])", name: "alert_deliveries_kind_check"
   end
 
   create_table "assets", force: :cascade do |t|
@@ -347,6 +358,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
     t.check_constraint "source::text = ANY (ARRAY['auto'::character varying, 'manual'::character varying]::text[])", name: "net_worth_snapshots_source_check"
   end
 
+  create_table "notification_preferences", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "household_id", null: false
+    t.string "kind", null: false
+    t.boolean "enabled", default: false, null: false
+    t.integer "days_before"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_notification_preferences_on_household_id"
+    t.index ["user_id", "household_id", "kind"], name: "index_notification_preferences_once", unique: true
+    t.check_constraint "(kind::text = 'upcoming_payment'::text) = (days_before IS NOT NULL)", name: "notification_preferences_antelacion_solo_vencimientos"
+    t.check_constraint "days_before >= 0 AND days_before <= 30", name: "notification_preferences_antelacion"
+    t.check_constraint "kind::text = ANY (ARRAY['upcoming_payment'::character varying, 'budget_exceeded'::character varying, 'goal_behind'::character varying, 'weekly_summary'::character varying]::text[])", name: "notification_preferences_kind_check"
+  end
+
   create_table "prices", force: :cascade do |t|
     t.bigint "security_id", null: false
     t.date "date", null: false
@@ -357,6 +383,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
     t.index ["security_id", "date"], name: "index_prices_on_security_id_and_date", unique: true
     t.check_constraint "price_cents >= 0", name: "prices_precio_no_negativo"
     t.check_constraint "source::text = 'manual'::text", name: "prices_source_check"
+  end
+
+  create_table "recurring_candidate_dismissals", force: :cascade do |t|
+    t.bigint "household_id", null: false
+    t.string "payee_key", null: false
+    t.bigint "amount_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id", "payee_key", "amount_cents"], name: "index_recurring_candidate_dismissals_once", unique: true
+    t.check_constraint "amount_cents > 0", name: "recurring_candidate_dismissals_importe_positivo"
   end
 
   create_table "recurring_payment_skips", force: :cascade do |t|
@@ -531,6 +567,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
   add_foreign_key "accounts", "households"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "alert_deliveries", "users", on_delete: :cascade
   add_foreign_key "assets", "accounts", column: ["loan_account_id", "currency"], primary_key: ["id", "currency"], name: "assets_loan_currency_fk", on_delete: :restrict
   add_foreign_key "assets", "accounts", column: ["loan_account_id", "household_id"], primary_key: ["id", "household_id"], name: "assets_loan_household_fk", on_delete: :restrict
   add_foreign_key "assets", "households"
@@ -567,7 +604,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_000000) do
   add_foreign_key "milestones", "goals", on_delete: :cascade
   add_foreign_key "net_worth_lines", "net_worth_snapshots", on_delete: :cascade
   add_foreign_key "net_worth_snapshots", "households"
+  add_foreign_key "notification_preferences", "memberships", column: ["user_id", "household_id"], primary_key: ["user_id", "household_id"], name: "notification_preferences_membership_fk", on_delete: :cascade
   add_foreign_key "prices", "securities", on_delete: :restrict
+  add_foreign_key "recurring_candidate_dismissals", "households"
   add_foreign_key "recurring_payment_skips", "recurring_payments", on_delete: :cascade
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "currency"], primary_key: ["id", "currency"], name: "recurring_payments_account_currency_fk", on_delete: :restrict
   add_foreign_key "recurring_payments", "accounts", column: ["account_id", "household_id"], primary_key: ["id", "household_id"], name: "recurring_payments_account_household_fk", on_delete: :restrict

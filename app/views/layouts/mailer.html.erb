@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <style>
-      /* Email styles need to be inline */
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%# Texto oscuro sobre fondo claro también en modo oscuro: sin fijar el fondo, no se lee %>
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
   </head>
 
-  <body>
+  <body style="margin: 0 auto; max-width: 560px; padding: 16px; font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.5; color: #0f172a; background-color: #ffffff;">
     <%= yield %>
   </body>
 </html>

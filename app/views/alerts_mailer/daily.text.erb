@@ -1,0 +1,11 @@
+<% @groups.each do |kind, alerts| -%>
+<%= t("alerts.kinds.#{kind}.title") %>
+
+<% alerts.each do |alert| -%>
+- <%= alert_title(alert) %>
+  <%= alert_text(alert) %>
+  <%= alert_url(alert) %>
+
+<% end -%>
+<% end -%>
+<%= render "footer" %>

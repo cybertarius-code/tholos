@@ -1,0 +1,12 @@
+<div class="mx-auto max-w-xl">
+  <h1 class="text-2xl font-semibold"><%= t(".title") %></h1>
+  <p class="mt-2"><%= t(".text") %></p>
+  <ul class="mt-2 list-disc pl-5">
+    <% @preferences.distinct.pluck(:kind).each do |kind| %>
+      <li><%= t("alerts.kinds.#{kind}.title") %></li>
+    <% end %>
+  </ul>
+  <%= form_with url: unsubscription_path(@token), class: "mt-6" do %>
+    <%= render ButtonComponent.new(type: "submit") do %><%= t(".submit") %><% end %>
+  <% end %>
+</div>

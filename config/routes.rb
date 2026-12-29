@@ -62,6 +62,8 @@ Rails.application.routes.draw do
     path_names: { new: "nueva", edit: "editar" }
   get "recurrentes/calendario", to: "recurring_payments/calendars#show", as: :recurring_payments_calendar
   get "recurrentes/resumen", to: "recurring_payments/summaries#show", as: :recurring_payments_summary
+  # Descartar un candidato a recurrente (US-0609)
+  resources :recurring_payments_dismissals, path: "recurrentes/descartes", controller: "recurring_payments/dismissals", only: :create
   resources :recurring_payments, path: "recurrentes", only: %i[ index new create edit update destroy ],
     path_names: { new: "nuevo", edit: "editar" } do
     resource :payment, only: %i[ new create ], path: "pago", path_names: { new: "registrar" }, module: :recurring_payments
@@ -85,6 +87,11 @@ Rails.application.routes.draw do
       resource :activation, only: %i[ create destroy ], path: "activacion"
       resource :trial, only: :show, path: "prueba"
     end
+  end
+  # Avisos por email (US-0608) y la baja desde un correo, sin sesión
+  resource :settings_notifications, path: "ajustes/avisos", controller: "settings/notifications", only: %i[ show update ]
+  resources :unsubscriptions, path: "avisos/baja", param: :token, only: :show do
+    post "", action: :create, on: :member
   end
   resources :homes, only: [ :index, :show ]
   resource :session

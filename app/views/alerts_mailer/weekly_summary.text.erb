@@ -1,0 +1,35 @@
+<% currency = @summary.household.base_currency -%>
+<% if @summary.report.empty? -%>
+<%= t(".empty") %>
+<% else -%>
+<%= t(".income") %>: <%= alert_money(@summary.report.income_cents, currency) %>
+<%= t(".expense") %>: <%= alert_money(@summary.report.expense_cents, currency) %>
+<% if @summary.top_expenses.any? -%>
+
+<%= t(".top") %>
+<% @summary.top_expenses.each do |row| -%>
+- <%= row.uncategorized? ? t(".uncategorized") : row.category.name %>: <%= alert_money(row.cents, currency) %>
+<% end -%>
+<% end -%>
+<% end -%>
+<% if @summary.budget -%>
+
+<%= t(".budget", month: l(@summary.month, format: :month_year)) %>
+<%= t(".budget_text", spent: alert_money(@summary.budget.spent_in_lines_cents, currency), budgeted: alert_money(@summary.budget.budgeted_cents, currency)) %>
+<% if @summary.over_budget_names.any? -%>
+<%= t(".over", names: @summary.over_budget_names.to_sentence) %>
+<% end -%>
+<% end -%>
+
+<%= t(".upcoming") %>
+<% if @summary.upcoming.any? -%>
+<% @summary.upcoming.each do |item| -%>
+- <%= l(item.date, format: :day_month) %> · <%= item.name %>: <%= alert_money(item.amount_cents, item.currency) %>
+<% end -%>
+<% else -%>
+<%= t(".no_upcoming") %>
+<% end -%>
+
+<%= t(".report") %>: <%= monthly_report_url(@summary.month.strftime("%Y-%m")) %>
+
+<%= render "footer" %>

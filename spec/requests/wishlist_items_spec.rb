@@ -112,11 +112,4 @@ RSpec.describe "Wishlist items", type: :request do
   def names
     Nokogiri::HTML(response.body).css("li[id^='wishlist_item_'] a[href$='/editar']").map(&:text)
   end
-
-  def count_queries(&block)
-    count = 0
-    counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[ SCHEMA TRANSACTION ]) || payload[:cached] }
-    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
-    count
-  end
 end
