@@ -102,11 +102,4 @@ RSpec.describe Goal, "fuente del progreso" do
     expect(count_queries { described_class.load_progress(goals, accounts: accounts, balances: balances) }).to eq(0)
     expect(goals.sole.current_cents).to eq(400_000)
   end
-
-  def count_queries(&block)
-    count = 0
-    counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[ SCHEMA TRANSACTION ]) || payload[:cached] }
-    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
-    count
-  end
 end

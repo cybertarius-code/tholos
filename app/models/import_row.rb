@@ -56,13 +56,15 @@ class ImportRow < ApplicationRecord
   # Guarda las propuestas de muchas filas en una sola consulta:
   # { id => { proposal: "transfer", counter_account_id: 3 } }. Lo que no se
   # indica queda vacío.
+  # `update` y no `exec_update`: este último no vacía la caché de consultas, y lo
+  # que se lea después en la misma petición saldría sin las propuestas.
   def self.apply_proposals(changes)
     return if changes.empty?
 
     records = changes.map { |id, values| { id: id, **values } }
     assignments = PROPOSED_COLUMNS.keys.map { |column| "#{column} = proposed.#{column}" }.join(", ")
     definition = PROPOSED_COLUMNS.map { |column, type| "#{column} #{type}" }.join(", ")
-    connection.exec_update(sanitize_sql_array([ <<~SQL.squish, records.to_json ]), "Import proposals")
+    connection.update(sanitize_sql_array([ <<~SQL.squish, records.to_json ]), "Import proposals")
       UPDATE import_rows SET #{assignments}, updated_at = CURRENT_TIMESTAMP
       FROM jsonb_to_recordset(CAST(? AS jsonb)) AS proposed(id bigint, #{definition})
       WHERE import_rows.id = proposed.id
