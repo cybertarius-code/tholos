@@ -19,6 +19,8 @@
     <% end %>
   </nav>
 
+  <%= render "candidates", candidates: @candidates if @candidates.any? %>
+
   <% if @recurring_payments.any? %>
     <ul class="mt-6 divide-y divide-line">
       <% @recurring_payments.each do |payment| %>

@@ -55,10 +55,21 @@ en:
         next: Next
         previous: Previous
         title: Due dates calendar
+    candidates:
+      create: Create
+      create_named: Create the recurring payment %{name}
+      detail: "%{amount} · %{count} charges in a row, the last on %{date}"
+      dismiss: Dismiss
+      dismiss_named: Dismiss %{name}
+      text: They have been charged several months in a row and are not in your list.
+      title: Are these recurring payments?
     create:
       success: Recurring payment created.
     destroy:
       success: Recurring payment deleted.
+    dismissals:
+      create:
+        success: Dismissed. It will not be suggested again.
     edit:
       destroy: Delete recurring payment
       destroy_confirm: Delete “%{name}”? It has no movements, so nothing will remain.
