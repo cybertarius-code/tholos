@@ -20,6 +20,8 @@ RSpec.configure do |config|
   # El navegador se comparte: una ventana que un spec deja en tamaño móvil hace
   # fallar a los siguientes (sin barra lateral), según el orden de los ficheros
   config.after(:each, type: :system) do
+    next unless page.driver.is_a?(Capybara::Selenium::Driver)
+
     page.driver.browser.manage.window.resize_to(*SYSTEM_WINDOW_SIZE)
   end
 end

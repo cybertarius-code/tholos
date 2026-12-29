@@ -75,11 +75,4 @@ RSpec.describe "Goal tasks", type: :request do
     10.times { |i| goal.tasks.create!(name: "Más #{i}", due_on: Date.current) }
     expect(count_queries { get goal_path(goal, pestana: "plan") }).to eq(few)
   end
-
-  def count_queries(&block)
-    count = 0
-    counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[ SCHEMA TRANSACTION ]) || payload[:cached] }
-    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
-    count
-  end
 end

@@ -59,11 +59,4 @@ RSpec.describe "Goal funds gallery", type: :request do
     5.times { |i| fund("Hucha #{i}", 10_000, 2_000) }
     expect(count_queries { get goals_path(tipo: "huchas") }).to eq(few)
   end
-
-  def count_queries(&block)
-    count = 0
-    counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[ SCHEMA TRANSACTION ]) || payload[:cached] }
-    ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &block)
-    count
-  end
 end
