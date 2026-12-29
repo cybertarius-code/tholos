@@ -86,6 +86,11 @@ Rails.application.routes.draw do
       resource :trial, only: :show, path: "prueba"
     end
   end
+  # Avisos por email (US-0608) y la baja desde un correo, sin sesión
+  resource :settings_notifications, path: "ajustes/avisos", controller: "settings/notifications", only: %i[ show update ]
+  resources :unsubscriptions, path: "avisos/baja", param: :token, only: :show do
+    post "", action: :create, on: :member
+  end
   resources :homes, only: [ :index, :show ]
   resource :session
   resources :passwords, param: :token

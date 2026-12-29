@@ -1,0 +1,60 @@
+---
+en:
+  activerecord:
+    attributes:
+      notification_preference:
+        days_before: Days in advance
+  alerts:
+    budget_exceeded:
+      text: 'Spent: %{spent} of %{budgeted} (%{month})'
+      title: "%{name} is over budget"
+    goal_behind:
+      text: "%{current} of %{target} so far, due %{date}"
+      title: "%{name} is behind schedule"
+    kinds:
+      budget_exceeded:
+        help: When spending goes over a budget line. Once per line and month.
+        title: Over budget
+      goal_behind:
+        help: When a goal falls below the pace it needs. Once a month while it stays that way.
+        title: Goals behind schedule
+      upcoming_payment:
+        help: Recurring payments and transfers coming up. Once per payment.
+        title: Upcoming payments
+    upcoming_payment:
+      title:
+        later: "%{name} is due on %{date}"
+        today: "%{name} is due today"
+        tomorrow: "%{name} is due tomorrow"
+  alerts_mailer:
+    daily:
+      subject:
+        one: You have 1 alert
+        other: You have %{count} alerts
+    footer:
+      reason: You get this email because you turned it on in Tholos.
+      settings: Change my alerts
+      unsubscribe: Unsubscribe
+  settings:
+    notifications:
+      show:
+        back: "← Settings"
+        days_before: Days in advance
+        intro: Sent to %{email} in a single email a day, overnight, and only when there is something new.
+        submit: Save
+        title: Email alerts
+      update:
+        success: Alerts saved.
+  unsubscriptions:
+    done:
+      settings: See my alerts
+      text: You will not get this kind of email again. You can turn it back on in Settings.
+      title: Unsubscribed
+    invalid:
+      settings: See my alerts
+      text: It has expired or is incomplete. You can change your alerts in Settings.
+      title: This link is not valid
+    show:
+      submit: Unsubscribe
+      text: 'You will stop getting by email:'
+      title: Unsubscribe?

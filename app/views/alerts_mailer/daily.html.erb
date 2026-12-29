@@ -1,0 +1,10 @@
+<% @groups.each do |kind, alerts| %>
+  <h2 style="font-size: 16px; margin: 24px 0 8px;"><%= t("alerts.kinds.#{kind}.title") %></h2>
+  <% alerts.each do |alert| %>
+    <p style="margin: 0 0 12px;">
+      <%= link_to alert_title(alert), alert_url(alert), style: "color: #1d4ed8; font-weight: bold;" %><br>
+      <%= alert_text(alert) %>
+    </p>
+  <% end %>
+<% end %>
+<%= render "footer" %>

@@ -58,6 +58,9 @@ es:
       categories:
         text: Cómo se clasifican tus gastos e ingresos.
         title: Categorías
+      notifications:
+        text: Qué quieres que te llegue por email.
+        title: Avisos por email
       rules:
         text: Qué proponer según el concepto del extracto.
         title: Reglas de importación
