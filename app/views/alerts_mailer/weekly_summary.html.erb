@@ -1,0 +1,53 @@
+<% currency = @summary.household.base_currency %>
+<% heading = "font-size: 16px; margin: 24px 0 8px;" %>
+<% cell = "padding: 4px 0; border-bottom: 1px solid #e2e8f0;" %>
+<% if @summary.report.empty? %>
+  <p><%= t(".empty") %></p>
+<% else %>
+  <table role="presentation" width="100%" cellspacing="0">
+    <% { income: @summary.report.income_cents, expense: @summary.report.expense_cents }.each do |figure, cents| %>
+      <tr>
+        <td style="<%= cell %>"><%= figure == :income ? t(".income") : t(".expense") %></td>
+        <td align="right" style="<%= cell %> font-weight: bold;"><%= alert_money(cents, currency) %></td>
+      </tr>
+    <% end %>
+  </table>
+  <% if @summary.top_expenses.any? %>
+    <h2 style="<%= heading %>"><%= t(".top") %></h2>
+    <table role="presentation" width="100%" cellspacing="0">
+      <% @summary.top_expenses.each do |row| %>
+        <tr>
+          <td style="<%= cell %>"><%= row.uncategorized? ? t(".uncategorized") : row.category.name %></td>
+          <td align="right" style="<%= cell %>"><%= alert_money(row.cents, currency) %></td>
+        </tr>
+      <% end %>
+    </table>
+  <% end %>
+<% end %>
+
+<% if @summary.budget %>
+  <h2 style="<%= heading %>"><%= t(".budget", month: l(@summary.month, format: :month_year)) %></h2>
+  <p style="margin: 0;">
+    <%= t(".budget_text", spent: alert_money(@summary.budget.spent_in_lines_cents, currency), budgeted: alert_money(@summary.budget.budgeted_cents, currency)) %>
+    <% if @summary.over_budget_names.any? %>
+      <br><%= t(".over", names: @summary.over_budget_names.to_sentence) %>
+    <% end %>
+  </p>
+<% end %>
+
+<h2 style="<%= heading %>"><%= t(".upcoming") %></h2>
+<% if @summary.upcoming.any? %>
+  <table role="presentation" width="100%" cellspacing="0">
+    <% @summary.upcoming.each do |item| %>
+      <tr>
+        <td style="<%= cell %>"><%= l(item.date, format: :day_month) %> · <%= item.name %></td>
+        <td align="right" style="<%= cell %>"><%= alert_money(item.amount_cents, item.currency) %></td>
+      </tr>
+    <% end %>
+  </table>
+<% else %>
+  <p style="margin: 0;"><%= t(".no_upcoming") %></p>
+<% end %>
+
+<p style="margin: 24px 0 0;"><%= link_to t(".report"), monthly_report_url(@summary.month.strftime("%Y-%m")), style: "color: #1d4ed8;" %></p>
+<%= render "footer" %>

@@ -14,6 +14,14 @@ class AlertsMailer < ApplicationMailer
     deliver_to(user, subject)
   end
 
+  # El resumen de la semana (US-0614). Su baja no toca los demás avisos.
+  def weekly_summary(preference, summary)
+    @summary = summary
+    @unsubscribe_url = unsubscription_url(NotificationPreference.unsubscribe_token(preference))
+
+    deliver_to(preference.user, t(".subject", from: l(summary.week.first, format: :day_month), to: l(summary.week.last, format: :day_month)))
+  end
+
   private
     # Baja con un clic desde el propio cliente de correo (RFC 8058)
     def deliver_to(user, subject)

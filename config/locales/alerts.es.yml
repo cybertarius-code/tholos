@@ -21,6 +21,9 @@ es:
       upcoming_payment:
         help: Los pagos recurrentes y transferencias que se acercan. Una vez por pago.
         title: Próximos vencimientos
+      weekly_summary:
+        help: 'Cada lunes, en un correo aparte: gastos e ingresos de la semana anterior, presupuesto y próximos pagos.'
+        title: Resumen semanal
     upcoming_payment:
       title:
         later: "%{name} vence el %{date}"
@@ -35,12 +38,25 @@ es:
       reason: Recibes este correo porque lo activaste en Tholos.
       settings: Cambiar mis avisos
       unsubscribe: Darme de baja
+    weekly_summary:
+      budget: Presupuesto de %{month}
+      budget_text: 'Gastado: %{spent} de %{budgeted}'
+      empty: No hubo movimientos esta semana.
+      expense: Gastos
+      income: Ingresos
+      no_upcoming: No hay pagos en los próximos 7 días.
+      over: 'Partidas superadas: %{names}'
+      report: Ver el informe del mes
+      subject: 'Tu semana: del %{from} al %{to}'
+      top: En qué se fue
+      uncategorized: Sin categoría
+      upcoming: Próximos 7 días
   settings:
     notifications:
       show:
         back: "← Ajustes"
         days_before: Días de antelación
-        intro: Llegan a %{email} en un solo correo al día, de madrugada, y solo si hay algo nuevo.
+        intro: Llegan a %{email} en un solo correo al día, de madrugada, y solo si hay algo nuevo. El resumen semanal va aparte.
         submit: Guardar
         title: Avisos por email
       update:
