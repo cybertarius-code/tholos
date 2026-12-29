@@ -21,6 +21,9 @@ en:
       upcoming_payment:
         help: Recurring payments and transfers coming up. Once per payment.
         title: Upcoming payments
+      weekly_summary:
+        help: 'Every Monday, in its own email: last week''s spending and income, budget and upcoming payments.'
+        title: Weekly summary
     upcoming_payment:
       title:
         later: "%{name} is due on %{date}"
@@ -35,12 +38,25 @@ en:
       reason: You get this email because you turned it on in Tholos.
       settings: Change my alerts
       unsubscribe: Unsubscribe
+    weekly_summary:
+      budget: "%{month} budget"
+      budget_text: 'Spent: %{spent} of %{budgeted}'
+      empty: There were no transactions this week.
+      expense: Spending
+      income: Income
+      no_upcoming: No payments in the next 7 days.
+      over: 'Over budget: %{names}'
+      report: See the month's report
+      subject: 'Your week: %{from} to %{to}'
+      top: Where it went
+      uncategorized: Uncategorised
+      upcoming: Next 7 days
   settings:
     notifications:
       show:
         back: "← Settings"
         days_before: Days in advance
-        intro: Sent to %{email} in a single email a day, overnight, and only when there is something new.
+        intro: Sent to %{email} in a single email a day, overnight, and only when there is something new. The weekly summary is separate.
         submit: Save
         title: Email alerts
       update:

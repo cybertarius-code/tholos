@@ -5,7 +5,8 @@ class NotificationPreference < ApplicationRecord
 
   # Los que van juntos en el correo diario
   DAILY_KINDS = %w[ upcoming_payment budget_exceeded goal_behind ].freeze
-  KINDS = DAILY_KINDS
+  # El resumen de los lunes va en su propio correo (US-0614)
+  KINDS = [ *DAILY_KINDS, "weekly_summary" ].freeze
   DEFAULT_DAYS_BEFORE = 3
   DAYS_BEFORE = (0..30)
 
@@ -24,6 +25,7 @@ class NotificationPreference < ApplicationRecord
   validates :days_before, numericality: { only_integer: true, in: DAYS_BEFORE }, if: :upcoming_payment?
 
   scope :enabled, -> { where(enabled: true) }
+  scope :weekly, -> { where(kind: "weekly_summary") }
   scope :daily, -> { where(kind: DAILY_KINDS) }
 
   # Las de un usuario en un hogar, una por tipo; las que no existen, sin guardar
