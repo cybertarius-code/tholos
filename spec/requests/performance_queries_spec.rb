@@ -42,6 +42,7 @@ RSpec.describe "Número de consultas (US-0112)", type: :request do
     callback = lambda do |*, payload|
       queries << payload[:sql] unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) || payload[:cached]
     end
+    ActiveRecord::Base.connection_pool.clear_query_cache # la del login no cuenta (QueryCounter)
     ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get path }
     expect(response).to have_http_status(:ok)
     queries
