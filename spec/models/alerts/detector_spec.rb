@@ -70,11 +70,12 @@ RSpec.describe Alerts::Detector do
   describe "metas" do
     let(:late) { { starts_on: today - 100, target_on: today + 100 } }
 
-    it "avisa de las retrasadas, no de las que van bien, pausadas o archivadas" do
+    it "avisa de las retrasadas, no de las que van bien, pausadas, archivadas o completadas" do
       create(:goal, household: household, name: "Viaje", **late)
       create(:goal, household: household, name: "Bien", starting_cents: 900_000, **late)
       create(:goal, household: household, status: "paused", **late)
       create(:goal, household: household, status: "archived", **late)
+      create(:goal, household: household, name: "Hecha", status: "completed", **late)
       create(:goal, household: household, name: "Sin fecha")
 
       expect(alerts("goal_behind").map { |alert| [ alert.subject.name, alert.period ] }).to eq([ [ "Viaje", Date.new(2027, 1, 1) ] ])

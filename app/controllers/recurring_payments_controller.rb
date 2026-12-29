@@ -10,6 +10,8 @@ class RecurringPaymentsController < ApplicationController
     @counts = Current.household.recurring_payments.group(:status).count
     @recurring_payments = Current.household.recurring_payments.where(status: @status)
       .includes(:account, :to_account, :category).by_next_due
+    # Cargos que se repiten y no están dados de alta (US-0609)
+    @candidates = @status == "active" ? RecurringPayments::Candidates.new(Current.household).all : []
   end
 
   def new
@@ -17,6 +19,8 @@ class RecurringPaymentsController < ApplicationController
       flow: params[:flow].presence_in(RecurringPayment::FLOWS) || "expense",
       frequency: "monthly", starts_on: Date.current
     )
+    # Relleno desde un candidato (US-0609)
+    @recurring_payment.assign_attributes(recurring_payment_params) if params.key?(:recurring_payment)
   end
 
   def create

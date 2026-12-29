@@ -55,10 +55,21 @@ es:
         next: Siguiente
         previous: Anterior
         title: Calendario de vencimientos
+    candidates:
+      create: Crear
+      create_named: Crear el pago recurrente %{name}
+      detail: "%{amount} · %{count} cargos seguidos, el último el %{date}"
+      dismiss: Descartar
+      dismiss_named: Descartar %{name}
+      text: Se han cobrado varios meses seguidos y no los tienes dados de alta.
+      title: "¿Son pagos recurrentes?"
     create:
       success: Pago recurrente creado.
     destroy:
       success: Pago recurrente eliminado.
+    dismissals:
+      create:
+        success: 'Descartado: no se volverá a proponer.'
     edit:
       destroy: Eliminar pago recurrente
       destroy_confirm: "¿Eliminar «%{name}»? No tiene movimientos, así que no queda rastro."

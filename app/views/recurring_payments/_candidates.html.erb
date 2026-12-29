@@ -1,0 +1,26 @@
+<section aria-labelledby="recurring_candidates" class="mt-6 rounded-lg border border-line p-4">
+  <h2 id="recurring_candidates" class="font-medium text-ink dark:text-slate-100"><%= t(".title") %></h2>
+  <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".text") %></p>
+  <ul class="mt-2 divide-y divide-line">
+    <% candidates.each do |candidate| %>
+      <li class="flex flex-col gap-x-4 gap-y-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <p class="break-words font-medium text-ink dark:text-slate-100"><%= candidate.name %></p>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            <%= t(".detail", amount: MoneyComponent.new(cents: candidate.amount_cents, currency: candidate.currency).formatted_amount,
+                  count: candidate.count, date: l(candidate.last.date, format: :short)) %>
+          </p>
+        </div>
+        <div class="flex shrink-0 gap-2">
+          <%= render ButtonComponent.new(href: new_recurring_payment_path(recurring_payment: candidate.attributes),
+                aria: { label: t(".create_named", name: candidate.name) }) do %><%= t(".create") %><% end %>
+          <%= form_with url: recurring_payments_dismissals_path, scope: :dismissal do |form| %>
+            <%= form.hidden_field :payee_key, value: candidate.payee_key, id: nil %>
+            <%= form.hidden_field :amount_cents, value: candidate.amount_cents, id: nil %>
+            <%= render ButtonComponent.new(variant: :secondary, type: "submit", aria: { label: t(".dismiss_named", name: candidate.name) }) do %><%= t(".dismiss") %><% end %>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</section>
