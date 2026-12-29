@@ -1,0 +1,60 @@
+---
+es:
+  activerecord:
+    attributes:
+      notification_preference:
+        days_before: Días de antelación
+  alerts:
+    budget_exceeded:
+      text: 'Gastado: %{spent} de %{budgeted} (%{month})'
+      title: "%{name} ha superado su presupuesto"
+    goal_behind:
+      text: Llevas %{current} de %{target}, para el %{date}
+      title: "%{name} va con retraso"
+    kinds:
+      budget_exceeded:
+        help: Cuando el gasto de una partida supera lo presupuestado. Una vez por partida y mes.
+        title: Presupuesto superado
+      goal_behind:
+        help: Cuando una meta va por debajo del ritmo necesario. Una vez al mes mientras siga así.
+        title: Metas retrasadas
+      upcoming_payment:
+        help: Los pagos recurrentes y transferencias que se acercan. Una vez por pago.
+        title: Próximos vencimientos
+    upcoming_payment:
+      title:
+        later: "%{name} vence el %{date}"
+        today: "%{name} vence hoy"
+        tomorrow: "%{name} vence mañana"
+  alerts_mailer:
+    daily:
+      subject:
+        one: Tienes 1 aviso
+        other: Tienes %{count} avisos
+    footer:
+      reason: Recibes este correo porque lo activaste en Tholos.
+      settings: Cambiar mis avisos
+      unsubscribe: Darme de baja
+  settings:
+    notifications:
+      show:
+        back: "← Ajustes"
+        days_before: Días de antelación
+        intro: Llegan a %{email} en un solo correo al día, de madrugada, y solo si hay algo nuevo.
+        submit: Guardar
+        title: Avisos por email
+      update:
+        success: Avisos guardados.
+  unsubscriptions:
+    done:
+      settings: Ver mis avisos
+      text: No recibirás más correos de este tipo. Puedes volver a activarlos en Ajustes.
+      title: Baja hecha
+    invalid:
+      settings: Ver mis avisos
+      text: Ha caducado o está incompleto. Puedes cambiar tus avisos en Ajustes.
+      title: Este enlace no es válido
+    show:
+      submit: Darme de baja
+      text: 'Dejarás de recibir por email:'
+      title: "¿Darte de baja?"
