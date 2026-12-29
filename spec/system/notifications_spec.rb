@@ -24,6 +24,5 @@ RSpec.describe "Avisos por email", type: :system do
     expect(page).to have_checked_field("Próximos vencimientos")
     expect(page).to have_unchecked_field("Metas retrasadas")
     expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
-    page.save_screenshot("/tmp/it17-avisos.png") if ENV["SHOTS"]
   end
 end

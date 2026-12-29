@@ -39,7 +39,6 @@ RSpec.describe Alerts::WeeklyJob do
       expect(body).to include("35,50 €", "Comida", "102,50 € de 50,00 €", "Partidas superadas: Comida", "10/01 · Netflix")
       expect(body).not_to include("Seguro")
     end
-    File.write("/tmp/it17-semana.html", mails.last.html_part.decoded) if ENV["SHOTS"]
   end
 
   it "da las mismas cifras que el informe para esos días, con los USD convertidos" do
