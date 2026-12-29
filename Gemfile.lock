@@ -88,8 +88,8 @@ GEM
       public_suffix (>= 2.0.2, < 8.0)
     ast (2.4.3)
     aws-eventstream (1.4.1)
-    aws-partitions (1.1326.0)
-    aws-sdk-core (3.278.0)
+    aws-partitions (1.1328.0)
+    aws-sdk-core (3.278.2)
       aws-eventstream (~> 1, >= 1.4.1)
       aws-partitions (~> 1, >= 1.992.0)
       aws-sigv4 (~> 1.9)
@@ -101,8 +101,8 @@ GEM
     aws-sdk-kms (1.149.0)
       aws-sdk-core (~> 3, >= 3.278.0)
       aws-sigv4 (~> 1.5)
-    aws-sdk-s3 (1.249.0)
-      aws-sdk-core (~> 3, >= 3.277.0)
+    aws-sdk-s3 (1.250.0)
+      aws-sdk-core (~> 3, >= 3.278.0)
       aws-sdk-kms (~> 1)
       aws-sigv4 (~> 1.5)
     aws-sigv4 (1.12.1)
@@ -357,7 +357,7 @@ GEM
     regexp_parser (2.13.4)
     reline (0.8.0)
       io-console (~> 0.9)
-    rexml (3.5.1)
+    rexml (3.5.3)
     rouge (5.1.0)
       strscan (~> 3.1)
     rspec-core (3.13.7)
@@ -498,7 +498,7 @@ PLATFORMS
   x86_64-linux-musl
 
 DEPENDENCIES
-  aws-sdk-s3 (~> 1.249)
+  aws-sdk-s3 (~> 1.250)
   bcrypt (~> 3.1.7)
   bootsnap
   brakeman
