@@ -65,7 +65,7 @@ en:
         text: What to propose from the statement description.
         title: Import rules
       security:
-        text: Password and open sessions.
+        text: Password, two-step verification and open sessions.
         title: Security
       version: Version %{revision}
     theme:
@@ -73,5 +73,37 @@ en:
       label: Appearance
       light: Light
       system: System
+    two_factors:
+      create:
+        invalid: The code is wrong. Enter the one the app shows now.
+      destroy:
+        invalid: The password or the code is wrong.
+        success: Two-step verification turned off.
+      manage: Manage
+      recovery_codes:
+        done: I have saved them
+        enabled: Two-step verification is on.
+        save: 'Save these codes now: they will not be shown again. If you lose your phone, each one lets you in once.'
+        title: Recovery codes
+      set_up: Set up
+      show:
+        code_label: Code
+        code_or_recovery_help: The 6 digits from your app, or a recovery code.
+        confirm: Enter the code the app gives you.
+        disable: Turn off
+        disable_title: Turn off
+        enable: Turn on
+        enabled_since: On since %{date}.
+        intro: When you sign in, you will be asked for a code from your phone as well as your password. You need an authenticator app, such as Google Authenticator, 1Password or Apple Passwords.
+        manual: 'Can’t scan it? Enter this key in the app:'
+        password_label: Password
+        qr: QR code for the authenticator app
+        recovery_left:
+          one: You have 1 recovery code left.
+          other: You have %{count} recovery codes left.
+        scan: Scan this QR code with the app.
+      status_off: 'Off: the password is enough to sign in.'
+      status_on: 'On: signing in also asks for a code from your phone.'
+      title: Two-step verification
   shared:
     sign_out: Sign out

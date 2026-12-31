@@ -21,7 +21,7 @@ class PasswordsController < ApplicationController
 
   def update
     if @user.update(params.permit(:password, :password_confirmation))
-      @user.sessions.destroy_all
+      Session.where(user_id: @user.id).destroy_all
       redirect_to new_session_path, success: t("passwords.update.success")
     else
       redirect_to edit_password_path(params[:token]), error: t("passwords.update.failure")

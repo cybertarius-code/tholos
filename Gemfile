@@ -17,6 +17,9 @@ gem "puma", ">= 5.0"
 gem "rails", "~> 8.1.3", ">= 8.1.3.1"
 gem "rails-i18n", ">= 8.1"
 gem "rails-html-sanitizer", "~> 1.7.2"
+# Verificación en dos pasos (US-0709): los códigos y el QR
+gem "rotp", "~> 6.3"
+gem "rqrcode", "~> 3.1"
 gem "ruby-vips", "~> 2.3", require: false
 gem "solid_cable"
 gem "solid_cache"

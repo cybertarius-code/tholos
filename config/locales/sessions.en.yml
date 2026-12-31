@@ -14,3 +14,14 @@ en:
       password_placeholder: Enter your password
       submit: Sign in
       title: Sign in
+    second_factors:
+      create:
+        invalid: The code is wrong or has already been used.
+        locked: Too many wrong codes. Wait 15 minutes and try again.
+      expired: More than 10 minutes have passed. Enter your password again.
+      show:
+        back: Back to sign in
+        code_help: The 6 digits from your authenticator app, or a recovery code.
+        code_label: Code
+        submit: Sign in
+        title: Two-step verification

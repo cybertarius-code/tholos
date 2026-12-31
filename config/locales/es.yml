@@ -65,7 +65,7 @@ es:
         text: Qué proponer según el concepto del extracto.
         title: Reglas de importación
       security:
-        text: Contraseña y sesiones abiertas.
+        text: Contraseña, verificación en dos pasos y sesiones abiertas.
         title: Seguridad
       version: Versión %{revision}
     theme:
@@ -73,5 +73,37 @@ es:
       label: Apariencia
       light: Claro
       system: Sistema
+    two_factors:
+      create:
+        invalid: El código no es correcto. Escribe el que muestra ahora la app.
+      destroy:
+        invalid: La contraseña o el código no son correctos.
+        success: Verificación en dos pasos desactivada.
+      manage: Gestionar
+      recovery_codes:
+        done: Ya los he guardado
+        enabled: La verificación en dos pasos está activada.
+        save: 'Guarda estos códigos ahora: no se volverán a mostrar. Si pierdes el móvil, cada uno te deja entrar una vez.'
+        title: Códigos de recuperación
+      set_up: Activar
+      show:
+        code_label: Código
+        code_or_recovery_help: Los 6 números de tu app, o un código de recuperación.
+        confirm: Escribe el código que te da la app.
+        disable: Desactivar
+        disable_title: Desactivar
+        enable: Activar
+        enabled_since: Activada desde el %{date}.
+        intro: Al entrar, además de la contraseña, se te pedirá un código de tu móvil. Necesitas una app de códigos, como Google Authenticator, 1Password o Contraseñas de Apple.
+        manual: "¿No puedes escanearlo? Escribe esta clave en la app:"
+        password_label: Contraseña
+        qr: Código QR para la app de códigos
+        recovery_left:
+          one: Te queda 1 código de recuperación.
+          other: Te quedan %{count} códigos de recuperación.
+        scan: Escanea este código QR con la app.
+      status_off: 'Desactivada: para entrar basta la contraseña.'
+      status_on: 'Activada: al entrar se pide también un código del móvil.'
+      title: Verificación en dos pasos
   shared:
     sign_out: Cerrar sesión

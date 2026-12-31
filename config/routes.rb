@@ -93,8 +93,13 @@ Rails.application.routes.draw do
   resources :unsubscriptions, path: "avisos/baja", param: :token, only: :show do
     post "", action: :create, on: :member
   end
+  # Verificación en dos pasos (US-0709)
+  resource :settings_two_factor, path: "ajustes/dos-pasos", controller: "settings/two_factors", only: %i[ show create destroy ]
   resources :homes, only: [ :index, :show ]
-  resource :session
+  resource :session do
+    # El código de los dos pasos, ya con la contraseña correcta (US-0709)
+    resource :second_factor, path: "codigo", only: %i[ show create ], module: :sessions
+  end
   resources :passwords, param: :token
 
   namespace :settings do

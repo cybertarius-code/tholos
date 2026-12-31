@@ -108,4 +108,6 @@ production:
   errors:
     <<: *primary_production
     database: tholos_production_errors
+    # El PostgreSQL del servidor es pequeño y compartido: pocas conexiones para algo poco frecuente
+    max_connections: 2
     migrations_paths: db/errors_migrate

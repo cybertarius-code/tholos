@@ -63,3 +63,25 @@ RSpec.describe "rake users:create" do
     end
   end
 end
+
+RSpec.describe "rake users:disable_otp" do
+  before(:all) do
+    Rails.application.load_tasks if Rake::Task.tasks.empty?
+  end
+
+  let(:task) { Rake::Task["users:disable_otp"].tap(&:reenable) }
+  let(:user) { create(:user, email_address: "ana@example.com") }
+
+  it "desactiva la verificación en dos pasos de ese usuario" do
+    user.prepare_two_factor!
+    user.enable_two_factor!(ROTP::TOTP.new(user.otp_secret).now)
+    expect { task.invoke("Ana@example.com") }.to output(/desactivada para ana@example.com/).to_stdout
+    expect(user.reload).not_to be_two_factor_enabled
+  end
+
+  it "avisa si no hay nada que desactivar" do
+    [ nil, "nadie@example.com", user.email_address ].each do |email|
+      expect { task.reenable; task.invoke(email) }.to raise_error(SystemExit).and output.to_stderr
+    end
+  end
+end

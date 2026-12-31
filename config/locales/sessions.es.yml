@@ -14,3 +14,14 @@ es:
       password_placeholder: Ingrese su contraseña
       submit: Iniciar sesión
       title: Iniciar sesión
+    second_factors:
+      create:
+        invalid: El código no es correcto o ya se ha usado.
+        locked: Demasiados códigos incorrectos. Espera 15 minutos y vuelve a intentarlo.
+      expired: Han pasado más de 10 minutos. Vuelve a escribir la contraseña.
+      show:
+        back: Volver al inicio de sesión
+        code_help: Los 6 números de tu app de códigos, o un código de recuperación.
+        code_label: Código
+        submit: Entrar
+        title: Verificación en dos pasos
