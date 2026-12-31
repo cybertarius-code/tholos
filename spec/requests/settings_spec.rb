@@ -5,6 +5,12 @@ RSpec.describe "Settings", type: :request do
   let(:user) { create(:user, :with_household, password: password) }
   let!(:current_session) { sign_in_as(user) }
 
+  it "enseña la versión desplegada (US-0708)" do
+    allow(Rails.configuration.x).to receive(:revision).and_return("v0.10.0-3-gabc1234")
+    get settings_path
+    expect(response.body).to include("Versión v0.10.0-3-gabc1234")
+  end
+
   describe "GET /settings/sessions" do
     it "shows the user's sessions" do
       get settings_sessions_path

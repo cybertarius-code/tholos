@@ -14,11 +14,13 @@ bundle install --quiet
 bin/rails db:prepare
 bin/rails assets:precompile
 bin/rails assets:clean
+# Versión, commits desde ella y commit: v0.10.0-0-gd0d5734 (US-0708). La lee config/initializers/revision.rb
+git describe --tags --always --long > REVISION
 sudo systemctl restart tholos
 
 for _ in {1..30}; do
   if curl -fsS --unix-socket "$PUMA_SOCKET" http://localhost/up >/dev/null 2>&1; then
-    echo "Tholos desplegado: $(git rev-parse --short HEAD)"
+    echo "Tholos desplegado: $(cat REVISION)"
     exit 0
   fi
   sleep 1

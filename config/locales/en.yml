@@ -67,6 +67,7 @@ en:
       security:
         text: Password and open sessions.
         title: Security
+      version: Version %{revision}
     theme:
       dark: Dark
       label: Appearance

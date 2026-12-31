@@ -30,6 +30,10 @@ production:
   send_weekly_summaries:
     class: Alerts::WeeklyJob
     schedule: every monday at 8am Europe/Madrid
+  # US-0708: después de los demás; si algo no ha corrido o ha fallado, healthchecks.io avisa
+  check_jobs:
+    class: Monitoring::CheckJobsJob
+    schedule: every day at 9am Europe/Madrid
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

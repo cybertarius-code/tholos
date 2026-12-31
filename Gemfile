@@ -20,6 +20,8 @@ gem "rails-html-sanitizer", "~> 1.7.2"
 gem "ruby-vips", "~> 2.3", require: false
 gem "solid_cable"
 gem "solid_cache"
+# Errores en PostgreSQL y por correo (US-0708)
+gem "solid_errors", "~> 0.12"
 gem "solid_queue"
 gem "stimulus-rails"
 gem "tailwindcss-rails"

@@ -54,6 +54,15 @@ Rails.application.configure do
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
+  # Errores en su propia base y por correo al operador (US-0708). Los que se repiten se cuentan, sin otro correo
+  config.solid_errors.connects_to = { database: { writing: :errors } }
+  config.solid_errors.send_emails = ENV["SOLIDERRORS_EMAIL_TO"].present?
+  config.solid_errors.email_from = "Tholos <no-reply@tholos.cc>"
+  config.solid_errors.email_to = ENV["SOLIDERRORS_EMAIL_TO"]
+  config.solid_errors.email_subject_prefix = "[Tholos]"
+  config.solid_errors.email_every_occurrence = false
+  config.solid_errors.destroy_after = 90.days
+
   # Surface delivery errors: mail goes out via deliver_later, so a failure shows up as a failed job in Solid Queue.
   config.action_mailer.raise_delivery_errors = true
 
