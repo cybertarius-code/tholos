@@ -12,7 +12,7 @@
     <%= csp_meta_tag %>
 
     <% if system_theme? %>
-      <script>document.documentElement.classList.toggle("dark", window.matchMedia("(prefers-color-scheme: dark)").matches);</script>
+      <script nonce="<%= content_security_policy_nonce %>">document.documentElement.classList.toggle("dark", window.matchMedia("(prefers-color-scheme: dark)").matches);</script>
     <% end %>
 
     <%# Al guardar desde el modal "+ Movimiento" la página se refresca sin perder el scroll (US-0109) %>
