@@ -1,0 +1,38 @@
+<% content_for :title, "#{t("settings.two_factors.title")} · Tholos" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<section class="max-w-2xl rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t("settings.two_factors.title") %></h1>
+
+  <% if Current.user.two_factor_enabled? %>
+    <p class="mt-4 text-ink"><%= t(".enabled_since", date: l(Current.user.otp_enabled_at.to_date, format: :long)) %></p>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= t(".recovery_left", count: Current.user.otp_recovery_digests.size) %></p>
+
+    <h2 class="mt-8 text-lg font-medium text-ink dark:text-slate-100"><%= t(".disable_title") %></h2>
+    <%= form_with url: settings_two_factor_path, method: :delete, class: "contents" do |form| %>
+      <%= render FormFieldComponent.new(form: form, attribute: :password, label: t(".password_label"), input_type: :password,
+            input_options: { required: true, autocomplete: "current-password", maxlength: 72 }) %>
+      <%= render FormFieldComponent.new(form: form, attribute: :otp_code, label: t(".code_label"), help_text: t(".code_or_recovery_help"),
+            input_options: { required: true, autocomplete: "one-time-code", autocapitalize: "none", spellcheck: false, maxlength: 24 }) %>
+      <%= render ButtonComponent.new(type: "submit", variant: :danger) do %><%= t(".disable") %><% end %>
+    <% end %>
+  <% else %>
+    <p class="mt-4 text-ink"><%= t(".intro") %></p>
+    <ol class="mt-6 list-decimal space-y-6 pl-5 text-ink">
+      <li>
+        <p><%= t(".scan") %></p>
+        <div class="mt-3"><%= two_factor_qr(Current.user) %></div>
+        <p class="mt-3 text-sm text-slate-600 dark:text-slate-400"><%= t(".manual") %></p>
+        <p class="mt-1 break-words font-mono text-sm text-ink" id="otp_secret"><%= in_groups_of_four(Current.user.otp_secret) %></p>
+      </li>
+      <li>
+        <p><%= t(".confirm") %></p>
+        <%# Sin Turbo: la respuesta correcta es la página de los códigos, no una redirección %>
+        <%= form_with url: settings_two_factor_path, method: :post, data: { turbo: false }, class: "contents" do |form| %>
+          <%= render FormFieldComponent.new(form: form, attribute: :otp_code, label: t(".code_label"),
+                input_options: { required: true, autocomplete: "one-time-code", inputmode: "numeric", maxlength: 7 }) %>
+          <%= render ButtonComponent.new(type: "submit") do %><%= t(".enable") %><% end %>
+        <% end %>
+      </li>
+    </ol>
+  <% end %>
+</section>

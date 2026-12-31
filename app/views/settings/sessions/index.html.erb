@@ -57,4 +57,14 @@
       </ul>
     </div>
   </div>
+
+  <div class="mt-8 border-t border-line pt-6">
+    <h2 class="text-lg font-medium text-ink dark:text-slate-100"><%= t("settings.two_factors.title") %></h2>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400"><%= Current.user.two_factor_enabled? ? t("settings.two_factors.status_on") : t("settings.two_factors.status_off") %></p>
+    <div class="mt-4">
+      <%= render ButtonComponent.new(variant: :secondary, href: settings_two_factor_path) do %>
+        <%= Current.user.two_factor_enabled? ? t("settings.two_factors.manage") : t("settings.two_factors.set_up") %>
+      <% end %>
+    </div>
+  </div>
 </section>

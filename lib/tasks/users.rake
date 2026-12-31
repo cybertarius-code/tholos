@@ -15,4 +15,15 @@ namespace :users do
 
     puts "Usuario #{user.email_address} creado: hogar \"#{membership.household.name}\", rol #{membership.role}"
   end
+
+  desc 'Último recurso sin móvil ni códigos: desactiva la verificación en dos pasos. bin/rails "users:disable_otp[email]"'
+  task :disable_otp, [ :email ] => :environment do |_task, args|
+    abort 'Uso: bin/rails "users:disable_otp[email]"' if args[:email].blank?
+
+    user = User.find_by(email_address: args[:email]) or abort "No hay ningún usuario con el email #{args[:email]}"
+    abort "#{user.email_address} no tiene la verificación en dos pasos activada" unless user.two_factor_enabled?
+
+    user.disable_two_factor!
+    puts "Verificación en dos pasos desactivada para #{user.email_address}"
+  end
 end

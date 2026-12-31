@@ -1,0 +1,19 @@
+<% content_for :title, "#{t(".title")} · Tholos" %>
+<div class="mx-auto md:w-2/3 w-full">
+  <h1 class="font-bold text-4xl"><%= t(".title") %></h1>
+
+  <%= form_with url: session_second_factor_path, class: "contents" do |form| %>
+    <%= render FormFieldComponent.new(
+      form: form,
+      attribute: :otp_code,
+      label: t(".code_label"),
+      help_text: t(".code_help"),
+      input_options: { required: true, autofocus: true, autocomplete: "one-time-code", autocapitalize: "none", spellcheck: false, maxlength: 24 }
+    ) %>
+
+    <div class="sm:flex sm:items-center sm:gap-4">
+      <%= render ButtonComponent.new(type: "submit") do %><%= t(".submit") %><% end %>
+      <%= link_to t(".back"), new_session_path, class: "mt-4 inline-flex min-h-11 items-center text-sm text-ink underline hover:no-underline sm:mt-0" %>
+    </div>
+  <% end %>
+</div>

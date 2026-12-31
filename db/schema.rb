@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -528,7 +528,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_110000) do
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "otp_secret"
+    t.datetime "otp_enabled_at"
+    t.datetime "otp_last_used_at"
+    t.string "otp_recovery_digests", default: [], null: false, array: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.check_constraint "otp_enabled_at IS NULL OR otp_secret IS NOT NULL", name: "users_dos_pasos_con_secreto"
   end
 
   create_table "valuations", force: :cascade do |t|

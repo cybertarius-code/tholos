@@ -52,6 +52,11 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
   config.active_record.strict_loading_by_default = true
 
+  # Claves de cifrado de mentira: la CI no tiene la clave maestra de las credenciales (US-0709)
+  config.active_record.encryption.primary_key = "test" * 8
+  config.active_record.encryption.deterministic_key = "mentira" * 5
+  config.active_record.encryption.key_derivation_salt = "sal" * 11
+
   # Solo se registran en producción (US-0708)
   config.solid_errors.enabled = false
 end

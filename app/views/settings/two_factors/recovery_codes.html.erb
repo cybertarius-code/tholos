@@ -1,0 +1,15 @@
+<% content_for :title, "#{t(".title")} · Tholos" %>
+<% content_for :head do %><meta name="turbo-cache-control" content="no-cache"><% end %>
+<section class="max-w-2xl rounded-xl border border-line bg-surface p-6 dark:bg-slate-900">
+  <h1 class="text-2xl font-semibold text-ink dark:text-slate-100"><%= t(".title") %></h1>
+  <p class="mt-4 text-ink"><%= t(".enabled") %></p>
+  <p class="mt-2 font-medium text-ink"><%= t(".save") %></p>
+  <ul id="recovery_codes" class="mt-6 grid gap-2 font-mono text-ink sm:grid-cols-2">
+    <% @recovery_codes.each do |code| %>
+      <li class="rounded-md border border-line px-3 py-2"><%= in_groups_of_four(code, "-") %></li>
+    <% end %>
+  </ul>
+  <div class="mt-6">
+    <%= render ButtonComponent.new(href: settings_sessions_path) do %><%= t(".done") %><% end %>
+  </div>
+</section>

@@ -1,4 +1,6 @@
 class SessionsController < ApplicationController
+  include PendingSecondFactor
+
   layout "public"
 
   allow_unauthenticated_access only: %i[ new create ]
@@ -9,6 +11,9 @@ class SessionsController < ApplicationController
 
   def create
     if user = User.authenticate_by(params.permit(:email_address, :password))
+      # Con los dos pasos activados todavía no ha entrado: falta el código (US-0709)
+      return redirect_to(session_second_factor_path) if ask_second_factor_for(user)
+
       start_new_session_for user
       redirect_to after_authentication_url
     else
