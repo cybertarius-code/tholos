@@ -10,8 +10,8 @@
 #   bin/perf                      # todas las páginas
 #   PERF_REQUESTS=100 bin/perf    # más peticiones
 #
-# No usa secretos: SECRET_KEY_BASE_DUMMY. Las BD de caché, cola y cable de
-# producción se sustituyen por tholos_perf_*, desechables.
+# No usa secretos: SECRET_KEY_BASE_DUMMY. Las BD de caché, cola, cable y
+# errores de producción se sustituyen por tholos_perf_*, desechables.
 
 require "json"
 require "net/http"
@@ -39,6 +39,7 @@ SERVER_ENV = {
   "CACHE_DATABASE_URL" => database_url("tholos_perf_cache"),
   "QUEUE_DATABASE_URL" => database_url("tholos_perf_queue"),
   "CABLE_DATABASE_URL" => database_url("tholos_perf_cable"),
+  "ERRORS_DATABASE_URL" => database_url("tholos_perf_errors"),
   "ACTIVE_STORAGE_SERVICE" => "local", # sin credenciales de R2 en local
   "RAILS_LOG_LEVEL" => "error",
   "RAILS_MAX_THREADS" => "3",
@@ -75,7 +76,7 @@ end
 # BD desechables de caché, cola y cable con su esquema (sin tocar la principal)
 def prepare_support_databases
   env = SERVER_ENV.merge("DISABLE_DATABASE_ENVIRONMENT_CHECK" => "1")
-  %w[ cache queue cable ].each do |name|
+  %w[ cache queue cable errors ].each do |name|
     run!(env, "bin/rails", "db:create:#{name}", "db:schema:load:#{name}")
   end
 end

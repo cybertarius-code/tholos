@@ -101,7 +101,10 @@ Rails.application.routes.draw do
     resource :password, only: [ :edit, :update ]
     resources :sessions, only: [ :index, :destroy ]
   end
-  get "up" => "rails/health#show", as: :rails_health_check
+  # Con la base de datos caída responde 503 (US-0708)
+  get "up" => "health#show", as: :rails_health_check
+  # Errores de producción: 404 para quien no sea el operador (US-0708)
+  constraints(OperatorConstraint) { mount SolidErrors::Engine, at: "/errores" }
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

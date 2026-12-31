@@ -30,6 +30,9 @@
 
 /public/assets
 
+# Versión desplegada: la escribe bin/deploy
+/REVISION
+
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 

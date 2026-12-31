@@ -67,6 +67,7 @@ es:
       security:
         text: Contraseña y sesiones abiertas.
         title: Seguridad
+      version: Versión %{revision}
     theme:
       dark: Oscuro
       label: Apariencia

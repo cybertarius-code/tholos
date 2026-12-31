@@ -104,3 +104,8 @@ production:
     <<: *primary_production
     database: tholos_production_cable
     migrations_paths: db/cable_migrate
+  # Errores (US-0708): sin copia de seguridad, se puede perder
+  errors:
+    <<: *primary_production
+    database: tholos_production_errors
+    migrations_paths: db/errors_migrate

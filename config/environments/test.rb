@@ -51,4 +51,7 @@ Rails.application.configure do
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
   config.active_record.strict_loading_by_default = true
+
+  # Solo se registran en producción (US-0708)
+  config.solid_errors.enabled = false
 end
